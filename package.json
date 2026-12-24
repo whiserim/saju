@@ -8,12 +8,13 @@
     "dev": "node build.js --serve"
   },
   "dependencies": {
-    "@fullstackfamily/manseryeok": "1.3.0",
-    "astronomy-engine": "2.1.19",
     "@fontsource-variable/noto-sans-kr": "^5.2.0",
-    "@fontsource/noto-serif-kr": "^5.2.0"
+    "@fontsource/noto-serif-kr": "^5.2.0",
+    "@fullstackfamily/manseryeok": "1.3.0",
+    "astronomy-engine": "2.1.19"
   },
   "devDependencies": {
-    "esbuild": "^0.27.0"
+    "esbuild": "^0.27.0",
+    "jsdom": "^26.1.0"
   }
 }

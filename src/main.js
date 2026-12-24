@@ -1,6 +1,6 @@
-import {defaults,natal,normalize,kstNow,parts,pad,terms,dateStr,timeStr,lunar} from './calendar.js'
+import {defaults,natal,normalize,kstNow,pad,dateStr,lunar} from './calendar.js'
 import {ko,relations} from './rules.js'
-import {icon,result,links,table,label,summary,ageText,lunarText} from './chart.js'
+import {icon,result,links,table,label,summary,ageText} from './chart.js'
 import {reset,flowClick} from './flows.js'
 
 const $=k=>document.getElementById(k)
@@ -8,7 +8,6 @@ const key='dalgyul.charts.v1'
 let chart, example=true, library=[], timer
 const identity=a=>JSON.stringify(normalize(a))
 const saved=a=>library.some(b=>identity(a)===identity(b))
-const findChart=a=>library.findIndex(b=>identity(a)===identity(b))
 function toast(text){
   $('toast').textContent=text
   $('toast').className='show'
@@ -184,5 +183,5 @@ document.addEventListener('click',async e=>{
 window.addEventListener('storage',event=>{if(event.key===key||event.key===null){read();renderChart();if($('dialog').open)list()}})
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
 const now=kstNow(), l=lunar(now)
-$('today').textContent='오늘  '+dateStr(now)+'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일'
+$('today').textContent='오늘  '+dateStr(now)+(l?'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일':'')
 read();show(defaults)

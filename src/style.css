@@ -131,6 +131,8 @@ aside p,aside h3+p{font-size:14px;margin-top:8px}
 .arrows button{padding:6px}
 .rail{display:flex;gap:7px;position:relative;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-color:#b6c7c5 transparent;scrollbar-width:thin;padding-bottom:7px}
 .space{min-width:6px}
+#months{overflow-anchor:none}
+#years .space{min-width:max(6px,calc((100% - 77px)/6))}
 .luck{scroll-snap-align:start;flex:0 0 calc((100% - 77px)/12);flex-direction:column;gap:2px;position:relative;border:1px solid var(--line);border-radius:9px;font-size:13px;font-weight:450;padding:0 5px 9px;min-width:79px;line-height:1.4}
 .luck strong{font-size:16px}
 .luck small{font-size:12px}
@@ -219,10 +221,11 @@ h1{font-size:26px}
 .seal{font-size:10px}
 main.wrap{margin-top:-61px}
 .sheet,#birthForm{padding:15px 12px;margin-bottom:13px;border-radius:14px}
-.fields{gap:12px 9px;grid-template-columns:1fr 2.15fr}
-.fields>div:nth-child(3){grid-column:1;grid-row:2}
-.fields{grid-template-columns: minmax(95px,1fr) minmax(0,2fr)}
-.fields>div:nth-child(3){grid-column:2}
+.fields{gap:12px 9px;grid-template-columns:minmax(95px,1fr) minmax(0,2fr)}
+.fields>div:nth-child(3){grid-column:2;grid-row:2}
+.sectionHead p,.note,.caption,.monthBar,.rowTitle>span{word-break:keep-all;overflow-wrap:anywhere}
+#flows .sectionHead p{font-size:12px}
+.luck{min-width:80px}
 label,.check,.seg label{font-size:13px}
 select,.options input{padding:0 5px;font-size:14px}
 .seg{padding:2px;gap:1px}
