@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102936">
+<meta name="robots" content="noindex,nofollow">
+<title>달결 만세력</title>
+<link rel="icon" href="./seal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./fonts.css">
+<link rel="stylesheet" href="./style.css">
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="./"><img src="./seal.svg" width="36" height="36" alt="">달결 <span>만세력</span></a>
+      <div class="actions">
+        <button data-action="guide"><i data-icon="info"></i>계산 기준</button>
+        <button data-action="compare"><i data-icon="compare"></i><span>명식 </span>비교</button>
+        <button data-action="library"><i data-icon="folder"></i>보관함 <b id="savedCount">0</b></button>
+      </div>
+    </nav>
+    <div class="hero"><h1>사주 만세력</h1><span class="seal">萬<br>歲</span><p id="today"></p></div>
+  </div>
+</header>
+<main class="wrap">
+  <form id="birthForm" class="sheet" autocomplete="off">
+    <div class="fields">
+      <div><label for="calendar">역법</label><select id="calendar"><option value="solar">양력</option><option value="lunar">음력 평달</option><option value="leap">음력 윤달</option></select></div>
+      <div><label for="year">생년월일</label><div class="group">
+        <label><input aria-label="태어난 년도" id="year" required inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="YYYY">년</label>
+        <label><input aria-label="태어난 월" id="month" required inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="MM">월</label>
+        <label><input aria-label="태어난 일" id="day" required inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="DD">일</label></div></div>
+      <div><div class="label"><label for="hour">태어난 시간</label><label class="check"><input type="checkbox" id="unknown">시간 모름</label></div>
+        <div class="group"><label><input aria-label="태어난 시" id="hour" required inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="00">시</label><label><input aria-label="태어난 분" id="minute" required inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="00">분</label></div></div>
+      <div><label for="male">성별</label><div class="seg"><label><input type="radio" id="male" name="sex" value="M" checked>남성</label><label><input type="radio" id="female" name="sex" value="F">여성</label></div></div>
+      <button type="submit" class="primary"><i data-icon="search"></i>만세력 보기</button>
+    </div>
+    <details id="settings">
+      <summary><i data-icon="settings"></i>시간 설정 <span id="basis"></span><i data-icon="down"></i></summary>
+      <div class="options">
+        <label>출생시각 해석<select id="clock"><option value="legal">한국 법정시 (당시 서머타임 반영)</option><option value="fixed">한국 표준시 (UTC+9 고정)</option><option value="solarTime">진태양시 (경도와 균시차 반영)</option></select></label>
+        <label>출생지 동경 (°)<input type="number" id="longitude" min="124" max="132" step="0.0001" required></label>
+        <label>일주 변경<select id="roll"><option value="0">자정 (00시)</option><option value="23">자시 시작 (23시)</option></select></label>
+        <label>표준시 전환으로 중복된 시각<select id="fold"><option value="0">첫 번째 시각</option><option value="1">두 번째 시각</option></select></label>
+      </div>
+      <small>출생일은 양력 환산 1900~2050년을 지원합니다. 진태양시의 기본 경도는 서울입니다. 환산된 날짜와 시각을 일주·시주에 적용합니다.</small>
+    </details>
+    <div id="error" role="alert"></div>
+  </form>
+  <div id="result"></div>
+  <div id="flows" class="sheet"></div>
+  <section id="calendarPane" class="sheet"></section>
+  <footer><span>달결 만세력</span><button data-action="guide">계산 기준 및 자료 출처</button><button data-action="top">맨 위로 ↑</button></footer>
+</main>
+<dialog id="dialog"><div class="modalHead"><h2 id="modalTitle"></h2><button aria-label="닫기" data-action="close"><i data-icon="close"></i></button></div><div id="modalBody"></div></dialog>
+<input hidden type="file" id="file" accept=".json,application/json">
+<div id="toast" role="status"></div>
+</body>
+</html>
