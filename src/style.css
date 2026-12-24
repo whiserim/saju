@@ -22,6 +22,8 @@ nav,.sectionHead,.label,.modalHead{justify-content:space-between}
 nav{height:72px;border-bottom:1px solid #ffffff26}
 .brand{text-decoration:none;color:#ffedc7;font:600 23px var(--serif);gap:7px;letter-spacing:-.05em}
 .brand img{margin-right:4px}
+.brand b{font-weight:inherit;white-space:nowrap}
+.brand small{font-size:.7em;margin-left:.12em;color:var(--gold);letter-spacing:0}
 .brand span{font-size:19px;color:#fff9ea}
 .actions{gap:8px}
 .actions button{font-size:14px;font-weight:450;gap:7px}
@@ -286,7 +288,8 @@ h3{font-size:16px}
 .cell{padding:4px 0 7px;border-radius:5px}
 .cell div{margin:0 0 4px}
 #dayDetail{font-size:13px;gap:6px 12px}
-footer{font-size:12px;gap:0}
+footer{font-size:12px;gap:0;flex-wrap:wrap}
+footer button{padding-inline:5px}
 dialog{padding:0 14px 20px}
 .stored{flex-wrap:wrap}
 .stored>div{width:100%;margin-bottom:6px}

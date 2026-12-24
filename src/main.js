@@ -96,7 +96,7 @@ function list(){
   }).join(''):'<p class="empty">저장한 명식이 없습니다. 원국에서 ‘명식 저장’을 눌러 주세요.</p>'}`)
 }
 async function exportList(){
-  const name='달결_명식_'+dateStr(kstNow())+'.json'
+  const name='윤하만세력_명식_'+dateStr(kstNow())+'.json'
   const blob=new Blob([JSON.stringify({format:'dalgyul-v1',charts:library},null,2)],{type:'application/json'})
   if(window.showSaveFilePicker){
     try{
@@ -120,7 +120,7 @@ $('file').onchange=async e=>{
   try{
     if(file.size>3000000)throw Error('3MB 이하의 명식 백업 파일을 선택해 주세요.')
     const raw=JSON.parse(await file.text())
-    if(raw.format!=='dalgyul-v1')throw Error('달결 명식 백업 파일을 선택해 주세요.')
+    if(raw.format!=='dalgyul-v1')throw Error('윤하(潤下) 만세력의 명식 백업 파일을 선택해 주세요.')
     const src=parseList(raw.charts),merged=[...new Map([...library,...src].map(a=>[identity(a),a])).values()]
     const n=merged.length-library.length
     updateLibrary(merged);list();notice('명식 '+n+'개 추가 · 중복 '+(src.length-n)+'개 제외')

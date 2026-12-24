@@ -95,15 +95,21 @@ test('Browser-only save, desktop export, import, duplicate filtering, comparison
   assert.equal(w.document.querySelectorAll('#compared table').length,2)
   assert.ok(get('#compared .links'))
   click('[data-action=close]');click('[data-action=library]')
-  let backup,location
+  let backup,location,filename
   w.showSaveFilePicker=async opts=>{
     location=opts.startIn
+    filename=opts.suggestedName
     return {createWritable:async()=>({write:async b=>{backup=await b.text()},close:async()=>{}})}
   }
   click('[data-action=export]')
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(location,'desktop')
+  assert.equal(w.document.title,'윤하(潤下) 만세력')
+  assert.equal(get('.brand').textContent,w.document.title)
+  assert.equal(get('footer span').textContent,w.document.title)
+  assert.match(filename,/^윤하만세력_명식_/)
   const json=JSON.parse(backup)
+  assert.equal(json.format,'dalgyul-v1')
   assert.equal(json.charts.length,2)
   assert.equal(json.charts[0].hour,null)
   assert.ok(!('name' in json.charts[0]))
