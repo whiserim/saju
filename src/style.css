@@ -109,8 +109,7 @@ h3 small{margin-left:6px}
 .bio span{display:inline-flex;align-items:center;gap:13px}
 .bio span:before{content:"";height:12px;width:1px;background:#cfd7d9}
 .tag{font-size:12px;color:#8a6429;background:#fcf1dc;padding:3px 9px;letter-spacing:0;border-radius:5px}
-.outline,.arrows button{background:white;border:1px solid #c7d7d4;color:#215b59;font-size:14px;padding:9px 15px}
-.outline:hover,.arrows button:hover{background:#eff7f5}
+.outline,.arrows button{font-size:14px;padding:9px 15px}
 .chart{table-layout:fixed;width:100%;border:1px solid var(--line);border-spacing:0;overflow:hidden;border-radius:12px;background:white;text-align:center}
 .chart th,.chart td{padding:7px 3px;font-size:15px;font-weight:500;border-right:1px solid #e6ebe9}
 .chart thead th{background:#f0f4f3;padding:10px 0;color:#26414b;font-weight:650}
