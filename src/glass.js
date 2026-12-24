@@ -2,7 +2,7 @@
 export function glassLight() {
   if (!window.matchMedia || !window.requestAnimationFrame) return
   const reduce = matchMedia('(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce)')
-  const surfaces = '.actions, #birthForm, .primary, .outline, .stepper, .arrows button, .stored button, .modalHead button, .seg'
+  const surfaces = '.actions, #birthForm, .primary, .outline, .stepper, .arrows button, .stored button, .modalHead button, .seg, .glassSwitch input'
   let lit, frame, pointer
 
   function clear() {

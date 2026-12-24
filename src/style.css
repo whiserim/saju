@@ -205,22 +205,34 @@ article p{font-size:15px;line-height:1.8;color:#425862;margin-top:10px}
 .compareGrid select{width:95%;margin-left:4px}
 .compareHeading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;margin:20px 0 8px}
 #modalBody .compareHeading h3{margin:0}
-.pillarToggle{display:inline-flex;align-items:center;gap:9px;min-height:40px;font-weight:550;white-space:nowrap}
-.pillarToggle input{
- appearance:none;margin:0;width:42px;height:25px;padding:2px;cursor:pointer;
- background:#76889d;border:1px solid var(--edge);border-radius:99px;
- box-shadow:inset 0 1px 3px #02132c38,0 1px 1px var(--glaze);transition:background-color .18s
+.glassSwitch{display:inline-flex;align-items:center;gap:9px;min-height:40px;font-weight:560;white-space:nowrap}
+.glassSwitch input{
+ --travel:0px;--stretch:1;--rim:#fff9;
+ appearance:none;flex:none;margin:0;width:52px;height:28px;padding:2px;cursor:pointer;
+ border:1px solid #0b315333;border-radius:99px;
+ background:radial-gradient(32px 20px at var(--gx) var(--gy),#ffffff4a,transparent),
+   linear-gradient(160deg,#ffffff26,transparent 55%,#beefff38),#788ba3;
+ box-shadow:inset 0 2px 4px #02163247,inset 0 -1px 2px #fff5,0 1px 2px var(--glaze);
+ transition:background-color .24s,box-shadow .24s,filter .16s
 }
-.pillarToggle input::before{
- content:'';display:block;width:19px;height:19px;border-radius:50%;
- background:linear-gradient(140deg,#fff 35%,#e3eefc);box-shadow:0 1px 4px #051c4952,inset 0 1px 1px white;
- transition:transform .22s cubic-bezier(.2,.9,.35,1.18)
+.glassSwitch input::before{
+ content:'';display:block;width:28px;height:22px;border-radius:99px;
+ background:radial-gradient(ellipse 80% 40% at 34% 9%,white,transparent),
+   linear-gradient(165deg,#fffffffa,#e5f4ffed 72%,#fcffff);
+ box-shadow:inset 0 0 0 1px #fffe,inset 0 -2px 3px #769aca59,0 1px 3px #001d545c,0 2px 5px #09295526;
+ transform-origin:left;transform:translateX(var(--travel)) scaleX(var(--stretch));
+ transition:transform .32s cubic-bezier(.22,.94,.35,1.22)
 }
-.pillarToggle input:checked{background-color:#0878ef}
-.pillarToggle input:checked::before{transform:translateX(17px)}
+.glassSwitch input:checked{
+ --travel:18px;background-color:#0078f5;
+ box-shadow:inset 0 1px 3px #00438788,inset 0 -2px 5px #5ee7ff96,0 1px 2px var(--glaze),0 2px 9px #007aff40
+}
+.glassSwitch input:checked::before{transform-origin:right}
+@media(hover:hover){.glassSwitch:hover input{filter:brightness(1.08)}}
+@media(prefers-reduced-motion:no-preference){.glassSwitch:active input{--stretch:1.13}}
 @media(forced-colors:active){
- .pillarToggle input{appearance:auto}
- .pillarToggle input::before{display:none}
+ .glassSwitch input{appearance:auto}
+ .glassSwitch input::before,.glassSwitch input::after{display:none}
 }
 #toast{background:var(--ink);color:white;font-weight:500;position:fixed;bottom:5%;left:50%;transform:translateX(-50%);padding:13px 25px;border-radius:14px;max-width:90%;width:max-content;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10}
 #toast.show{opacity:1}
@@ -298,7 +310,6 @@ h2{font-size:20px;gap:7px}
 h3{font-size:16px}
 .sectionHead{align-items:flex-start;position:relative;gap:6px;margin-bottom:14px}
 .natal .sectionHead{display:block}
-.natal .chartTools{position:absolute;right:0;top:-2px}
 .bio{gap:2px 9px;margin-top:10px}
 .bio span{gap:8px}
 .bio span:last-child:before{display:none}
@@ -467,10 +478,10 @@ button:not(:disabled):active{transform:scale(.966);filter:brightness(.94);transi
 nav{border:0}
 
 /* The rim catches light on opposite corners. The center stays clear and clickable. */
-:where(.actions,#birthForm,.outline,.primary,.stepper,.arrows button,.modalHead button,.stored button,.seg){
+:where(.actions,#birthForm,.outline,.primary,.stepper,.arrows button,.modalHead button,.stored button,.seg,.glassSwitch input){
  position:relative;--gx:21%;--gy:0%;--radius:70px
 }
-:where(.actions,#birthForm,.outline,.primary,.stepper,.arrows button,.modalHead button,.stored button,.seg)::after{
+:where(.actions,#birthForm,.outline,.primary,.stepper,.arrows button,.modalHead button,.stored button,.seg,.glassSwitch input)::after{
  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
  background:
    radial-gradient(circle var(--radius) at var(--gx) var(--gy),var(--rim),transparent),
@@ -577,7 +588,8 @@ html button.primary,html button.primary:hover{
 details summary{transition:color .2s}
 details summary:hover{color:var(--teal)}
 summary svg:last-child{transition:transform .22s ease}
-.chartTools{display:flex;gap:8px;flex:none}
+.chartTools{display:flex;align-items:center;gap:8px;flex:none}
+.chartTools .glassSwitch{margin-right:10px}
 .chartLayout{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);gap:14px}
 .chartLayout .chart{height:100%}
 .chartLayout .chart thead th{height:84px;padding:7px 3px}
@@ -744,6 +756,9 @@ html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--i
  html .stepper button{width:36px;height:31px}
  .chartFoot{font-size:12px}
  .chartTools{gap:6px}
+ .natal .sectionHead{display:block}
+ .natal .chartTools{margin-top:10px}
+ .chartTools .glassSwitch{margin-right:auto;font-size:13px;gap:7px}
  html .outline{font-size:13px;padding:8px 12px}
  .profile{grid-template-columns:1fr 1fr}
  .profile .patterns{grid-column:1/-1}
@@ -772,7 +787,7 @@ html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--i
  .periodHeading span,.periodHeading b{font-size:12px}
  html .stepper button{width:29px;height:30px}
  .natal .sectionHead h2{font-size:19px;min-height:34px}
- .natal .chartTools{top:0;gap:5px}
+ .natal .chartTools{gap:5px}
  html .chartTools .outline{font-size:12px;padding:7px 10px;gap:4px}
  .chartTools .outline svg{width:15px}
  .tag{font-size:11px;padding:3px 6px}
@@ -855,3 +870,7 @@ html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--i
  .matrixPeriod small{font-size:11px}
 }
 @media(max-width:350px){.matrixPeriod .stepper button{width:26px}}
+
+/* One preference also covers freshly loaded months and dialogs. */
+html[data-naeum=off] :is(.naeum,.tone,.soundPanel,.judgment){display:none!important}
+html[data-naeum=off] .matrix .match{min-height:46px}

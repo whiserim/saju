@@ -1,11 +1,12 @@
 import {defaults,natal,normalize,kstNow,pad,dateStr,lunar} from './calendar.js'
 import {ko,relations} from './rules.js'
-import {icon,result,links,table,readingDetail,recordLabel as label,summary,ageText} from './chart.js'
+import {icon,result,links,table,readingDetail,recordLabel as label,summary,ageText,naeumVisible} from './chart.js'
 import {reset,flowClick,selectedPeriods} from './flows.js'
 import {glassLight} from './glass.js'
 
 const $=k=>document.getElementById(k)
 const key='dalgyul.charts.v1'
+const naeumKey='dalgyul.naeum'
 let chart, example=true, library=[], timer
 const identity=a=>JSON.stringify(normalize(a))
 const saved=a=>library.some(b=>identity(a)===identity(b))
@@ -63,8 +64,28 @@ function setState(){
   $('fold').disabled=unknown||clock==='fixed'
   $('basis').textContent=(clock==='legal'?'한국 법정시':clock==='fixed'?'UTC+9 고정':'진태양시')+(unknown?' · 시주 제외':$('roll').value==='23'?' · 23시 일주 변경':' · 자정 일주 변경')+' · 만 나이 기준'
 }
+function syncNaeumTips(){
+  const visible=naeumVisible()
+  for(const cell of $('result').querySelectorAll('[data-naeum-tip]')){
+    if(visible)cell.title=cell.dataset.naeumTip
+    else cell.removeAttribute('title')
+  }
+}
+// Change the display in place so focus, timeline positions and the selected day stay intact.
+function setNaeum(visible){
+  document.documentElement.dataset.naeum=visible?'on':'off'
+  if($('showNaeum'))$('showNaeum').checked=visible
+  syncNaeumTips()
+}
+$('result').addEventListener('change',e=>{
+  if(e.target.id!=='showNaeum')return
+  setNaeum(e.target.checked)
+  try{localStorage.setItem(naeumKey,document.documentElement.dataset.naeum)}
+  catch{toast('이 브라우저에서는 납음오행 표시 설정을 저장할 수 없습니다.')}
+})
 function renderChart(){
   $('result').innerHTML=result(chart,example,saved(chart.a),selectedPeriods())
+  syncNaeumTips()
 }
 function show(a){
   chart=natal(a);fill(chart.a);reset(chart,renderChart)
@@ -142,7 +163,7 @@ function compare(index){
       <section id="compareRelations">
         <div class="compareHeading">
           <h3>두 명식 사이의 천간·지지 관계</h3>
-          <label class="pillarToggle">같은 기둥끼리만 보기
+          <label class="glassSwitch">같은 기둥끼리만 보기
             <input id="samePillars" type="checkbox" role="switch" aria-controls="compareLinks">
           </label>
         </div>
@@ -177,16 +198,18 @@ const guide=`<article>
 <p>1920~2028년은 한국천문연구원 특일 정보 기반의 절기표를 사용합니다. 2024년 소설은 연구원 달력자료의 04시 56분으로 표기합니다. 1920년 전과 2029년부터는 천문 계산값이며, 2051년부터는 Astronomy Engine의 태양 황경 예측값을 씁니다. 먼 미래의 날짜와 시각은 달라질 수 있습니다.</p>
 <h3>태어난 시각</h3><p>기본값은 당시 한국 법정시이며 서머타임은 제거합니다. 고정 표준시는 연도에 관계없이 UTC+9입니다. 진태양시는 경도와 균시차를 보정합니다. 연주·월주에는 실제 절입 순간을 적용합니다. 일주 변경은 기본 자정이며 23시 선택 시 해당 시각부터 다음 일간으로 시주도 계산합니다. 시각 미상은 정오를 가정하고 시주는 제외합니다.</p>
 <h3>나이와 대운</h3><p>모든 나이는 양력 생일 기준 만 나이입니다. 대운은 교운일, 세운은 입춘일 기준이며 출생 전 구간이 포함된 첫 세운은 만 0세입니다. 양남·음녀는 순행, 음남·양녀는 역행합니다. 출생과 다음 또는 직전 절입의 차이를 3일에 1년, 6시간에 1개월, 12분에 하루로 환산해 달력에 더합니다. 첫 교운부터 10년씩 20개를 표시합니다. 세운과 대운의 경계가 달라 양끝의 세운이 일부씩 겹칠 수 있습니다.</p>
-<h3>명리 계산 기준</h3><p>천문 자료와 구분되는 명리 규칙은 학파에 따라 달라질 수 있습니다. 십성은 일간과 천간 또는 지장간 정기를 비교합니다. 지장간은 여기·중기·정기 순이며 십이운성은 원국 일간을 각 지지에 대입하는 봉법입니다. 토는 화와 같은 순서를 따릅니다. 납음은 육십갑자 두 개씩 한 조입니다.</p>
+<h3>명리 계산 기준</h3><p>천문 자료와 구분되는 명리 규칙은 학파에 따라 달라질 수 있습니다. 십성은 일간과 천간 또는 지장간 정기를 비교합니다. 지장간은 여기·중기·정기 순이며 십이운성은 원국 일간을 각 지지에 대입하는 봉법입니다. 토는 화와 같은 순서를 따릅니다.<span class="naeum"> 납음은 육십갑자 두 개씩 한 조입니다.</span></p>
 <p>십이신살은 연지와 일지 각각을 기준으로 합니다. 천을귀인·문창귀인·건록·양인은 일간(양인은 양간만), 공망은 일주의 순, 도화는 연지 또는 일지, 백호·괴강은 각 간지 조합을 봅니다. 관계는 글자의 조합만 표시합니다. 왕지가 있는 삼합 두 글자는 반합으로 표기하며 합화 여부는 판단하지 않습니다.</p>
 <h3>월지 격국의 주·부 구분</h3>
 <p>일간과 월지를 중심으로 정한 이 사이트의 분류입니다. 왕지(子午卯酉)는 정기가 투간하지 않아도 주격으로 봅니다. 월지가 일간의 건록이거나 양간의 양인이면 건록격·양인격을 우선 표기합니다. 이외에는 연간·월간·시간에 같은 글자가 나타난 월지 지장간을 정기, 중기, 여기 순으로 살핍니다. 첫 번째를 주격으로, 나머지 투간한 글자를 부격으로 둡니다. 투간이 없으면 정기를 기준으로 합니다. 시간 미상은 시간의 투간을 제외합니다.</p>
 <p>이 구분은 월령과 투간을 쉽게 확인하기 위한 것으로, 합화와 외격, 격의 성패는 판정하지 않습니다. <a href="https://www.donglishuzhai.net/chapter/3723.html" target="_blank" rel="noreferrer">『자평진전』 논용신변화</a> · <a href="https://zh.wikisource.org/zh-hant/三命通會/卷六" target="_blank" rel="noreferrer">『삼명통회』 권6</a></p>
-<h3>운과 원국의 납음</h3>
+<h3>운과 원국의 관계</h3>
 <p>원국 옆의 위쪽 화살표는 다음 기간, 아래쪽 화살표는 이전 기간으로 이동합니다. 월운은 절입, 세운은 입춘, 대운은 교운 시각에 맞춰 바뀝니다. 생일 전후가 아니라 해당 세운·대운이 시작할 때의 만 나이를 표시합니다. 첫 교운 전에는 대운 비교를 생략합니다.</p>
-<p>관계표의 각 칸은 원국 한 기둥과 운 한 기둥의 조합입니다. 천간합·천간충과 지지의 육합·충·형·자형·파·해·원진·귀문, 반합을 표시합니다. 완성된 삼합·방합·삼형과 운끼리의 관계는 따로 표시합니다. 길흉 표시는 납음에만 적용합니다.</p>
+<p>관계표의 각 칸은 원국 한 기둥과 운 한 기둥의 조합입니다. 천간합·천간충과 지지의 육합·충·형·자형·파·해·원진·귀문, 반합을 표시합니다. 완성된 삼합·방합·삼형과 운끼리의 관계는 따로 표시합니다.<span class="naeum"> 길흉 표시는 납음에만 적용합니다.</span></p>
+<section class="naeum"><h3>납음오행과 길흉</h3>
 <p>각 운을 누르면 해당 간지의 납음을 원국 네 기둥과 각각 비교합니다. 생·극·비화는 오행의 방향입니다. 길·흉은 원국 납음을 기준으로 고전에서 해당 짝을 반기거나 꺼리는지를 요약한 것입니다. 추가 오행이나 출생 계절 등에 따라 달라지면 조건부, 적용할 구체적인 근거가 없으면 판단 보류입니다. 개별 간지의 예외가 납음 일반 규칙보다 우선합니다.</p>
 <p>원국의 배합에 관한 고전 설명을 대운·세운·월운·일운에 확장한 해석입니다. 조건의 충족 여부나 명식 전체의 길흉을 단정하지 않습니다. 천중수(泉中水)는 원문에서 정천수(井泉水)로도 적습니다. <a href="https://zh.wikisource.org/zh-hant/三命通會/卷一#释六十甲子性质吉凶" target="_blank" rel="noreferrer">『삼명통회』 권1</a> · <a href="https://docs.myfate.org/books/sanming-tonghui/volume-01/" target="_blank" rel="noreferrer">해중금 대조본</a></p>
+</section>
 <h3>출처와 오픈소스</h3>
 <p><a href="https://astro.kasi.re.kr/kor/life/pageView/5" target="_blank" rel="noreferrer">한국천문연구원 월별 음양력</a> · <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?year=2024" target="_blank" rel="noreferrer">달력자료</a> · <a href="https://github.com/urstory/manseryeok-js" target="_blank" rel="noreferrer">manseryeok-js 1.3.0</a> · <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a> · <a href="./licenses.txt" target="_blank" rel="noreferrer">라이선스</a></p>
 </article>`
@@ -261,7 +284,12 @@ document.addEventListener('click',async e=>{
 window.addEventListener('storage',event=>{if(event.key===key||event.key===null){read();renderChart();if($('dialog').open)list()}})
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
 setTheme(document.documentElement.dataset.theme==='dark')
-window.addEventListener('storage',e=>{if(e.key==='dalgyul.theme'||e.key===null)setTheme(e.newValue==='dark')})
+try{setNaeum(localStorage.getItem(naeumKey)!=='off')}
+catch{setNaeum(true)}
+window.addEventListener('storage',e=>{
+  if(e.key==='dalgyul.theme'||e.key===null)setTheme(e.newValue==='dark')
+  if(e.key===naeumKey||e.key===null)setNaeum(e.newValue!=='off')
+})
 const now=kstNow(), l=lunar(now)
 $('today').textContent='오늘  '+dateStr(now)+(l?'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일':'')
 read();show(defaults)

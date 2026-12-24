@@ -1,7 +1,7 @@
 import {kstNow,season,dayIndex,yearIndex,monthIndex,terms,parts,timeStr,dateStr,lunar,jeol,DAY,addMonths,pad} from './calendar.js'
 import {ko,phase,god,root,names,periodNames} from './rules.js'
 import {interpret} from './na-eum.js'
-import {icon,pair,ageText,natSound,lunarText} from './chart.js'
+import {icon,pair,ageText,natSound,naeumVisible,lunarText} from './chart.js'
 
 const $=id=>document.getElementById(id)
 const today=()=>Math.floor(kstNow()/DAY)*DAY
@@ -157,7 +157,7 @@ function draw(reason){
     return tile('y',y,yearIndex(y),y+'년',ageText(c,Math.max(start,c.birth)),note,y===year,inside?'range':'',span(start,end))
   }).join('')
   const ms=monthsHTML(firstMonth(Math.max(lo,year-1)),firstMonth(Math.min(hi,year+1)+1))
-  $('flows').innerHTML=`<div class="sectionHead"><div><h2>운의 흐름</h2><p>운을 누르면 원국과 납음을 비교합니다. · 만 나이 기준 · 일간 ${ko(c.day)[0]}의 봉법</p></div>
+  $('flows').innerHTML=`<div class="sectionHead"><div><h2>운의 흐름</h2><p><span class="naeum">운을 누르면 원국과 납음을 비교합니다. · </span>만 나이 기준 · 일간 ${ko(c.day)[0]}의 봉법</p></div>
   <button class="outline" data-action="current">${icon('today')}오늘</button></div>
   ${row('decades','대운', (c.forward?'순행':'역행')+' · 20개 대운, 200년'+(c.a.unknown?' · 시작일 추정':'')+(dec?'':' · 첫 대운 전'),ds)}
   ${row('years','세운',`<b>${dec?ko(dec.index)+' 대운':'첫 대운 전'}</b> · ${span(from,to)}${c.a.unknown?' (추정)':''}`,ys)}
@@ -188,7 +188,7 @@ function ensureVisible(id,v){
     rail.scrollLeft=Math.max(0,item.offsetLeft-Math.floor(rail.clientWidth/2)+item.offsetWidth/2)
 }
 function choose(row,v){
-  if(rowIds[row])opened.add(row)
+  if(naeumVisible()&&rowIds[row])opened.add(row)
   if(row==='d')return selectAt(c.decades[v].start,row)
   const v0=row==='y'?firstMonth(v):v
   const start=edge(v0),end=edge(v0+(row==='y'?12:1))
@@ -222,7 +222,7 @@ function drawCalendar(){
 }
 function detail(){
   const i=dayIndex(day)
-  $('dayDetail').innerHTML=`<b>${dateStr(day)}</b> ${lunarText(lunar(day))} <strong>${pair(i)} ${ko(i)}일</strong> ${god(c.day,i)} · ${god(c.day,root(i%12))} <span>${phase(c.day,i)} · ${natSound(i)}</span>`
+  $('dayDetail').innerHTML=`<b>${dateStr(day)}</b> ${lunarText(lunar(day))} <strong>${pair(i)} ${ko(i)}일</strong> ${god(c.day,i)} · ${god(c.day,root(i%12))} <span>${phase(c.day,i)}<span class="naeum"> · ${natSound(i)}</span></span>`
   $('dailyReading').innerHTML=soundPanel('day')
   wirePanels()
 }
@@ -240,7 +240,7 @@ export function flowClick(el){
     selectAt(edge(target),'move')
   }
   if(v.day){
-    opened.add('day')
+    if(naeumVisible())opened.add('day')
     const t=+v.day===day?cursor:clamp(+v.day+DAY/2,c.instant,c.decades.at(-1).end)
     if(atMonth(t)!==month||decFor(t)!==decade){
       selectAt(t,'day')
@@ -251,6 +251,6 @@ export function flowClick(el){
       el.setAttribute('aria-pressed','true');detail()
     }
     const target=$('dailyReading')
-    if(target.getBoundingClientRect().top>window.innerHeight-160)target.scrollIntoView({block:'start',behavior:'smooth'})
+    if(naeumVisible()&&target.getBoundingClientRect().top>window.innerHeight-160)target.scrollIntoView({block:'start',behavior:'smooth'})
   }
 }

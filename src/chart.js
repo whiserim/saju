@@ -24,6 +24,7 @@ export const summary=c=>(c.a.clock==='legal'?'한국 법정시':c.a.clock==='fix
 export const ageText=(c,t)=>age(c.birth,t)<0?'출생 전':'만 '+age(c.birth,t)+'세'
 export const lunarText=l=>l?'음력 '+l.year+'.'+(l.isLeapMonth?'윤':'')+pad(l.month)+'.'+pad(l.day):''
 export const pair=i=>`<b class="han e${se(i)}">${stems[i%10]}</b><b class="han e${be(i)}">${branches[i%12]}</b>`
+export const naeumVisible=()=>document.documentElement.dataset.naeum!=='off'
 export const natSound=i=>`<span class="tone e${elements.indexOf(sound(i).at(-1))}">${sound(i)}</span>`
 function tile(i,upper,marker=''){
   const j=upper?i%10:i%12, e=upper?se(i):be(i)
@@ -61,7 +62,7 @@ function pillars(c,periods){
   ${row('십성',i=>god(c.day,root(i%12)))}
   ${row('지장간',i=>[...hidden[i%12]].map(s=>`<b title="${sk[stems.indexOf(s)]} · ${god(c.day,stems.indexOf(s))}" class="han e${se(stems.indexOf(s))}">${s}</b>`).join(' '),'hiddenStems')}
   ${row('십이운성',i=>phase(c.day,i))}
-  ${row('납음오행',natSound)}
+  ${row('납음오행',natSound,'naeum')}
   ${row('연지 신살',i=>twelveStar(c.cols[3],i))}
   ${row('일지 신살',i=>twelveStar(c.day,i))}
   ${row('기타 신살',i=>stars(c,i).join('<br>')||'—','extra')}</tbody></table>`
@@ -77,17 +78,17 @@ function matrix(c,periods,grid){
     if(i===null||p.index===null)return `<td class="dim">${i===null?'시주 미상':'첫 대운 전'}</td>`
     const r=interpret(i,p.index)
     const direction=r.relation==='비화'?r.a.at(-1)+' 비화':r.detail.split(' · ')[0]
-    return `<td><button class="match" data-action="pairReading" data-pillar="${k}" data-slot="${j}" title="${names[k]} · ${p.name} · ${r.detail} 상세 보기">
+    return `<td><button class="match" data-action="pairReading" data-pillar="${k}" data-slot="${j}" data-naeum-tip="${names[k]} · ${p.name} · ${r.detail} 상세 보기">
       <span class="aspects">${pairLabel(grid[k][j])}</span>
       <span class="judgment">${direction}<strong data-verdict="${r.kind}">${r.kind}</strong></span>
     </button></td>`
   }
-  return `<section class="relationBox"><div class="matrixTitle"><h3>원국과 운의 관계</h3><span>각 칸을 누르면 납음 해설과 원문을 볼 수 있습니다.</span></div>
-    <table class="matrix" aria-label="원국과 운의 합충형파해 원진 귀문 및 납음 길흉">
+  return `<section class="relationBox"><div class="matrixTitle"><h3>원국과 운의 관계</h3><span class="naeum">각 칸을 누르면 납음 해설과 원문을 볼 수 있습니다.</span></div>
+    <table class="matrix" aria-label="원국과 운의 천간·지지 관계">
       <thead><tr><th scope="col">원국</th>${periods.map(p=>`<th scope="col" title="${p.range}"><div class="matrixPeriod"><div>${p.name} <span>${p.index===null?'':ko(p.index)}</span><small>${p.label}</small></div>${stepper(p,true)}</div></th>`).join('')}</tr></thead>
       <tbody>${c.cols.map((i,k)=>`<tr><th scope="row">${names[k]} <span>${i===null?'미상':ko(i)}</span>${i===null?'':natSound(i)}</th>${periods.map((p,j)=>cell(i,k,p,j)).join('')}</tr>`).join('')}</tbody>
     </table>
-    <p class="caption">각 칸의 첫 줄은 천간·지지 관계입니다. ‘—’는 해당 관계가 없다는 뜻입니다. 둘째 줄의 생극과 길흉은 납음에만 적용합니다.</p>
+    <p class="caption">‘—’는 해당하는 천간·지지 관계가 없다는 뜻입니다.<span class="naeum"> 둘째 줄의 생극과 길흉은 납음에만 적용합니다.</span></p>
   </section>`
 }
 export function readingDetail(c,p,k,periods){
@@ -99,10 +100,12 @@ export function readingDetail(c,p,k,periods){
     <p class="caption">${p.range}${c.a.unknown&&p.key==='d'?' · 추정':''}</p>
     <h3>천간과 지지</h3>
     <p class="aspects">${grid[k][j].length?pairLabel(grid[k][j]):'두 기둥 사이에 해당하는 합·충·형·파·해·원진·귀문이 없습니다.'}</p>
+    <section class="naeum">
     <h3>납음오행 <strong data-verdict="${r.kind}">${r.kind}</strong></h3>
     <p>${r.detail}</p><p>${r.explanation}</p>
     <p class="caption">원국 납음을 기준으로 선택한 운과의 배합을 풀이했습니다. 다른 조건의 충족 여부와 명식 전체의 길흉은 판단하지 않습니다.</p>
     <p><a href="${r.href}" target="_blank" rel="noopener noreferrer">『삼명통회』 권1 · ${r.heading.slice(-3)} 원문 ↗</a></p>
+    </section>
   </article>`
 }
 export function result(c,example,saved,periods){
@@ -113,7 +116,11 @@ export function result(c,example,saved,periods){
   return `<section class="sheet natal">
     <div class="sectionHead"><div><h2>사주 원국 ${example?'<small class="tag">예시 명식</small>':''}</h2>
     <div class="bio"><strong>양력 ${label(c)}</strong><span>${ageText(c,kstNow())}</span><span>${lunarText(c.lunar)}</span></div></div>
-    <div class="chartTools"><button class="outline" data-action="current">${icon('today')}현재 운</button>
+    <div class="chartTools">
+    <label class="glassSwitch" title="모든 명식과 운에서 납음오행 표시">
+      납음오행<input type="checkbox" role="switch" id="showNaeum" aria-controls="result flows calendarPane" ${naeumVisible()?'checked':''}>
+    </label>
+    <button class="outline" data-action="current">${icon('today')}현재 운</button>
     <button class="outline" data-action="save">${icon(saved?'check':'save')}${saved?'저장됨':'명식 저장'}</button></div></div>
     ${c.notes.map(n=>`<p class="note">${n}</p>`).join('')}
     <div class="chartLayout">
