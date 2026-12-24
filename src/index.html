@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#102936">
 <meta name="robots" content="noindex,nofollow">
 <title>달결 만세력</title>
+<script src="./theme.js"></script>
 <link rel="icon" href="./seal.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./style.css">
@@ -17,6 +18,7 @@
     <nav>
       <a class="brand" href="./"><img src="./seal.svg" width="36" height="36" alt="">달결 <span>만세력</span></a>
       <div class="actions">
+        <button data-action="theme" id="theme" aria-label="다크 테마" aria-pressed="false" title="다크 테마"><i data-icon="moon"></i></button>
         <button data-action="guide"><i data-icon="info"></i>계산 기준</button>
         <button data-action="compare"><i data-icon="compare"></i><span>명식 </span>비교</button>
         <button data-action="library"><i data-icon="folder"></i>보관함 <b id="savedCount">0</b></button>
@@ -28,6 +30,7 @@
 <main class="wrap">
   <form id="birthForm" class="sheet" autocomplete="off">
     <div class="fields">
+      <div class="nickname"><label for="nickname">이름 <small>선택</small></label><input type="text" autocomplete="off" placeholder="보관함용" maxlength="30" id="nickname"></div>
       <div><label for="calendar">역법</label><select id="calendar"><option value="solar">양력</option><option value="lunar">음력 평달</option><option value="leap">음력 윤달</option></select></div>
       <div><label for="year">생년월일</label><div class="group">
         <label><input aria-label="태어난 년도" id="year" required inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="YYYY">년</label>

@@ -4,7 +4,7 @@ const read=f=>fs.readFileSync(f,'utf8')
 const out=(name,str)=>fs.writeFileSync('dist/'+name,str)
 fs.mkdirSync('dist/fonts',{recursive:true})
 const opts={entryPoints:['src/main.js'],bundle:true,format:'iife',platform:'browser',target:'es2022',outfile:'dist/app.js',minify:true,legalComments:'none'}
-for(const name of ['index.html','style.css','seal.svg','sky.svg'])out(name,read('src/'+name))
+for(const name of ['index.html','theme.js','style.css','seal.svg','sky.svg'])out(name,read('src/'+name))
 const sans='node_modules/@fontsource-variable/noto-sans-kr',serif='node_modules/@fontsource/noto-serif-kr'
 let fontCSS=''
 for(const [folder,sheet] of [[sans,'index.css'],[serif,'600.css']]){

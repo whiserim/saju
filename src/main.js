@@ -1,6 +1,6 @@
 import {defaults,natal,normalize,kstNow,pad,dateStr,lunar} from './calendar.js'
 import {ko,relations} from './rules.js'
-import {icon,result,links,table,label,summary,ageText} from './chart.js'
+import {icon,result,links,table,recordLabel as label,summary,ageText} from './chart.js'
 import {reset,flowClick} from './flows.js'
 
 const $=k=>document.getElementById(k)
@@ -8,6 +8,17 @@ const key='dalgyul.charts.v1'
 let chart, example=true, library=[], timer
 const identity=a=>JSON.stringify(normalize(a))
 const saved=a=>library.some(b=>identity(a)===identity(b))
+function setTheme(dark,persist=false){
+  const next=dark?'dark':'light'
+  document.documentElement.dataset.theme=next
+  $('theme').setAttribute('aria-pressed',String(dark))
+  $('theme').title=dark?'라이트 테마로 전환':'다크 테마로 전환'
+  $('theme').innerHTML=icon(dark?'sun':'moon')
+  if(persist){
+    try{localStorage.setItem('dalgyul.theme',next)}
+    catch{toast('이 브라우저에서는 테마를 저장할 수 없습니다.')}
+  }
+}
 function toast(text){
   $('toast').textContent=text
   $('toast').className='show'
@@ -35,6 +46,7 @@ function updateLibrary(next){
   renderChart()
 }
 function fill(a){
+  $('nickname').value=a.name??''
   for(const k of Object.keys(defaults)){
     if(k==='sex')$(a.sex==='M'?'male':'female').checked=true
     else if(k==='unknown')$(k).checked=a[k]
@@ -79,6 +91,7 @@ function list(){
     const c=natal(a)
     return `<div class="stored"><div><b>${label(c)}</b><p>${c.cols.map(x=>x===null?'미상':ko(x)).join(' · ')}</p><small>${summary(c)}</small></div>
     <button class="outline" data-index="${i}" data-action="load">열기</button>
+    <button data-index="${i}" data-action="rename">이름 편집</button>
     <button data-index="${i}" data-action="versus">비교</button><button data-index="${i}" data-action="delete">삭제</button></div>`
   }).join(''):'<p class="empty">저장한 명식이 없습니다. 원국에서 ‘명식 저장’을 눌러 주세요.</p>'}`)
 }
@@ -136,13 +149,25 @@ const guide=`<article>
 <h3>나이와 대운</h3><p>모든 나이는 양력 생일 기준 만 나이입니다. 대운은 교운일, 세운은 입춘일 기준이며 출생 전 구간이 포함된 첫 세운은 만 0세입니다. 양남·음녀는 순행, 음남·양녀는 역행합니다. 출생과 다음 또는 직전 절입의 차이를 3일에 1년, 6시간에 1개월, 12분에 하루로 환산해 달력에 더합니다. 첫 교운부터 10년씩 20개를 표시합니다. 세운과 대운의 경계가 달라 양끝의 세운이 일부씩 겹칠 수 있습니다.</p>
 <h3>명리 계산 기준</h3><p>천문 자료와 구분되는 명리 규칙은 학파에 따라 달라질 수 있습니다. 십성은 일간과 천간 또는 지장간 정기를 비교합니다. 지장간은 여기·중기·정기 순이며 십이운성은 원국 일간을 각 지지에 대입하는 봉법입니다. 토는 화와 같은 순서를 따릅니다. 납음은 육십갑자 두 개씩 한 조입니다.</p>
 <p>십이신살은 연지와 일지 각각을 기준으로 합니다. 천을귀인·문창귀인·건록·양인은 일간(양인은 양간만), 공망은 일주의 순, 도화는 연지 또는 일지, 백호·괴강은 각 간지 조합을 봅니다. 관계는 글자의 조합만 표시합니다. 왕지가 있는 삼합 두 글자는 반합으로 표기하며 합화 여부는 판단하지 않습니다.</p>
+<h3>월지 격국의 주·부 구분</h3>
+<p>일간과 월지를 중심으로 정한 이 사이트의 분류입니다. 왕지(子午卯酉)는 정기가 투간하지 않아도 주격으로 봅니다. 월지가 일간의 건록이거나 양간의 양인이면 건록격·양인격을 우선 표기합니다. 이외에는 연간·월간·시간에 같은 글자가 나타난 월지 지장간을 정기, 중기, 여기 순으로 살핍니다. 첫 번째를 주격으로, 나머지 투간한 글자를 부격으로 둡니다. 투간이 없으면 정기를 기준으로 합니다. 시간 미상은 시간의 투간을 제외합니다.</p>
+<p>이 구분은 월령과 투간을 쉽게 확인하기 위한 것으로, 합화와 외격, 격의 성패는 판정하지 않습니다. <a href="https://www.donglishuzhai.net/chapter/3723.html" target="_blank" rel="noreferrer">『자평진전』 논용신변화</a> · <a href="https://zh.wikisource.org/zh-hant/三命通會/卷六" target="_blank" rel="noreferrer">『삼명통회』 권6</a></p>
+<h3>운과 원국의 납음</h3>
+<p>각 운을 누르면 해당 간지의 납음을 원국 네 기둥과 각각 비교합니다. 생·극·비화는 오행의 방향입니다. 길·흉은 원국 납음을 기준으로 고전에서 해당 짝을 반기거나 꺼리는지를 요약한 것입니다. 추가 오행이나 출생 계절 등에 따라 달라지면 조건부, 적용할 구체적인 근거가 없으면 판단 보류입니다. 개별 간지의 예외가 납음 일반 규칙보다 우선합니다.</p>
+<p>원국의 배합에 관한 고전 설명을 대운·세운·월운·일운에 확장한 해석입니다. 조건의 충족 여부나 명식 전체의 길흉을 단정하지 않습니다. 천중수(泉中水)는 원문에서 정천수(井泉水)로도 적습니다. <a href="https://zh.wikisource.org/zh-hant/三命通會/卷一#釋六十甲子性質吉凶" target="_blank" rel="noreferrer">『삼명통회』 권1</a> · <a href="https://docs.myfate.org/books/sanming-tonghui/volume-01/" target="_blank" rel="noreferrer">해중금 대조본</a></p>
 <h3>출처와 오픈소스</h3>
 <p><a href="https://astro.kasi.re.kr/kor/life/pageView/5" target="_blank" rel="noreferrer">한국천문연구원 월별 음양력</a> · <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?year=2024" target="_blank" rel="noreferrer">달력자료</a> · <a href="https://github.com/urstory/manseryeok-js" target="_blank" rel="noreferrer">manseryeok-js 1.3.0</a> · <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a> · <a href="./licenses.txt" target="_blank" rel="noreferrer">라이선스</a></p>
 </article>`
-$('birthForm').oninput=()=>{setState();$('error').textContent=''}
+$('birthForm').oninput=e=>{
+  setState();$('error').textContent=''
+  if(e.target===$('nickname')){
+    chart.a=normalize({...chart.a,name:$('nickname').value})
+    renderChart()
+  }
+}
 $('birthForm').onsubmit=e=>{
   e.preventDefault()
-  const a={}
+  const a={name:$('nickname').value}
   for(const k of Object.keys(defaults)){
     if(k==='unknown')a.unknown=$(k).checked
     else if(k==='sex')a.sex=$('male').checked?'M':'F'
@@ -163,6 +188,22 @@ document.addEventListener('click',async e=>{
   const {action,index}=el.dataset
   try{
     switch(action){
+      case 'theme':setTheme(document.documentElement.dataset.theme!=='dark',true);break
+      case 'rename':{
+        const savedChart=library[index]
+        dialog('보관함 이름 편집',`<p class="muted">${label(natal(savedChart))}</p><label class="nickname">이름 <small>비워 두면 이름 없이 저장합니다.</small><input id="renameInput" maxlength="30" autocomplete="off"></label><div class="tools"><button class="outline" data-action="library">취소</button><button class="primary" data-action="renameSave" data-index="${index}">저장</button></div>`)
+        $('renameInput').value=savedChart.name??''
+        $('renameInput').select()
+        break
+      }
+      case 'renameSave':{
+        const source=library[index], next=normalize({...source,name:$('renameInput').value})
+        if(identity(source)!==identity(next)&&saved(next))throw Error('같은 이름과 출생 정보로 이미 저장된 명식입니다.')
+        const active=identity(chart.a)===identity(source)
+        updateLibrary(library.map((item,i)=>i===+index?next:item))
+        if(active){chart.a=next;$('nickname').value=next.name??'';renderChart()}
+        list();break
+      }
       case 'guide':dialog('계산 기준',guide);break
       case 'top':window.scrollTo({top:0,behavior:'smooth'});break
       case 'close':$('dialog').close();break
@@ -182,6 +223,8 @@ document.addEventListener('click',async e=>{
 })
 window.addEventListener('storage',event=>{if(event.key===key||event.key===null){read();renderChart();if($('dialog').open)list()}})
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon))
+setTheme(document.documentElement.dataset.theme==='dark')
+window.addEventListener('storage',e=>{if(e.key==='dalgyul.theme'||e.key===null)setTheme(e.newValue==='dark')})
 const now=kstNow(), l=lunar(now)
 $('today').textContent='오늘  '+dateStr(now)+(l?'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일':'')
 read();show(defaults)

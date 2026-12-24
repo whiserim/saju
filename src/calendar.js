@@ -73,6 +73,12 @@ function validate(a){
 }
 export function normalize(raw){
   const a=Object.fromEntries(Object.keys(defaults).map(k=>[k,raw[k]??defaults[k]]))
+  // Optional display metadata. Old records and unnamed charts keep their original shape.
+  if(raw.name!=null){
+    if(typeof raw.name!=='string'||raw.name.length>30)throw Error('명식 이름은 30자 이내로 입력해 주세요.')
+    const name=raw.name.trim().replace(/[\u0000-\u001f\u007f]/g,' ')
+    if(name)a.name=name
+  }
   if(a.unknown){a.hour=null;a.minute=null;a.fold=0}
   validate(a)
   return a

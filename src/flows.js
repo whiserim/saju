@@ -1,5 +1,6 @@
 import {kstNow,season,dayIndex,yearIndex,monthIndex,terms,parts,timeStr,dateStr,lunar,jeol,DAY} from './calendar.js'
-import {ko,phase,god,root} from './rules.js'
+import {ko,phase,god,root,names} from './rules.js'
+import {interpret} from './na-eum.js'
 import {icon,pair,ageText,natSound,lunarText} from './chart.js'
 
 const $=id=>document.getElementById(id)
@@ -14,7 +15,45 @@ const monthOf=v=>v%12+1
 const edge=v=>jeol(yearOf(v),monthOf(v))
 let c,decade,year,month,day,years,lo,hi,calendarValue
 const decFor=t=>c.decades.findIndex(x=>t>=x.start&&t<x.end)
+const rowIds={d:'decades',y:'years',m:'months'}
+const opened=new Set()
+function soundPanel(id){
+  const key=id==='day'?'day':Object.keys(rowIds).find(k=>rowIds[k]===id)
+  const dec=c.decades[decade]
+  if(key==='d'&&!dec)return ''
+  const [kind,visitor,period]={
+    d:['대운',dec?.index,dec?dateStr(dec.start)+' 시작':''],
+    y:['세운',yearIndex(year),year+'년'],
+    m:['월운',monthIndex(yearOf(month),monthOf(month)),yearOf(month)+'년 '+monthOf(month)+'월'],
+    day:['일운',dayIndex(day),dateStr(day)]
+  }[key]
+  const cards=c.cols.map((i,k)=>{
+    if(i===null)return `<div class="reading noHour"><b>시주 미상</b><p>시간을 모르면 시주 납음은 비교에서 제외합니다.</p></div>`
+    const r=interpret(i,visitor)
+    return `<div class="reading">
+      <div><b>${names[k]} · ${ko(i)}</b> ${natSound(i)}<strong data-verdict="${r.kind}">${r.kind}</strong></div>
+      <p class="direction">${r.detail}</p>
+      <p>${r.kind==='판단 보류'?'<small>원국 기준</small> ':''}${r.explanation}</p>
+      <a href="${r.href}" target="_blank" rel="noopener noreferrer" title="삼명통회 권1 ${r.heading}">${r.heading.slice(-3)} 원문 ↗</a>
+    </div>`
+  }).join('')
+  return `<details class="soundPanel" data-panel="${key}" ${opened.has(key)?'open':''}>
+    <summary><b>${kind} 납음 비교</b><span>${period} · ${ko(visitor)} ${natSound(visitor)}</span>${icon('down')}</summary>
+    <div class="readings">${cards}</div>
+    <p class="caption">『삼명통회』 권1의 원국 납음별 설명을 선택한 운에 적용한 참고 해석입니다. 조건부는 추가 조건을 확인해야 하며, 판단 보류는 두 납음의 길흉 근거가 부족해 원국의 특징만 설명합니다.</p>
+  </details>`
+}
+function wirePanels(){
+  document.querySelectorAll('.soundPanel').forEach(panel=>{
+    panel.ontoggle=()=>{
+      if(!panel.isConnected)return
+      if(panel.open)opened.add(panel.dataset.panel)
+      else opened.delete(panel.dataset.panel)
+    }
+  })
+}
 export function reset(chart){
+  opened.clear()
   c=chart
   lo=season(c.instant).year
   hi=season(c.decades.at(-1).end-1).year
@@ -42,7 +81,7 @@ function row(id,title,hint,html){
   return `<section class="strip"><div class="rowTitle"><h3>${title}</h3><span>${hint}</span><div class="arrows">
   <button aria-label="${title} 이전 구간" data-scroll="${id}" data-dir="-1">${icon('left')}</button>
   <button aria-label="${title} 다음 구간" data-scroll="${id}" data-dir="1">${icon('right')}</button></div></div>
-  <div id="${id}" aria-label="${title} 목록" class="rail">${html}<div class="space"></div></div></section>`
+  <div id="${id}" aria-label="${title} 목록" class="rail">${html}<div class="space"></div></div>${soundPanel(id)}</section>`
 }
 function monthTile(v){
   const y=yearOf(v), m=monthOf(v), active=seasonYear(v)===year
@@ -79,7 +118,7 @@ function draw(reason){
     return tile('y',y,yearIndex(y),y+'년',ageText(c,Math.max(start,c.birth)),note,y===year,inside?'range':'',span(start,end))
   }).join('')
   const ms=monthsHTML(firstMonth(Math.max(lo,year-1)),firstMonth(Math.min(hi,year+1)+1))
-  $('flows').innerHTML=`<div class="sectionHead"><div><h2>운의 흐름</h2><p>만 나이 기준 · 일간 ${ko(c.day)[0]}의 십이운성(봉법) · 납음오행</p></div>
+  $('flows').innerHTML=`<div class="sectionHead"><div><h2>운의 흐름</h2><p>운을 누르면 원국과 납음을 비교합니다. · 만 나이 기준 · 일간 ${ko(c.day)[0]}의 봉법</p></div>
   <button class="outline" data-action="current">${icon('today')}오늘</button></div>
   ${row('decades','대운', (c.forward?'순행':'역행')+' · 20개 대운, 200년'+(c.a.unknown?' · 시작일 추정':'')+(dec?'':' · 첫 대운 전'),ds)}
   ${row('years','세운',`<b>${dec?ko(dec.index)+' 대운':'첫 대운 전'}</b> · ${span(from,to)}${c.a.unknown?' (추정)':''}`,ys)}
@@ -110,6 +149,7 @@ function ensureVisible(id,v){
     rail.scrollLeft=Math.max(0,item.offsetLeft-Math.floor(rail.clientWidth/2)+item.offsetWidth/2)
 }
 function choose(row,v){
+  if(rowIds[row])opened.add(row)
   if(row==='d'){
     decade=v
     const t=c.decades[v].start,s=season(t)
@@ -146,13 +186,15 @@ function drawCalendar(){
   <div class="arrows"><button data-move="-1" aria-label="이전 달" ${calendarValue<=firstMonth(lo)?'disabled':''}>${icon('left')}</button><button data-move="1" aria-label="다음 달" ${calendarValue>=firstMonth(hi)+11?'disabled':''}>${icon('right')}</button></div></div>
   <div class="monthBar">${ko(monthIndex(y,m-1))}월 <span>→</span> ${list[0].name}부터 <b>${ko(monthIndex(y,m))}월</b> · ${span(edge(calendarValue),edge(calendarValue+1))}</div>
   <div class="week">${[...'일월화수목금토'].map(x=>'<b>'+x+'</b>').join('')}</div>
-  <div class="days">${days.join('')}</div><div id="dayDetail"></div>
+  <div class="days">${days.join('')}</div><div id="dayDetail"></div><div id="dailyReading"></div>
   <p class="caption">양력 날짜별 일진입니다. 회색 부분은 절입 전, 작은 숫자는 음력입니다. 음력은 2050년까지 표시합니다.</p>`
   detail()
 }
 function detail(){
   const i=dayIndex(day)
   $('dayDetail').innerHTML=`<b>${dateStr(day)}</b> ${lunarText(lunar(day))} <strong>${pair(i)} ${ko(i)}일</strong> ${god(c.day,i)} · ${god(c.day,root(i%12))} <span>${phase(c.day,i)} · ${natSound(i)}</span>`
+  $('dailyReading').innerHTML=soundPanel('day')
+  wirePanels()
 }
 export function flowClick(el){
   const v=el.dataset
@@ -164,8 +206,11 @@ export function flowClick(el){
   }
   if(v.move)choose('move',calendarValue+(+v.move))
   if(v.day){
+    opened.add('day')
     day=+v.day
     document.querySelector('.cell[aria-pressed=true]')?.setAttribute('aria-pressed','false')
     el.setAttribute('aria-pressed','true');detail()
+    const target=$('dailyReading')
+    if(target.getBoundingClientRect().top>window.innerHeight-160)target.scrollIntoView({block:'start',behavior:'smooth'})
   }
 }

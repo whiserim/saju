@@ -16,6 +16,29 @@ const starts=[11,6,2,9,2,9,5,0,8,3]
 export const phase=(day,b)=>states[mod((b%12-starts[day%10])*(day%2?-1:1),12)]
 const sounds='해중금 노중화 대림목 노방토 검봉금 산두화 간하수 성두토 백랍금 양류목 천중수 옥상토 벽력화 송백목 장류수 사중금 산하화 평지목 벽상토 금박금 복등화 천하수 대역토 차천금 상자목 대계수 사중토 천상화 석류목 대해수'.split(' ')
 export const sound=i=>sounds[Math.floor(i/2)]
+
+// A month-command classification, without assuming transformation or a special outer pattern.
+export function pattern(c){
+  const [hour,day,month,year]=c.cols
+  const branch=month%12, master=day%10, king=branch%3===0
+  const shown=[[year,'연간'],[month,'월간'],[hour,'시간']]
+  const rank=[...hidden[branch]].reverse().map((char,r)=>{
+    const i=stems.indexOf(char)
+    const places=shown.filter(([v])=>v!==null&&v%10===i).map(([,where])=>where)
+    const qi=r===0?'정기':r===1&&hidden[branch].length===3?'중기':'여기'
+    const relation=god(master,i)
+    let title=relation+'격'
+    if(!r&&'寅卯巳午巳午申酉亥子'[master]===branches[branch])title='건록격'
+    else if(!r&&master%2===0&&'卯 午 午 酉 子'[master]===branches[branch])title='양인격'
+    else if(!r&&relation==='겁재')title='월겁격'
+    return {title,char,reading:sk[i],qi,places,relation}
+  })
+  const special=['건록격','양인격'].includes(rank[0].title)
+  const exposed=rank.filter(x=>x.places.length)
+  const main=king||special?rank[0]:exposed[0]??rank[0]
+  return {king,branch:branches[branch]+bk[branch],main,sub:exposed.filter(x=>x!==main),
+    reason:king?'왕지 · 정기 우선':special?'일간과 월지의 록 관계':exposed.length?'월지 지장간 투간':'투간 없음 · 정기 기준'}
+}
 const twelve='겁살 재살 천살 지살 년살 월살 망신살 장성살 반안살 역마살 육해살 화개살'.split(' ')
 export const twelveStar=(base,b)=>twelve[mod(b-[5,2,11,8][base%4],12)]
 export function stars(c,i){
