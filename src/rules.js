@@ -65,16 +65,65 @@ const branchPairs={
   '원진':'子未 丑午 寅酉 卯申 辰亥 巳戌','귀문':'子酉 丑午 寅未 卯申 辰亥 巳戌'
 }
 const groups={'삼합':'申子辰 亥卯未 寅午戌 巳酉丑','방합':'寅卯辰 巳午未 申酉戌 亥子丑','삼형':'寅巳申 丑戌未'}
+export const periodNames=['월운','세운','대운']
+const allNames=[...names,...periodNames]
+const pairRules=[['s',stemPairs],['b',branchPairs]].map(([k,obj])=>{
+  const matches=new Map()
+  for(const [title,list] of Object.entries(obj)){
+    for(const pair of list.split(' ')){
+      for(const code of new Set([pair,pair[1]+pair[0]])){
+        if(!matches.has(code))matches.set(code,[])
+        matches.get(code).push(title)
+      }
+    }
+  }
+  return [k,matches]
+})
+function matchedPairs(x,y){
+  const hits=[]
+  for(const [k,lookup] of pairRules){
+    const code=x[k]+y[k],titles=lookup.get(code)
+    if(titles)hits.push([code,titles.join(' · ')])
+  }
+  return hits
+}
+const pillar=(v,i)=>({s:stems[v%10],b:branches[v%12],name:allNames[i]})
+// Direct pairs are shown at each intersection. Multi-branch groups are resolved
+// over the complete selection so a complete triad isn't counted as a half triad.
+export function transitRelations(cols,visitors){
+  const selected=[...cols,...visitors].map((v,i)=>v===null?null:pillar(v,i))
+  const grid=selected.slice(0,4).map(x=>selected.slice(4).map(y=>x&&y?matchedPairs(x,y):[]))
+  const shared=[]
+  for(let i=4;i<selected.length;i++){
+    const x=selected[i]
+    if(!x)continue
+    for(const y of selected.slice(i+1).filter(Boolean)){
+      for(const [code,type] of matchedPairs(x,y))shared.push([code,type,x.name+' · '+y.name])
+    }
+  }
+  for(const [type,list] of Object.entries(groups))for(const group of list.split(' ')){
+    const hits=selected.flatMap((x,i)=>x&&group.includes(x.b)?[i]:[])
+    if(!hits.some(i=>i>=4))continue
+    const letters=[...group].filter(g=>hits.some(i=>selected[i].b===g))
+    const label=hits.map(i=>allNames[i]).join(' · ')
+    if(letters.length===3)shared.push([group,type,label])
+    else if(letters.length===2&&type==='삼합'&&letters.includes(group[1])){
+      const code=letters.join('')
+      for(const i of hits.filter(i=>i<4))for(const j of hits.filter(j=>j>=4)){
+        if(selected[i].b!==selected[j].b)grid[i][j-4].push([code,'반합'])
+      }
+      const visitorHits=hits.filter(i=>i>=4)
+      if(new Set(visitorHits.map(i=>selected[i].b)).size===2)shared.push([code,'반합',visitorHits.map(i=>allNames[i]).join(' · ')])
+    }
+  }
+  return {grid,shared}
+}
 export function relations(cols,other){
-  const items=x=>x.flatMap((v,i)=>v===null?[]:[{s:stems[v%10],b:branches[v%12],name:names[i]}])
+  const items=x=>x.flatMap((v,i)=>v===null?[]:[pillar(v,i)])
   const a=items(cols), b=other?items(other):a, rows=[]
   a.forEach((x,i)=>b.forEach((y,j)=>{
     if(!other&&i>=j)return
-    for(const [k,pairs] of [['s',stemPairs],['b',branchPairs]]){
-      const matches=[]
-      for(const [title,s] of Object.entries(pairs))if(s.split(' ').some(pair=>pair===x[k]+y[k]||pair===y[k]+x[k]))matches.push(title)
-      if(matches.length)rows.push([x[k]+y[k], matches.join(' · '), (other?'A ':'')+x.name+' － '+(other?'B ':'')+y.name])
-    }
+    for(const [code,type] of matchedPairs(x,y))rows.push([code,type,(other?'A ':'')+x.name+' － '+(other?'B ':'')+y.name])
   }))
   if(!other)for(const [type,list] of Object.entries(groups))for(const group of list.split(' ')){
     const hits=a.filter(x=>group.includes(x.b))

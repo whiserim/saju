@@ -1,6 +1,8 @@
 import {pad,dateStr,age,kstNow,timeStr} from './calendar.js'
-import {stems,branches,sk,bk,hidden,root,names,elements,be,se,ko,god,phase,sound,twelveStar,stars,relations,pattern} from './rules.js'
+import {stems,branches,sk,bk,hidden,root,names,elements,be,se,ko,god,phase,sound,twelveStar,stars,relations,pattern,transitRelations} from './rules.js'
+import {interpret} from './na-eum.js'
 export const icons={
+ up:'M6 15l6-6 6 6',
  moon:'M20.9 13.2A9.1 9.1 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.5',
@@ -34,43 +36,105 @@ function patterns(c){
   ${entry(main,'주')}${sub.length?sub.map(a=>entry(a,'부')).join(''):'<div class="pat"><b>부</b><span>그 외 투간된 지장간 없음</span></div>'}
   ${c.a.unknown?'<small>시각 미상으로 시간의 투간은 제외했습니다.</small>':''}</section>`
 }
-export function table(c){
-  const row=(name,render,cls='')=>`<tr class="${cls}"><th scope="row">${name}</th>${c.cols.map((i,k)=>i===null?'<td class="dim">—</td>':`<td>${render(i,k)}</td>`).join('')}</tr>`
-  return `<table class="chart"><thead><tr><th>구분</th>${names.map((n,k)=>`<th scope="col" class="${c.cols[k]===null?'dim':''}">${n} <small>${c.cols[k]===null?'미상':ko(c.cols[k])}</small></th>`).join('')}</tr></thead>
-  <tbody>${row('십성',(i,k)=>k===1?'<em>일간</em>':god(c.day,i))}
-  ${row('천간',(i,k)=>tile(i,true,k===1?'dayMaster':''),'tiles')}
-  ${row('지지',(i,k)=>tile(i,false,k===2?'monthBranch':''),'tiles')}
+function periodHeading(p){
+  const step=dir=>{
+    const label=(dir>0?'다음 ':'이전 ')+p.name
+    return `<button type="button" data-period="${p.key}" data-dir="${dir}" title="${label}" aria-label="${label}" ${(dir>0?p.next:p.prev)?'':'disabled'}>${icon(dir>0?'up':'down')}</button>`
+  }
+  return `<th scope="col" data-slot="${p.key}" data-value="${p.value}" title="${p.range}">
+    <div class="periodHeading"><div><b>${p.name} <small>${p.index===null?'':ko(p.index)}</small></b>
+    <span>${p.label}</span><small>${p.sub}</small></div>
+    <div class="stepper">${step(1)}${step(-1)}</div></div>
+  </th>`
+}
+function pillars(c,periods){
+  const cols=periods?periods.map(p=>p.index):c.cols
+  const row=(name,render,cls='')=>`<tr class="${cls}"><th scope="row">${name}</th>${cols.map((i,k)=>i===null?'<td class="dim">—</td>':`<td>${render(i,k)}</td>`).join('')}</tr>`
+  const heads=periods?periods.map(periodHeading):names.map((n,k)=>`<th scope="col" class="${c.cols[k]===null?'dim':''}">${n} <small>${c.cols[k]===null?'미상':ko(c.cols[k])}</small></th>`)
+  return `<table aria-label="${periods?'선택한 월운 세운 대운':'사주 원국'}" class="chart ${periods?'periodChart':'natalChart'}"><thead><tr><th scope="col">${periods?'운':'원국'}</th>${heads.join('')}</tr></thead>
+  <tbody>${row('십성',(i,k)=>!periods&&k===1?'<em>일간</em>':god(c.day,i))}
+  ${row('천간',(i,k)=>tile(i,true,!periods&&k===1?'dayMaster':''),'tiles')}
+  ${row('지지',(i,k)=>tile(i,false,!periods&&k===2?'monthBranch':''),'tiles')}
   ${row('십성',i=>god(c.day,root(i%12)))}
   ${row('지장간',i=>[...hidden[i%12]].map(s=>`<b title="${sk[stems.indexOf(s)]} · ${god(c.day,stems.indexOf(s))}" class="han e${se(stems.indexOf(s))}">${s}</b>`).join(' '),'hiddenStems')}
   ${row('십이운성',i=>phase(c.day,i))}
   ${row('납음오행',natSound)}
   ${row('연지 신살',i=>twelveStar(c.cols[3],i))}
   ${row('일지 신살',i=>twelveStar(c.day,i))}
-  ${row('기타 신살',i=>stars(c,i).join('<br>')||'—','extra')}</tbody></table><div class="key"><span>일간</span><span>월지</span></div>${patterns(c)}`
+  ${row('기타 신살',i=>stars(c,i).join('<br>')||'—','extra')}</tbody></table>`
 }
+const legend='<div class="key"><span>일간</span><span>월지</span></div>'
+export const table=c=>pillars(c)+legend+patterns(c)
 export function links(rows){
   return rows.length?`<div class="links">${rows.map(([a,b,d])=>`<div><strong class="han">${a}</strong><b>${b}</b><small>${d}</small></div>`).join('')}</div>`:'<p class="muted">해당하는 관계가 없습니다.</p>'
 }
-export function result(c,example,saved){
+const pairLabel=hits=>hits.map(([code,type])=>`<span><b class="han">${code}</b> ${type}</span>`).join('')||'<span class="muted">—</span>'
+function matrix(c,periods,grid){
+  function cell(i,k,p,j){
+    if(i===null||p.index===null)return `<td class="dim">${i===null?'시주 미상':'첫 대운 전'}</td>`
+    const r=interpret(i,p.index)
+    const direction=r.relation==='비화'?r.a.at(-1)+' 비화':r.detail.split(' · ')[0]
+    return `<td><button class="match" data-action="pairReading" data-pillar="${k}" data-slot="${j}" title="${names[k]}와 ${p.name} · ${r.detail} 상세 보기">
+      <span class="aspects">${pairLabel(grid[k][j])}</span>
+      <span class="judgment">${direction}<strong data-verdict="${r.kind}">${r.kind}</strong></span>
+    </button></td>`
+  }
+  return `<section class="relationBox"><div class="matrixTitle"><h3>원국과 운의 관계</h3><span>각 칸을 누르면 납음 해설과 원문을 볼 수 있습니다.</span></div>
+    <table class="matrix" aria-label="원국과 운의 합충형파해 원진 귀문 및 납음 길흉">
+      <thead><tr><th scope="col">원국</th>${periods.map(p=>`<th scope="col">${p.name} <span>${p.index===null?'미진입':ko(p.index)}</span></th>`).join('')}</tr></thead>
+      <tbody>${c.cols.map((i,k)=>`<tr><th scope="row">${names[k]} <span>${i===null?'미상':ko(i)}</span>${i===null?'':natSound(i)}</th>${periods.map((p,j)=>cell(i,k,p,j)).join('')}</tr>`).join('')}</tbody>
+    </table>
+    <p class="caption">위는 천간·지지 관계, 아래는 납음의 생극과 길흉입니다. ‘—’는 해당하는 관계가 없다는 뜻입니다. 조건부와 판단 보류는 전체 길흉을 뜻하지 않습니다.</p>
+  </section>`
+}
+export function readingDetail(c,p,k,periods){
+  const i=c.cols[k],r=interpret(i,p.index)
+  const {grid}=transitRelations(c.cols,periods.map(x=>x.index))
+  const j=periods.findIndex(x=>x.key===p.key)
+  return `<article class="pairDetail">
+    <div class="duo">${[[names[k],i],[p.name,p.index]].map(([title,v])=>`<div><b>${title} · ${ko(v)}</b><div>${pair(v)}</div>${natSound(v)}</div>`).join('')}</div>
+    <p class="caption">${p.range}${c.a.unknown&&p.key==='d'?' · 추정':''}</p>
+    <h3>천간과 지지</h3>
+    <p class="aspects">${grid[k][j].length?pairLabel(grid[k][j]):'두 기둥 사이에 해당하는 합·충·형·파·해·원진·귀문이 없습니다.'}</p>
+    <h3>납음오행 <strong data-verdict="${r.kind}">${r.kind}</strong></h3>
+    <p>${r.detail}</p><p>${r.explanation}</p>
+    <p class="caption">원국 납음을 기준으로 선택한 운과의 배합을 풀이했습니다. 다른 조건의 충족 여부와 명식 전체의 길흉은 판단하지 않습니다.</p>
+    <p><a href="${r.href}" target="_blank" rel="noopener noreferrer">『삼명통회』 권1 · ${r.heading.slice(-3)} 원문 ↗</a></p>
+  </article>`
+}
+export function result(c,example,saved,periods){
   const tally=[0,0,0,0,0]
   c.cols.forEach(i=>{if(i!==null){tally[se(i)]++;tally[be(i)]++}})
+  const {grid,shared}=transitRelations(c.cols,periods.map(p=>p.index))
+  const d=periods[2]
   return `<section class="sheet natal">
     <div class="sectionHead"><div><h2>사주 원국 ${example?'<small class="tag">예시 명식</small>':''}</h2>
     <div class="bio"><strong>양력 ${label(c)}</strong><span>${ageText(c,kstNow())}</span><span>${lunarText(c.lunar)}</span></div></div>
-    <button class="outline" data-action="save">${icon(saved?'check':'save')}${saved?'저장됨':'명식 저장'}</button></div>
+    <div class="chartTools"><button class="outline" data-action="current">${icon('today')}현재 운</button>
+    <button class="outline" data-action="save">${icon(saved?'check':'save')}${saved?'저장됨':'명식 저장'}</button></div></div>
     ${c.notes.map(n=>`<p class="note">${n}</p>`).join('')}
     <div class="chartLayout">
-    <div>${table(c)}<p class="caption">${summary(c)} · 만 나이 기준 · 십이운성 봉법</p></div>
-    <aside>
-      <h3>오행 분포 <small>천간·지지 ${c.a.unknown?6:8}자</small></h3>
-      <div class="bar">${tally.map((n,i)=>n?`<span class="e${i}" style="flex:${n}"></span>`:'').join('')}</div>
-      <div class="counts">${tally.map((n,i)=>`<b class="e${i}">${elements[i]} <strong>${n}</strong></b>`).join('')}</div>
-      <hr><h3>합충형파해 <small>원국 내 관계</small></h3>
-      ${links(relations(c.cols))}
-      <hr><h3>절입과 대운</h3>
-      <p>${c.forward?'순행 · 다음':'역행 · 이전'} 절기 <b>${c.ref.name}</b> 기준</p>
-      <p class="muted">${c.ref.year}.${pad(c.ref.month)}.${pad(c.ref.day)} ${pad(c.ref.hour)}:${pad(c.ref.minute)} (UTC+9)</p>
-      <p>첫 대운 ${c.a.unknown?'약 ':''}만 ${Math.floor(c.months/12)}세 ${c.months%12}개월 ${c.remDays}일</p>
-    </aside></div>
+      ${pillars(c)}${pillars(c,periods)}
+    </div>
+    <div class="chartFoot">${legend}<span role="status">${d.index===null?'첫 대운 전':d.label} · ${d.range}${c.a.unknown?' (추정)':''}</span></div>
+    <div class="insights">
+      <div class="profile">
+        ${patterns(c)}
+        <section><h3>오행 분포 <small>원국 ${c.a.unknown?6:8}자</small></h3>
+          <div class="bar">${tally.map((n,i)=>n?`<span class="e${i}" style="flex:${n}"></span>`:'').join('')}</div>
+          <div class="counts">${tally.map((n,i)=>`<b class="e${i}">${elements[i]} <strong>${n}</strong></b>`).join('')}</div>
+        </section>
+        <section><h3>절입과 대운 <small>${c.forward?'순행':'역행'}</small></h3>
+          <p>${c.forward?'다음':'이전'} 절기 <b>${c.ref.name}</b> · ${c.ref.year}.${pad(c.ref.month)}.${pad(c.ref.day)} ${pad(c.ref.hour)}:${pad(c.ref.minute)} (UTC+9)</p>
+          <p>첫 대운 ${c.a.unknown?'약 ':''}만 ${Math.floor(c.months/12)}세 ${c.months%12}개월 ${c.remDays}일</p>
+        </section>
+      </div>
+      ${matrix(c,periods,grid)}
+    </div>
+    <div class="relLists">
+      <section><h3>원국 내 관계</h3>${links(relations(c.cols))}</section>
+      <section><h3>운끼리의 관계와 원국을 포함한 삼합·방합·삼형</h3>${links(shared)}</section>
+    </div>
+    <p class="caption">${summary(c)} · 만 나이 기준 · 십이운성 봉법</p>
   </section>`
 }

@@ -15,18 +15,27 @@ small,.caption,.muted,.sectionHead p{color:var(--muted)}
 small,.caption{font-size:13px;font-weight:400}
 .caption{margin-top:12px;line-height:1.7}
 svg{flex-shrink:0}
-.wrap{width:min(1140px,94%);margin:auto}
+.wrap{width:min(1256px,94%);margin:auto}
 header{
   --landscape:url('./yunha-geumsu.webp');
   --banner-height:clamp(205px,16.2vw,385px);
   height:calc(var(--banner-height) + 70px);
-  background-color:#0a1828;
-  background-image:linear-gradient(#020c1aa3,transparent 40%),var(--landscape);
-  background-position:70% 54%;
-  background-size:cover;
-  background-repeat:no-repeat;
+  position:relative;
   color:white
 }
+header::before{
+  content:'';
+  position:absolute;
+  inset:0 0 -58px;
+  pointer-events:none;
+  background-color:#0a1828;
+  background-image:linear-gradient(#020c1aa3,transparent 40%),var(--landscape);
+  background-position:70% calc(54% - 31px);
+  background-size:cover;
+  background-repeat:no-repeat;
+  mask-image:linear-gradient(180deg,#000 0 calc(100% - 165px),#000e calc(100% - 125px),#0008 calc(100% - 81px),#0002 calc(100% - 32px),transparent 100%)
+}
+header>.wrap,main.wrap{position:relative}
 nav,.brand,.actions,.sectionHead,.bio,.group,.group label,.seg,.check,.label,summary,.tools,.modalHead,.rowTitle,.arrows,footer{display:flex;align-items:center}
 nav,.sectionHead,.label,.modalHead{justify-content:space-between}
 nav{height:72px;border-bottom:1px solid #ffffff26}
@@ -102,12 +111,11 @@ h3 small{margin-left:6px}
 .tag{font-size:12px;color:#8a6429;background:#fcf1dc;padding:3px 9px;letter-spacing:0;border-radius:5px}
 .outline,.arrows button{background:white;border:1px solid #c7d7d4;color:#215b59;font-size:14px;padding:9px 15px}
 .outline:hover,.arrows button:hover{background:#eff7f5}
-.chartLayout{display:grid;grid-template-columns:minmax(0,2.18fr) minmax(280px,1fr);gap:30px}
 .chart{table-layout:fixed;width:100%;border:1px solid var(--line);border-spacing:0;overflow:hidden;border-radius:12px;background:white;text-align:center}
 .chart th,.chart td{padding:7px 3px;font-size:15px;font-weight:500;border-right:1px solid #e6ebe9}
 .chart thead th{background:#f0f4f3;padding:10px 0;color:#26414b;font-weight:650}
 .chart thead small{margin-left:3px;font-size:13px}
-.chart thead th:nth-child(3){color:#155f54;background:#e3f0ec}
+.natalChart thead th:nth-child(3){color:#155f54;background:#e3f0ec}
 .chart tr>:last-child{border-right:none}
 .chart tbody tr:not(.tiles)>*{border-top:1px solid #e9eeec}
 .chart .tiles+tr:not(.tiles)>*{border-top:0}
@@ -129,7 +137,6 @@ h3 small{margin-left:6px}
 .chart em{font-weight:700;font-style:normal;color:var(--teal)}
 .hiddenStems b{font-size:18px}
 .chart .extra td{font-size:14px;vertical-align:top}
-aside{border-left:1px solid var(--line);padding:3px 0 0 28px}
 .bar,.counts,.links>div{display:flex;align-items:center}
 .bar{margin:18px 0 10px;gap:3px;border-radius:5px;overflow:hidden}
 .bar span{height:12px;background:var(--dot)}
@@ -143,7 +150,7 @@ hr{border:none;border-top:1px solid var(--line);margin:23px 0}
 .links strong{min-width:50px;color:#263e50;font-size:18px;letter-spacing:1px}
 .links b{font-weight:550}
 .links small{margin-left:auto}
-aside p,aside h3+p{font-size:14px;margin-top:8px}
+.profile p{font-size:14px;margin-top:8px}
 .strip{margin-top:17px;min-width:0}
 .rowTitle{gap:14px;margin-bottom:10px}
 .rowTitle>span{font-size:13px;color:var(--muted)}
@@ -206,8 +213,6 @@ article p{font-size:15px;line-height:1.8;color:#425862;margin-top:10px}
 .fields>button{grid-column:span 2}
 }
 @media(max-width:1020px){
-.chartLayout{gap:16px;grid-template-columns:1.95fr 1fr}
-aside{padding-left:16px}
 .tile{gap:7px}
 .tile strong{font-size:38px}
 .options{grid-template-columns:1fr 1fr}
@@ -217,8 +222,6 @@ aside{padding-left:16px}
 .compareGrid .chart th small{display:block}
 }
 @media(max-width:810px){
-.chartLayout{display:block}
-aside{border-left:none;border-top:1px solid var(--line);padding:16px 0 0;margin-top:16px}
 .sheet,#birthForm{padding:18px}
 .fields{grid-template-columns:1fr 2fr}
 .fields .nickname{grid-column:2;grid-row:1}
@@ -240,9 +243,11 @@ aside{border-left:none;border-top:1px solid var(--line);padding:16px 0 0;margin-
 @media(max-width:600px){
 html{font-size:14px}
 .wrap{width:95%}
-header{
-  height:198px;
-  background-position:82% 50%;
+header{height:198px}
+header::before{
+  inset:0 0 -22px;
+  background-position:81% 50%;
+  mask-image:linear-gradient(180deg,#000 0 54%,#000e 64%,#0007 81%,transparent 100%);
   background-image:linear-gradient(#030d1ba6,transparent 40%),linear-gradient(90deg,#03132687,transparent 60%),var(--landscape)
 }
 nav{height:56px}
@@ -275,7 +280,7 @@ h2{font-size:20px;gap:7px}
 h3{font-size:16px}
 .sectionHead{align-items:flex-start;position:relative;gap:6px;margin-bottom:14px}
 .natal .sectionHead{display:block}
-.natal .sectionHead button{position:absolute;right:0;top:-2px}
+.natal .chartTools{position:absolute;right:0;top:-2px}
 .bio{gap:2px 9px;margin-top:10px}
 .bio span{gap:8px}
 .bio span:last-child:before{display:none}
@@ -350,7 +355,7 @@ html[data-theme=dark]{
 [data-theme=dark] .seg label:has(:checked){background:#26514e;color:#b0f6e7}
 [data-theme=dark] :is(.check,summary,.links strong,.bio strong,article p){color:#c5d7df}
 [data-theme=dark] :is(.chart thead th,.chart tr th:first-child,#dayDetail,.monthBar,.luck .ruler){background:var(--inset);color:#c8d7df}
-[data-theme=dark] .chart thead th:nth-child(3){background:#224340;color:#96e3d7}
+[data-theme=dark] .natalChart thead th:nth-child(3){background:#224340;color:#96e3d7}
 [data-theme=dark] .chart :is(td,th),[data-theme=dark] .chart tbody tr:not(.tiles)>*,[data-theme=dark] .links>div{border-color:var(--line)}
 [data-theme=dark] :is(.dim,.chart th.dim,.group:has(:disabled),.options :disabled,.cell.outside){color:#96a3ab;background:#222c32}
 [data-theme=dark] .group input:focus{background:#23443f}
@@ -414,3 +419,319 @@ html[data-theme=dark]{
  .fields>button{width:36%;gap:3px;font-size:14px}
 }
 @media(max-width:380px){.fields>button svg{display:none}.actions button{font-size:12px;padding:4px}#theme{width:28px;height:28px}}
+
+/* Translucent controls over the landscape, opaque surfaces for fine type. */
+:root{
+ --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR Variable","Malgun Gothic",sans-serif;
+ --page:#eff2f7;--ink:#182338;--muted:#556579;--line:#202d4719;--panel:#fff;--inset:#f2f5f9;
+ --teal:#0864c8;--day:#11897f;--month:#8853c7;
+ --shadow:0 1px 2px #23345509,0 9px 30px #1d35520d,inset 0 1px 0 #ffffffa8;
+ --control:linear-gradient(#fff,#f4f6fa);--edge:#2d3a501f;
+ --button-shadow:inset 0 1px 1px #ffffffeb,0 1px 2px #10234115,0 3px 8px #28395709;
+ --glass:#ffffffcf;--input:#ffffffdb;--tint:#e8f2ff;--top:#ffffffad;--sub:#f8fafd;
+ --accent:#0675ec;--active:#fff;--glaze:#fff6;--shimmer:#ffffffb0;
+ accent-color:var(--accent)
+}
+html[data-theme=dark]{
+ --page:#10131b;--ink:#f0f3fb;--panel:#1c202a;--inset:#272c38;--line:#dce5ff1b;
+ --muted:#adb9cc;--teal:#75bbff;--edge:#e7eeff24;--top:#fff2;--sub:#212631;
+ --control:linear-gradient(#3b414f,#303645);--glass:#1e2432ce;--input:#111622b8;
+ --shadow:0 6px 28px #0002,inset 0 1px #ffffff0d;--button-shadow:inset 0 1px 0 #ffffff19,0 1px 3px #0003;
+ --tint:#1f3654;--accent:#409dff;--active:#465166;--glaze:#fff1;--shimmer:#ffffff16
+}
+html,html[data-theme=dark]{background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+h2,h2 small{font-family:var(--ui)}
+h2{font-weight:700;font-size:23px;letter-spacing:-.045em}
+h3{font-weight:650;letter-spacing:-.03em}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{transition:box-shadow .16s,background-color .16s,filter .16s,transform .16s}
+button:not(:disabled):active{transform:scale(.974);filter:brightness(.94)}
+nav{border:0}
+.actions{gap:6px}
+.actions button,.actions #theme{
+ border-radius:99px;min-height:36px;color:#fff;background:linear-gradient(150deg,#ffffff1a,#ffffff09),#09172d4d;
+ border:1px solid #ebf6ff3b;box-shadow:inset 0 1px #fff2,inset 0 -1px #fff1,0 2px 7px #040b171a;
+ backdrop-filter:blur(20px) saturate(165%);-webkit-backdrop-filter:blur(20px) saturate(165%)
+}
+.actions button{padding:7px 15px}
+.actions #theme{padding:0;color:#ffebc7;margin-right:3px}
+.actions button:hover{background-color:#ffffff30}
+.actions b{background:#fff2;color:#fff}
+.sheet,dialog{border-radius:24px;border-color:var(--line);box-shadow:var(--shadow)}
+#birthForm,dialog{
+ background-color:var(--glass);border:1px solid var(--edge);border-top-color:var(--top);
+ backdrop-filter:blur(32px) saturate(155%);-webkit-backdrop-filter:blur(32px) saturate(155%);
+ box-shadow:inset 0 1px var(--glaze),0 8px 36px #0a172415,0 2px 3px #0a17240d
+}
+dialog{box-shadow:0 24px 90px #09132240,0 5px 12px #0001}
+dialog::backdrop{background:#070c1c52;backdrop-filter:blur(6px)}
+dialog .modalHead{background:transparent;isolation:isolate}
+dialog .modalHead:before{content:'';position:absolute;inset:0 -24px;background:var(--panel);z-index:-1;border-bottom:1px solid var(--line)}
+#birthForm{padding:21px 26px 15px}
+.fields label,.label{letter-spacing:-.018em}
+.fields .check{font-size:12px}
+html :is(select,.group,.seg,.options input,.nickname input){
+ background:var(--input);border:1px solid var(--edge);box-shadow:inset 0 1px 3px #0000000a,0 1px var(--glaze);
+ border-radius:13px;height:43px;color:var(--ink)
+}
+html :is(.group:focus-within,.nickname input:focus,select:focus,.options input:focus){outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 34%,transparent);border-color:var(--accent)}
+html .group input:focus{background:transparent}
+html .seg{background:var(--line);border-color:transparent;border-radius:99px;padding:3px;gap:2px}
+.seg label{border-radius:99px}
+html .seg label:has(:checked){background:var(--active);box-shadow:0 1px 5px #07153326,inset 0 1px var(--glaze);color:var(--ink);font-weight:620}
+html :is(.outline,.arrows button,.stepper button,.modalHead button,.stored button){
+ background:var(--control);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--button-shadow);border-radius:99px
+}
+html .outline{padding:8px 16px;font-weight:550}
+html .arrows button,html .modalHead button{width:33px;height:33px;padding:0}
+html .stored button{padding:7px 10px}
+html .stored [data-action=delete]{color:#d44239}
+html[data-theme=dark] .stored [data-action=delete]{color:#ff968f}
+html button.primary,html button.primary:hover{
+ height:43px;background:linear-gradient(#3199ff,#0071eb 56%,#0064d6);
+ border-radius:99px;color:white;text-shadow:0 1px 2px #00134a50;border:1px solid #1b65d4aa;
+ box-shadow:inset 0 1px 1px #ffffff75,inset 0 -1px 2px #07307824,0 2px 7px #015abc30
+}
+html button:where(.primary,.outline):hover,html :is(.arrows,.stepper,.stored,.modalHead) button:enabled:hover{filter:brightness(1.08);box-shadow:0 0 0 2px #4896ff40,var(--button-shadow)}
+.tag{border-radius:30px}
+details summary{transition:color .2s}
+details summary:hover{color:var(--teal)}
+summary svg:last-child{transition:transform .22s ease}
+.chartTools{display:flex;gap:8px;flex:none}
+.chartLayout{display:grid;grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);gap:14px}
+.chartLayout .chart{height:100%}
+.chartLayout .chart thead th{height:84px;padding:7px 3px}
+.chartLayout .chart tr th:first-child{width:13%}
+.chartLayout .natalChart thead th:not(:first-child){font-size:16px}
+.chartLayout .natalChart thead small{display:block;margin:3px 0 0;font-weight:500}
+.chartLayout .periodChart tr th:first-child{display:none}
+.chart .extra td{vertical-align:middle}
+.chartLayout tbody tr:not(.extra){height:1px}
+.chartLayout tbody .extra{height:100%}
+.chartLayout .hiddenStems{white-space:nowrap}
+.chartLayout .tiles .tile{min-height:73px}
+.chart{border-radius:17px;color:var(--ink)}
+.chart :is(th,td){border-color:var(--line)}
+.chart tbody tr:not(.tiles)>*{border-color:var(--line)}
+.chart thead th,.chart tr th:first-child,html .chart thead th,html .chart tr th:first-child{background:var(--inset);color:var(--muted)}
+html .natalChart thead th:not(:first-child):not(.dim){color:var(--ink)}
+html .natalChart thead th:nth-child(3){background:color-mix(in srgb,var(--day) 11%,var(--panel))}
+html .natalChart thead th:nth-child(3):not(.dim){color:var(--day)}
+html .periodChart thead th{background:var(--tint);color:var(--ink)}
+.periodHeading{display:flex;align-items:center;gap:4px;text-align:center;justify-content:center}
+.periodHeading>div:first-child{display:grid;gap:2px;line-height:1.35;min-width:0}
+.periodHeading span{font-size:14px;font-weight:640}
+.periodHeading b{font-size:14px;color:var(--teal);white-space:nowrap}
+.periodHeading b small{color:inherit;font-weight:500}
+.periodHeading small{margin:0;font-size:12px}
+.stepper{display:grid;gap:0;border-radius:18px;border:1px solid var(--edge);box-shadow:var(--button-shadow);overflow:hidden;background:var(--control)}
+html .stepper button{height:29px;width:34px;box-shadow:none;border:0;border-radius:0;padding:0;background:transparent;color:var(--ink)}
+html .stepper button+button{border-top:1px solid var(--edge)}
+.stepper button svg{stroke-width:2.4}
+html .stepper button:enabled:hover{background-color:var(--accent);color:white;box-shadow:none}
+.stepper button:focus-visible{outline-offset:-3px}
+.stepper button:disabled{opacity:.24}
+.tile{border-radius:13px;background:linear-gradient(165deg,var(--glaze),transparent 65%),var(--bg);box-shadow:inset 0 0 0 1px #7785a00f,inset 0 1px var(--shimmer)}
+.tile:is(.dayMaster,.monthBranch){box-shadow:inset 0 0 0 3px var(--mark),inset 0 1px var(--shimmer)}
+.chartFoot{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:12px 0 20px;font-size:13px;color:var(--muted)}
+.chartFoot .key{margin:0}
+.insights{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.15fr);gap:18px;align-items:start}
+.profile{display:grid;gap:10px}
+.profile>section,.relLists>section{padding:16px 18px;border-radius:17px;background:var(--sub);border:1px solid var(--line)}
+.profile h3 small,.profile .pat span{font-size:13px}
+.profile .pat{gap:5px 8px}
+.profile .pat b{border-radius:8px}
+.bar{border-radius:9px;margin:14px 0 8px}
+.bar span{height:10px;background:linear-gradient(var(--glaze),transparent),var(--dot)}
+.relLists{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.relLists h3{font-size:16px}
+.links>div{border-color:var(--line);font-size:14px;padding:6px 0}
+.links>div+div{border-color:var(--line)}
+.links small{color:var(--muted)}
+.links strong{font-size:17px;min-width:56px}
+
+/* Direct comparisons are distinct from the time navigation and the birth chart. */
+.matrixTitle{display:flex;align-items:baseline;gap:5px 12px;flex-wrap:wrap;margin:0 0 10px}
+.matrixTitle>span,.relationBox .caption{font-size:13px;color:var(--muted)}
+.matrix{table-layout:fixed;border-spacing:0;width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:center}
+.matrix :is(td,th){padding:0;border-inline-end:1px solid var(--line)}
+.matrix tr>:last-child{border-inline-end:0}
+.matrix th{background:var(--inset);font-size:14px;padding:8px 2px;font-weight:640}
+.matrix th:first-child{width:16%}
+.matrix th span:not(.tone){color:var(--muted);font-size:13px;font-weight:500}
+.matrix th .tone{display:block;font-size:13px}
+.matrix tbody tr>*{border-top:1px solid var(--line)}
+.matrix td{position:relative;font-size:13px}
+.match{border-radius:0;display:flex;flex-direction:column;width:100%;min-height:64px;gap:4px;padding:7px 4px;white-space:normal;line-height:1.4;font-size:13px}
+.match:before{content:'';position:absolute;inset:0}
+.match:hover{background:var(--tint)}
+.match:focus-visible{outline-offset:-3px}
+.aspects,.aspects span,.judgment{display:flex;align-items:center;justify-content:center;gap:3px 6px;flex-wrap:wrap;word-break:keep-all}
+.aspects b.han{font-size:15px;font-weight:600;color:var(--muted)}
+.judgment{font-size:12px;color:var(--muted);font-weight:500}
+[data-verdict]{border-radius:99px;padding:2px 7px;font-size:12px;font-weight:630;background:var(--inset);color:var(--muted);display:inline-block;white-space:nowrap}
+[data-verdict="길"]{color:#087351;background:#ddf6ec}
+[data-verdict="흉"]{color:#b1303b;background:#ffe9e8}
+[data-verdict="조건부"]{color:#855314;background:#fff0d1}
+[data-theme=dark] [data-verdict="길"]{color:#87edc5;background:#184237}
+[data-theme=dark] [data-verdict="흉"]{color:#ffa49a;background:#532b33}
+[data-theme=dark] [data-verdict="조건부"]{color:#ffcf7d;background:#4d3929}
+.pairDetail .caption{font-size:13px}
+.pairDetail .aspects{justify-content:flex-start;gap:6px 16px}
+.pairDetail .aspects .han{font-size:20px}
+.pairDetail h3 strong{vertical-align:middle;margin-left:6px}
+.duo{display:flex;gap:12px;padding-top:20px}
+.duo>div{flex:1;text-align:center;background:var(--inset);padding:13px;border-radius:16px}
+.duo>div+div{background:var(--tint)}
+.duo>div>div{margin:4px 0 6px}
+.duo .han{font-size:36px}
+.rail{gap:7px;padding-top:3px}
+html .luck,html .cell{border-color:var(--line);background-color:var(--sub);box-shadow:inset 0 1px var(--glaze);border-radius:14px}
+.luck{min-width:82px;overflow:hidden}
+html .luck .ruler{background:var(--inset);color:var(--muted);border-radius:13px 13px 0 0}
+html .luck.range{border-color:color-mix(in srgb,var(--accent) 32%,transparent)}
+html .luck.range .ruler{background:var(--tint);color:var(--teal)}
+html :is(.luck,.cell):enabled:hover{background-color:var(--tint);border-color:var(--accent)}
+html :is(.luck,.cell)[aria-pressed=true]{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+html .luck[aria-pressed=true] .ruler,html .today .num{color:white;background:linear-gradient(#2693ff,#0670df)}
+html .cell.outside{background:var(--inset)}
+html .rowTitle>span b,html .num b{color:var(--teal)}
+html .today .num>*{color:white}
+.rail button:focus-visible,.days button:focus-visible{outline-offset:-3px}
+html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--inset);color:var(--muted)}
+.reading{border-radius:13px}
+.soundPanel .reading [data-verdict]{border-radius:99px}
+.soundPanel summary{border-radius:15px;color:var(--ink)}
+#toast{background:#202635e6;box-shadow:var(--shadow);backdrop-filter:blur(16px);border-radius:26px}
+@media(max-width:1120px){
+ .chartLayout{gap:10px;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr)}
+ .chartLayout .tile{gap:6px}
+ .chartLayout .tile strong{font-size:36px}
+ .chartLayout .tile div{font-size:16px}
+ .chartLayout .tiles td{padding:3px}
+ .chartLayout .chart tr th:first-child{width:15%}
+ .periodHeading{gap:3px}
+ .periodHeading span,.periodHeading b{font-size:13px}
+ .periodHeading small,.periodHeading b small{font-size:12px}
+ html .stepper button{width:29px}
+ .insights{grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
+ .profile>section{padding:14px}
+ .profile h3 small{display:block;margin-left:0}
+}
+@media(min-width:601px) and (max-width:1000px){
+ header::before{inset:0 0 -24px;background-position:80% 50%;mask-image:linear-gradient(#000 0 60%,transparent)}
+ .actions button{padding:7px 10px}
+}
+@media(max-width:940px){
+ .chartLayout .chart tr th:first-child{font-size:12px}
+ .chartLayout .tile{flex-direction:column;gap:2px}
+ .chartLayout .tile div{display:flex;gap:4px;align-items:center;font-size:13px}
+ .chartLayout .tile small{margin:0;font-size:11px}
+ .chartLayout .hiddenStems b{font-size:15px}
+ .insights{display:flex;flex-direction:column-reverse;align-items:stretch}
+ .profile{grid-template-columns:1.2fr 1fr 1fr}
+ .profile>section{padding:13px 11px}
+ .profile h3 small{display:block}
+ .profile .counts,.profile .counts strong{font-size:13px}
+ .profile .counts strong{margin:0}
+ .relLists h3{font-size:15px}
+ .sheet{padding:20px}
+}
+@media(max-width:810px){
+ .chartLayout{grid-template-columns:minmax(0,1fr)}
+ .chartLayout .periodChart tr th:first-child{display:table-cell}
+ .chartLayout .chart thead th{height:auto}
+ .chartLayout .natalChart thead th:not(:first-child){font-size:14px}
+ .chartLayout .natalChart thead small{display:inline-block;margin:0}
+ .chartLayout .chart{height:auto}
+ .chartLayout tbody tr:not(.extra),.chartLayout tbody .extra{height:auto}
+ .chartLayout .tile{flex-direction:row;gap:10px}
+ .chartLayout .tile div{display:block;font-size:16px}
+ .chartLayout .tiles .tile{min-height:66px}
+ .chartLayout .chart tr th:first-child{width:16%}
+ .periodHeading{gap:10px}
+ html .stepper button{width:36px;height:31px}
+ .chartFoot{font-size:12px}
+ .chartTools{gap:6px}
+ html .outline{font-size:13px;padding:8px 12px}
+ .profile{grid-template-columns:1fr 1fr}
+ .profile .patterns{grid-column:1/-1}
+ .relLists{grid-template-columns:1fr}
+ .fields>button{min-width:0}
+ .brand span{display:none}
+ .actions button{padding:6px 10px}
+ .actions{gap:4px}
+}
+@media(max-width:600px){
+ .actions button{font-size:12px;padding:5px 8px;min-height:31px}
+ .actions #theme{min-height:31px;margin:0}
+ #birthForm,.sheet{padding:15px 12px;border-radius:19px}
+ html .seg,html :is(select,.group,.options input,.primary,.nickname input),html button.primary{height:42px}
+ .chartLayout .tile{gap:2px;flex-direction:column}
+ .chartLayout .tile div{display:flex;font-size:13px}
+ .chartLayout .tile strong{font-size:30px}
+ .chartLayout .chart tr th:first-child{font-size:11px;width:16.5%}
+ .chartLayout .chart thead small{display:block;margin:0}
+ .chartLayout .periodHeading b small{display:inline;font-size:11px}
+ .chartLayout .periodChart thead th{padding:6px 1px}
+ .chartLayout .chart tbody td{font-size:13px;padding:6px 1px}
+ .chartLayout .chart .tiles td{padding:2px}
+ .chartLayout .hiddenStems .han{font-size:14px}
+ .periodHeading{gap:3px}
+ .periodHeading span,.periodHeading b{font-size:12px}
+ html .stepper button{width:29px;height:30px}
+ .natal .sectionHead h2{font-size:19px;min-height:34px}
+ .natal .chartTools{top:0;gap:5px}
+ html .chartTools .outline{font-size:12px;padding:7px 10px;gap:4px}
+ .chartTools .outline svg{width:15px}
+ .tag{font-size:11px;padding:3px 6px}
+ .chartFoot{font-size:11px;gap:6px;margin:8px 0 14px}
+ .profile>section,.relLists>section{padding:12px}
+ .profile .counts{flex-wrap:wrap;gap:4px}
+ .profile p{font-size:13px}
+ .matrixTitle>span,.relationBox .caption{font-size:12px}
+ .matrix th,.matrix td,.matrix th span:not(.tone),.matrix th .tone{font-size:12px}
+ .matrix th:first-child{width:17%}
+ .matrix th span{display:block}
+ .matrix thead th span{display:inline}
+ .matrix .match{font-size:11.5px;min-height:85px;padding:5px 2px;gap:4px}
+ .aspects span{gap:0 3px}
+ .aspects b.han{font-size:14px}
+ .judgment{font-size:11px;flex-direction:column;gap:2px}
+ .judgment strong{font-size:11px;padding:2px 6px}
+ .links small{font-size:12px}
+ html .cell{border-radius:8px}
+ h2{font-size:20px}
+ .arrows{gap:4px}
+ .arrows button{flex-shrink:0}
+ .modalHead:before{inset-inline:-14px}
+}
+@media(max-width:400px){
+ .actions button{font-size:12px;padding:5px 6px}
+ .actions{gap:3px}
+ .actions #theme{width:27px;height:27px;min-height:27px}
+ .brand small{font-size:.63em}
+ .chartTools button svg{display:none}
+ html .chartTools .outline{padding:7px 8px}
+ .chartLayout .hiddenStems .han{font-size:13px}
+ .chartLayout .chart tr th:first-child{font-size:10px}
+ .periodHeading{gap:1px}
+ .periodHeading span,.periodHeading b,.periodHeading small{font-size:11px}
+ html .stepper button{width:25px}
+ .profile{grid-template-columns:1fr}
+}
+@media(max-width:350px){
+ .brand img{width:26px;height:26px}
+ .actions button{padding:5px;font-size:11px}
+ .chartTools .outline:first-child{font-size:0}
+ .chartLayout .periodHeading b small{display:none}
+ .periodHeading span{font-size:10px}
+ .chartLayout .tile small{font-size:10px}
+ .chartLayout .tile div{gap:2px}
+ .natal .tag{display:none}
+}
+@media(prefers-reduced-transparency:reduce){
+ #birthForm,dialog{backdrop-filter:none;background:var(--panel)}
+ .actions button,.actions #theme{backdrop-filter:none;background:#162a42}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

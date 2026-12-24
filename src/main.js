@@ -1,7 +1,7 @@
 import {defaults,natal,normalize,kstNow,pad,dateStr,lunar} from './calendar.js'
 import {ko,relations} from './rules.js'
-import {icon,result,links,table,recordLabel as label,summary,ageText} from './chart.js'
-import {reset,flowClick} from './flows.js'
+import {icon,result,links,table,readingDetail,recordLabel as label,summary,ageText} from './chart.js'
+import {reset,flowClick,selectedPeriods} from './flows.js'
 
 const $=k=>document.getElementById(k)
 const key='dalgyul.charts.v1'
@@ -63,10 +63,10 @@ function setState(){
   $('basis').textContent=(clock==='legal'?'한국 법정시':clock==='fixed'?'UTC+9 고정':'진태양시')+(unknown?' · 시주 제외':$('roll').value==='23'?' · 23시 일주 변경':' · 자정 일주 변경')+' · 만 나이 기준'
 }
 function renderChart(){
-  $('result').innerHTML=result(chart,example,saved(chart.a))
+  $('result').innerHTML=result(chart,example,saved(chart.a),selectedPeriods())
 }
 function show(a){
-  chart=natal(a);fill(chart.a);renderChart();reset(chart)
+  chart=natal(a);fill(chart.a);reset(chart,renderChart)
   $('error').textContent=''
 }
 function dialog(title,html,wide=false){
@@ -153,6 +153,8 @@ const guide=`<article>
 <p>일간과 월지를 중심으로 정한 이 사이트의 분류입니다. 왕지(子午卯酉)는 정기가 투간하지 않아도 주격으로 봅니다. 월지가 일간의 건록이거나 양간의 양인이면 건록격·양인격을 우선 표기합니다. 이외에는 연간·월간·시간에 같은 글자가 나타난 월지 지장간을 정기, 중기, 여기 순으로 살핍니다. 첫 번째를 주격으로, 나머지 투간한 글자를 부격으로 둡니다. 투간이 없으면 정기를 기준으로 합니다. 시간 미상은 시간의 투간을 제외합니다.</p>
 <p>이 구분은 월령과 투간을 쉽게 확인하기 위한 것으로, 합화와 외격, 격의 성패는 판정하지 않습니다. <a href="https://www.donglishuzhai.net/chapter/3723.html" target="_blank" rel="noreferrer">『자평진전』 논용신변화</a> · <a href="https://zh.wikisource.org/zh-hant/三命通會/卷六" target="_blank" rel="noreferrer">『삼명통회』 권6</a></p>
 <h3>운과 원국의 납음</h3>
+<p>원국 옆의 위쪽 화살표는 다음 기간, 아래쪽 화살표는 이전 기간으로 이동합니다. 월운은 절입, 세운은 입춘, 대운은 교운 시각에 맞춰 바뀝니다. 생일 전후가 아니라 해당 세운·대운이 시작할 때의 만 나이를 표시합니다. 첫 교운 전에는 대운 비교를 생략합니다.</p>
+<p>관계표의 각 칸은 원국 한 기둥과 운 한 기둥의 조합입니다. 천간합·천간충과 지지의 육합·충·형·자형·파·해·원진·귀문, 반합을 표시합니다. 완성된 삼합·방합·삼형과 운끼리의 관계는 따로 표시합니다. 길흉 표시는 납음에만 적용합니다.</p>
 <p>각 운을 누르면 해당 간지의 납음을 원국 네 기둥과 각각 비교합니다. 생·극·비화는 오행의 방향입니다. 길·흉은 원국 납음을 기준으로 고전에서 해당 짝을 반기거나 꺼리는지를 요약한 것입니다. 추가 오행이나 출생 계절 등에 따라 달라지면 조건부, 적용할 구체적인 근거가 없으면 판단 보류입니다. 개별 간지의 예외가 납음 일반 규칙보다 우선합니다.</p>
 <p>원국의 배합에 관한 고전 설명을 대운·세운·월운·일운에 확장한 해석입니다. 조건의 충족 여부나 명식 전체의 길흉을 단정하지 않습니다. 천중수(泉中水)는 원문에서 정천수(井泉水)로도 적습니다. <a href="https://zh.wikisource.org/zh-hant/三命通會/卷一#释六十甲子性质吉凶" target="_blank" rel="noreferrer">『삼명통회』 권1</a> · <a href="https://docs.myfate.org/books/sanming-tonghui/volume-01/" target="_blank" rel="noreferrer">해중금 대조본</a></p>
 <h3>출처와 오픈소스</h3>
@@ -205,6 +207,11 @@ document.addEventListener('click',async e=>{
         list();break
       }
       case 'guide':dialog('계산 기준',guide);break
+      case 'pairReading':{
+        const slot=selectedPeriods()[+el.dataset.slot]
+        dialog(slot.name+'과 원국의 관계',readingDetail(chart,slot,+el.dataset.pillar,selectedPeriods()))
+        break
+      }
       case 'top':window.scrollTo({top:0,behavior:'smooth'});break
       case 'close':$('dialog').close();break
       case 'library':list();break

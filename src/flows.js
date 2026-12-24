@@ -1,5 +1,5 @@
-import {kstNow,season,dayIndex,yearIndex,monthIndex,terms,parts,timeStr,dateStr,lunar,jeol,DAY} from './calendar.js'
-import {ko,phase,god,root,names} from './rules.js'
+import {kstNow,season,dayIndex,yearIndex,monthIndex,terms,parts,timeStr,dateStr,lunar,jeol,DAY,addMonths,pad} from './calendar.js'
+import {ko,phase,god,root,names,periodNames} from './rules.js'
 import {interpret} from './na-eum.js'
 import {icon,pair,ageText,natSound,lunarText} from './chart.js'
 
@@ -14,9 +14,26 @@ const seasonYear=v=>yearOf(v-1)
 const monthOf=v=>v%12+1
 const edge=v=>jeol(yearOf(v),monthOf(v))
 let c,decade,year,month,day,years,lo,hi,calendarValue
+let cursor,minMonth,maxMonth,redrawChart
 const decFor=t=>c.decades.findIndex(x=>t>=x.start&&t<x.end)
 const rowIds={d:'decades',y:'years',m:'months'}
 const opened=new Set()
+const atMonth=t=>{const s=season(t);return absolute(s.calendarYear,s.month)}
+const clamp=(t,a,b)=>Math.max(a,Math.min(b-1,t))
+export function selectedPeriods(){
+  const dec=c.decades[decade]
+  const item=(n,key,index,value,min,max,label,sub,start,end)=>({
+    name:periodNames[n],key,index,value,label,sub,range:span(start,end),
+    prev:value>min,next:value<max
+  })
+  return [
+    item(0,'m',monthIndex(yearOf(month),monthOf(month)),month,minMonth,maxMonth,
+      yearOf(month)+'.'+pad(monthOf(month)),terms(yearOf(month))[2*(monthOf(month)-1)].name,edge(month),edge(month+1)),
+    item(1,'y',yearIndex(year),year,lo,hi,year+'년',ageText(c,Math.max(c.birth,jeol(year,2))),jeol(year,2),jeol(year+1,2)),
+    item(2,'d',dec?.index??null,decade,c.decades[0].start>c.instant?-1:0,c.decades.length-1,
+      dec?(decade+1)+'대운':'첫 대운 전',dec?ageText(c,dec.start):'미진입',dec?.start??c.instant,dec?.end??c.decades[0].start)
+  ]
+}
 function soundPanel(id){
   const key=id==='day'?'day':Object.keys(rowIds).find(k=>rowIds[k]===id)
   const dec=c.decades[decade]
@@ -52,9 +69,11 @@ function wirePanels(){
     }
   })
 }
-export function reset(chart){
+export function reset(chart,onSelection){
   opened.clear()
-  c=chart
+  c=chart;redrawChart=onSelection
+  minMonth=atMonth(c.instant)
+  maxMonth=atMonth(c.decades.at(-1).end-1)
   lo=season(c.instant).year
   hi=season(c.decades.at(-1).end-1).year
   years=Array.from({length:hi-lo+1},(_,i)=>{
@@ -63,14 +82,32 @@ export function reset(chart){
   })
   current()
 }
-function current(){
-  const t=Math.max(c.instant,Math.min(kstNow(),c.decades.at(-1).end-1)),s=season(t)
-  year=s.year;month=absolute(s.calendarYear,s.month);decade=decFor(t)
-  day=Math.floor(t/DAY)*DAY
-  draw('current')
+function selectAt(t,reason){
+  cursor=clamp(t,c.instant,c.decades.at(-1).end)
+  month=atMonth(cursor);year=seasonYear(month);decade=decFor(cursor)
+  day=Math.floor(cursor/DAY)*DAY
+  draw(reason)
+}
+function current(){selectAt(kstNow(),'current')}
+function stepPeriod(key,dir){
+  const p=selectedPeriods().find(x=>x.key===key)
+  if(!p||!(dir>0?p.next:p.prev))return
+  // Keep the same position in time when possible. Solar terms and decade
+  // boundaries can move relative to the civil date, especially near February.
+  if(key==='d'){
+    const d=c.decades[decade+dir]
+    const t=d?(decade<0?d.start:clamp(addMonths(cursor,dir*120),d.start,d.end)):c.decades[0].start-1
+    selectAt(t,'stepD')
+  }else{
+    const delta=dir*(key==='m'?1:12), target=month+delta
+    selectAt(clamp(addMonths(cursor,delta),edge(target),edge(target+1)),'step')
+  }
+  const btn=document.querySelector(`[data-period="${key}"][data-dir="${dir}"]`)
+  const fallback=document.querySelector(`[data-period="${key}"]:enabled`)
+  ;(btn?.disabled?fallback:btn)?.focus({preventScroll:true})
 }
 function tile(row,value,i,label,sub,note,active,cls='',title=''){
-  return `<button class="luck ${cls}" data-row="${row}" data-v="${value}" aria-pressed="${active}" title="${title}">
+  return `<button class="luck ${cls}" data-row="${row}" data-v="${value}" aria-pressed="${active}" title="${title}" ${row==='m'&&(value<minMonth||value>maxMonth)?'disabled':''}>
     <span class="ruler">${note}</span>
     <strong>${label}</strong><small>${sub}</small><div class="pair">${pair(i)}</div><b>${ko(i)}</b>
     <span>${god(c.day,i)} · ${god(c.day,root(i%12))}</span>
@@ -106,9 +143,10 @@ function extendMonths(){
   }
 }
 function draw(reason){
+  redrawChart()
   const old=['decades','years','months'].map(k=>$(k)?.scrollLeft||0)
   const oldPosition=$('months')?.querySelector('[data-v="'+month+'"]')?.offsetLeft-old[2]
-  const dec=c.decades[decade],from=dec?.start??c.wall,to=dec?.end??c.decades[0].start
+  const dec=c.decades[decade],from=dec?.start??c.instant,to=dec?.end??c.decades[0].start
   const startY=Math.max(lo,season(from).year),endY=Math.min(hi,season(to-1).year)
   const ds=c.decades.map(({start,end,index},j)=>
     tile('d',j,index,ageText(c,start),dateStr(start),j===decFor(kstNow())?'현재 대운':(j+1)+' 대운',j===decade,'',span(start,end))).join('')
@@ -130,13 +168,13 @@ function draw(reason){
   }
   $('decades').scrollLeft=old[0]
   $('years').scrollLeft=old[1]
-  if(reason==='current'||reason==='y'||reason==='move'||reason==='m')ensureVisible('decades',decade)
-  if(reason==='current'||reason==='d')align('years',startY)
-  if(reason==='current'||reason==='move'||reason==='m')ensureVisible('years',year)
-  if(reason==='m'&&Number.isFinite(oldPosition)&&year===lastYear)$('months').scrollLeft=$('months').querySelector('[aria-pressed=true]').offsetLeft-oldPosition
+  if(reason!=='d')ensureVisible('decades',Math.max(0,decade))
+  if(['current','d','stepD'].includes(reason))align('years',startY)
+  if(!['d','y'].includes(reason))ensureVisible('years',year)
+  if(['m','step','day'].includes(reason)&&Number.isFinite(oldPosition)&&year===lastYear)$('months').scrollLeft=$('months').querySelector('[aria-pressed=true]').offsetLeft-oldPosition
   else align('months',firstMonth(year))
   $('months').onscroll=extendMonths
-  if(reason==='current'||reason==='m'||reason==='move')ensureVisible('months',month)
+  ensureVisible('months',month)
   lastYear=year
   drawCalendar()
   const key={d:['decades',decade],y:['years',year],m:['months',month]}[reason]
@@ -150,22 +188,12 @@ function ensureVisible(id,v){
 }
 function choose(row,v){
   if(rowIds[row])opened.add(row)
-  if(row==='d'){
-    decade=v
-    const t=c.decades[v].start,s=season(t)
-    year=s.year;month=absolute(s.calendarYear,s.month);day=Math.floor(t/DAY)*DAY
-  }else if(row==='y'){
-    year=v
-    const t=jeol(year,2)
-    if(!c.decades[decade]||c.decades[decade].end<=t||c.decades[decade].start>=jeol(year+1,2))decade=decFor(Math.max(t,c.instant))
-    month=firstMonth(v);day=Math.floor(t/DAY)*DAY
-  }else{
-    month=v;year=seasonYear(v)
-    const t=edge(month)
-    if(!c.decades[decade]||c.decades[decade].end<=t||c.decades[decade].start>=edge(month+1))decade=decFor(Math.max(t,c.instant))
-    day=Math.floor(t/DAY)*DAY
-  }
-  draw(row)
+  if(row==='d')return selectAt(c.decades[v].start,row)
+  const v0=row==='y'?firstMonth(v):v
+  const start=edge(v0),end=edge(v0+(row==='y'?12:1))
+  const dec=c.decades[decade]
+  const overlap=dec&&dec.start<end&&dec.end>start
+  selectAt(overlap?Math.max(dec.start,start):start,row)
 }
 function drawCalendar(){
   // A solar month crosses the Gregorian month boundary. Keep the selected day visible.
@@ -183,7 +211,7 @@ function drawCalendar(){
     <span>${phase(c.day,i)}</span> ${natSound(i)}</button>`)
   }
   $('calendarPane').innerHTML=`<div class="sectionHead"><div><h2>${y}년 ${m}월 <small>일운 달력</small></h2><p>${list.map(a=>a.name+' '+a.day+'일 '+timeStr(a.t)).join(' · ')} (UTC+9)${y>2028||y<1920?' · 예측값':''}</p></div>
-  <div class="arrows"><button data-move="-1" aria-label="이전 달" ${calendarValue<=firstMonth(lo)?'disabled':''}>${icon('left')}</button><button data-move="1" aria-label="다음 달" ${calendarValue>=firstMonth(hi)+11?'disabled':''}>${icon('right')}</button></div></div>
+  <div class="arrows"><button data-move="-1" aria-label="이전 달" ${calendarValue<=absolute(c.solar.year,c.solar.month)?'disabled':''}>${icon('left')}</button><button data-move="1" aria-label="다음 달" ${calendarValue>=absolute(parts(c.decades.at(-1).end-1).year,parts(c.decades.at(-1).end-1).month)?'disabled':''}>${icon('right')}</button></div></div>
   <div class="monthBar">${ko(monthIndex(y,m-1))}월 <span>→</span> ${list[0].name}부터 <b>${ko(monthIndex(y,m))}월</b> · ${span(edge(calendarValue),edge(calendarValue+1))}</div>
   <div class="week">${[...'일월화수목금토'].map(x=>'<b>'+x+'</b>').join('')}</div>
   <div class="days">${days.join('')}</div><div id="dayDetail"></div><div id="dailyReading"></div>
@@ -198,18 +226,29 @@ function detail(){
 }
 export function flowClick(el){
   const v=el.dataset
+  if(v.period)return stepPeriod(v.period,+v.dir)
   if(v.action==='current')current()
   if(v.row)choose(v.row,+v.v)
   if(v.scroll){
     const rail=$(v.scroll),step=rail.children[1].offsetLeft
     rail.scrollBy({left:(+v.dir)*step*Math.max(1,Math.floor(rail.clientWidth/step)-1),behavior:'smooth'})
   }
-  if(v.move)choose('move',calendarValue+(+v.move))
+  if(v.move){
+    const target=calendarValue+(+v.move)
+    const t=clamp(edge(target),Date.UTC(yearOf(target),monthOf(target)-1,1),Date.UTC(yearOf(target),monthOf(target),1))
+    selectAt(t,'move')
+  }
   if(v.day){
     opened.add('day')
-    day=+v.day
-    document.querySelector('.cell[aria-pressed=true]')?.setAttribute('aria-pressed','false')
-    el.setAttribute('aria-pressed','true');detail()
+    const t=+v.day
+    if(t+DAY>c.instant&&t<c.decades.at(-1).end){
+      selectAt(t===day?cursor:t+DAY/2,'day')
+      document.querySelector('.cell[aria-pressed=true]')?.focus({preventScroll:true})
+    }else{
+      day=t
+      document.querySelector('.cell[aria-pressed=true]')?.setAttribute('aria-pressed','false')
+      el.setAttribute('aria-pressed','true');detail()
+    }
     const target=$('dailyReading')
     if(target.getBoundingClientRect().top>window.innerHeight-160)target.scrollIntoView({block:'start',behavior:'smooth'})
   }

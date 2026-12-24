@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {pattern,ko,han,sound} from '../src/rules.js'
+import {pattern,ko,han,sound,relations,transitRelations} from '../src/rules.js'
 import {interpret} from '../src/na-eum.js'
 const pos=name=>Array.from({length:60},(_,i)=>i).find(i=>ko(i)===name)
 const pair=(x,y)=>interpret(pos(x),pos(y))
@@ -17,6 +17,22 @@ test('All 3,600 directional pairs have consistent elements and reference informa
     all.add(r.kind)
   }
   assert.deepEqual(all,new Set(['길','흉','조건부','판단 보류']))
+})
+
+test('All natal to period pairs match the standalone rules, with no missing-hour relations',()=>{
+  for(let a=0;a<60;a++)for(let b=0;b<60;b++){
+    const {grid}=transitRelations([null,a,null,null],[b,null,null])
+    assert.deepEqual(grid[1][0],relations([a,b]).map(r=>r.slice(0,2)))
+    assert.deepEqual(grid[0],[[],[],[]])
+  }
+  const chart=transitRelations([null,1,0,2],[6,5,8])
+  assert.deepEqual(chart.grid[1][0],[['乙庚','천간합'],['丑午','해 · 원진 · 귀문']])
+  assert.ok(chart.grid[2][0].some(x=>x[1]==='충'))
+  assert.ok(chart.shared.some(x=>x[1]==='삼형'&&x[2]==='연주 · 세운 · 대운'))
+  assert.ok(chart.shared.some(x=>x[1].includes('파')))
+  const full=transitRelations([null,0,8,6],[4,9,null])
+  assert.ok(full.shared.some(x=>x[1]==='삼합'))
+  assert.ok(!full.grid[1][0].some(x=>x[1]==='반합'))
 })
 test('Specific pillars overrule general tone pairs, without reversing the source direction',()=>{
   assert.equal(pair('기축','을묘').kind,'길')
