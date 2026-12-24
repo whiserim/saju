@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {solarToLunar,lunarToSolar,getGapjaAt} from '@fullstackfamily/manseryeok'
 import data from './kasi.json' with {type:'json'}
 import {natal,defaults,stamp,parts,pad,age,DAY,MIN,terms,lastDay,dayIndex,season,yearIndex,monthIndex} from '../src/calendar.js'
-import {ko,han,phase,relations,god,sound} from '../src/rules.js'
+import {ko,han,phase,relations,god,sound,stems,hidden} from '../src/rules.js'
+import {monthQi,qiOnDay} from '../src/month-qi.js'
 
 // Reference tables downloaded from KASI. Only dates, day cycles, and terms are astronomical data.
 // https://astro.kasi.re.kr/kor/life/post/calendarData?year=2024
@@ -46,6 +47,38 @@ test('Before and at all 1812 month boundaries, UTC+9',()=>{
       assert.equal(ko(yearIndex(s.year)),lib.yearPillar)
       assert.equal(ko(monthIndex(s.calendarYear,s.month)),lib.monthPillar)
     }
+  }
+})
+test('Month qi uses exact UTC+9 boundaries, with both stages on a transition date',()=>{
+  const jan=monthQi(2027,1)
+  assert.deepEqual(jan.map(p=>[p.kind,stems[p.stem],p.start]),[
+    ['여기','癸',Date.UTC(2027,0,5,23,10)],
+    ['중기','辛',Date.UTC(2027,0,14,23,10)],
+    ['본기','己',Date.UTC(2027,0,17,23,10)]
+  ])
+  assert.equal(jan.at(-1).end,Date.UTC(2027,1,4,10,46))
+  const short=monthQi(2027,1,8)
+  assert.equal(short[1].start,jan[1].start-DAY)
+  assert.equal(short[2].start,jan[2].start-DAY)
+  assert.equal(short[2].end,jan[2].end)
+  const previous=monthQi(2026,12).at(-1)
+  assert.deepEqual(qiOnDay([previous,...jan],Date.UTC(2027,0,5)),[previous,jan[0]])
+  assert.deepEqual(qiOnDay(jan,Date.UTC(2027,0,14)),jan.slice(0,2))
+  assert.deepEqual(qiOnDay(jan,Date.UTC(2027,0,15)),[jan[1]])
+  assert.deepEqual(qiOnDay([{start:0,end:DAY},{start:DAY,end:2*DAY}],DAY),[{start:DAY,end:2*DAY}])
+})
+test('All 12 monthly commands follow the natal hidden stems and meet the next term without gaps',()=>{
+  const lengths=[[10],[9,3],[7,7],[10],[9,3],[7,7],[10,9],[9,3],[7,7],[10],[9,3],[7,7]]
+  for(const year of [1900,2024,2026,2050,2051,2259])for(let m=1;m<=12;m++){
+    const items=monthQi(year,m)
+    const next=m===12?monthQi(year+1,1):monthQi(year,m+1)
+    assert.equal(items.map(p=>stems[p.stem]).join(''),hidden[m%12])
+    assert.deepEqual(items.slice(0,-1).map(p=>(p.end-p.start)/DAY),lengths[m%12])
+    assert.equal(items.at(-1).kind,'본기')
+    assert.equal(items.at(-1).end,next[0].start)
+    assert.equal(items[0].start,terms(year)[(m-1)*2].t)
+    items.forEach((p,i)=>{assert.ok(p.end>p.start);if(i)assert.equal(p.start,items[i-1].end)})
+    if(m!==1)assert.deepEqual(monthQi(year,m,8),items)
   }
 })
 test('Season transition, unknown hour, DST, local mean and apparent solar time, fold',()=>{

@@ -1,5 +1,6 @@
 import {kstNow,season,dayIndex,yearIndex,monthIndex,terms,parts,timeStr,dateStr,lunar,jeol,DAY,addMonths,pad} from './calendar.js'
-import {ko,phase,god,root,names,periodNames} from './rules.js'
+import {ko,phase,god,root,names,periodNames,stems,sk,se,elements} from './rules.js'
+import {monthQi,qiOnDay} from './month-qi.js'
 import {interpret} from './na-eum.js'
 import {icon,pair,ageText,natSound,naeumVisible,lunarText} from './chart.js'
 
@@ -15,6 +16,9 @@ const monthOf=v=>v%12+1
 const edge=v=>jeol(yearOf(v),monthOf(v))
 let c,decade,year,month,day,years,lo,hi,calendarValue
 let cursor,minMonth,maxMonth,redrawChart
+let calendarQi,chukDays=9
+const chukKey='dalgyul.chukDays'
+try{if(localStorage.getItem(chukKey)==='8')chukDays=8}catch{}
 const decFor=t=>c.decades.findIndex(x=>t>=x.start&&t<x.end)
 const rowIds={d:'decades',y:'years',m:'months'}
 const opened=new Set()
@@ -196,33 +200,81 @@ function choose(row,v){
   const overlap=dec&&dec.start<end&&dec.end>start
   selectAt(overlap?Math.max(dec.start,start):start,row)
 }
+const stemName=p=>sk[p.stem]+elements[se(p.stem)]
+const qiName=p=>ko(p.pillar)+'월 '+p.kind+' '+stemName(p)
+const qiDate=t=>parts(t).month+'/'+parts(t).day+' '+timeStr(t)
+function qiTimeline(periods,nextTerm){
+  return `<div class="qiTimeline" aria-label="월지 지장간 시작 시각">
+    ${periods.map(p=>`<div class="qiPhase" data-qi="${p.kind}" data-from="${p.start}" data-until="${p.end}" title="${qiName(p)} · ${span(p.start,p.end)}">
+      <b class="han e${se(p.stem)}">${stems[p.stem]}</b>
+      <div><strong>${p.kind} · ${stemName(p)}</strong>
+        <small>${p.kind==='본기'?nextTerm+' 전까지':(p.end-p.start)/DAY+'일'}</small>
+        <time>${qiDate(p.start)}<span> 시작</span></time></div>
+    </div>`).join('')}
+  </div>`
+}
+function qiMark(periods,t){
+  const change=periods.find(p=>p.start>=t)
+  const badge=change?`<span class="qiChange" data-qi="${change.kind}">${change.kind} ${stems[change.stem]}<time>${timeStr(change.start)}</time></span>`:''
+  const line=periods.map(p=>{
+    const length=Math.min(t+DAY,p.end)-Math.max(t,p.start)
+    return `<i data-qi="${p.kind}" style="flex:${length/DAY}"></i>`
+  }).join('')
+  return badge+`<span class="qiLine" aria-hidden="true">${line}</span>`
+}
+function qiDetail(periods){
+  return periods.map((p,i)=>`${i?' → '+timeStr(p.start)+'부터 ':''}${qiName(p)} (${stems[p.stem]})`).join('')
+}
 function drawCalendar(){
   // A solar month crosses the Gregorian month boundary. Keep the selected day visible.
   const {year:y,month:m}=parts(day)
   calendarValue=absolute(y,m)
   const start=Date.UTC(y,m-1,1),end=Date.UTC(y,m,1)
   const list=terms(y).filter(v=>v.month===m)
+  const previous=monthQi(yearOf(calendarValue-1),monthOf(calendarValue-1),chukDays).at(-1)
+  const periods=monthQi(y,m,chukDays)
+  calendarQi=[previous,...periods]
+  const nextTerm=terms(yearOf(calendarValue+1))[2*(monthOf(calendarValue+1)-1)].name
+  const chukChoice=m===1?`<label class="qiChoice">축월 여기
+    <select id="chukDays"><option value="9" ${chukDays===9?'selected':''}>계수 9일</option><option value="8" ${chukDays===8?'selected':''}>계수 8일</option></select>
+  </label>`:''
   const days=[]
   for(let i=0;i<new Date(start).getUTCDay();i++)days.push('<div></div>')
   for(let t=start;t<end;t+=DAY){
     const d=parts(t).day,i=dayIndex(t),term=list.find(a=>a.day===d),l=lunar(t)
     const outside=t+DAY<=c.instant||t>=c.decades.at(-1).end
-    days.push(`<button data-day="${t}" class="cell ${t===today()?'today':''} ${t+DAY<=edge(calendarValue)?'outside':''}" aria-pressed="${t===day}" ${outside?'disabled title="출생부터 마지막 대운까지 선택할 수 있습니다."':''}>
+    const qi=qiOnDay(calendarQi,t)
+    const hint=qi.map(p=>qiName(p)+' · '+span(p.start,p.end)).join(' / ')
+    days.push(`<button data-day="${t}" class="cell ${t===today()?'today':''} ${t+DAY<=edge(calendarValue)?'outside':''}" aria-pressed="${t===day}" ${outside?'disabled':''} title="${outside?'출생부터 마지막 대운까지 선택할 수 있습니다. ':''}${hint}">
     <span class="num">${d}${term?'<b>'+term.name+'</b>':l?'<small>'+(l.isLeapMonth?'윤':'')+l.month+'.'+l.day+'</small>':''}</span>
     <div>${pair(i)} <span>${ko(i)}</span></div>
-    <span>${phase(c.day,i)}</span> ${natSound(i)}</button>`)
+    <span>${phase(c.day,i)} ${natSound(i)}</span>${qiMark(qi,t)}</button>`)
   }
   $('calendarPane').innerHTML=`<div class="sectionHead"><div><h2>${y}년 ${m}월 <small>일운 달력</small></h2><p>${list.map(a=>a.name+' '+a.day+'일 '+timeStr(a.t)).join(' · ')} (UTC+9)${y>2028||y<1920?' · 예측값':''}</p></div>
   <div class="arrows"><button data-move="-1" aria-label="이전 달" ${calendarValue<=civilMonth(c.instant)?'disabled':''}>${icon('left')}</button><button data-move="1" aria-label="다음 달" ${calendarValue>=civilMonth(c.decades.at(-1).end-1)?'disabled':''}>${icon('right')}</button></div></div>
-  <div class="monthBar">${ko(monthIndex(y,m-1))}월 <span>→</span> ${list[0].name}부터 <b>${ko(monthIndex(y,m))}월</b> · ${span(edge(calendarValue),edge(calendarValue+1))}</div>
+  <section class="monthBar">
+    <div class="monthSpan"><div>${ko(previous.pillar)}월 → ${list[0].name}부터 <b>${ko(periods[0].pillar)}월 지장간</b> · ${span(edge(calendarValue),edge(calendarValue+1))}</div>${chukChoice}</div>
+    ${qiTimeline(periods,nextTerm)}
+  </section>
   <div class="week">${[...'일월화수목금토'].map(x=>'<b>'+x+'</b>').join('')}</div>
   <div class="days">${days.join('')}</div><div id="dayDetail"></div><div id="dailyReading"></div>
   <p class="caption">회색은 절입 전, 작은 숫자는 음력입니다. 음력은 2050년까지 표시합니다. 다른 날을 선택하면 정오 기준으로 운을 맞춥니다.</p>`
+  if($('chukDays'))$('chukDays').onchange=e=>{
+    chukDays=Number(e.target.value)
+    try{localStorage.setItem(chukKey,String(chukDays))}catch{}
+    drawCalendar()
+    $('chukDays').focus({preventScroll:true})
+  }
   detail()
 }
 function detail(){
   const i=dayIndex(day)
+  for(const el of document.querySelectorAll('.qiPhase')){
+    el.classList.toggle('isActive',cursor>=+el.dataset.from&&cursor<+el.dataset.until)
+  }
   $('dayDetail').innerHTML=`<b>${dateStr(day)}</b> ${lunarText(lunar(day))} <strong>${pair(i)} ${ko(i)}일</strong> ${god(c.day,i)} · ${god(c.day,root(i%12))} <span>${phase(c.day,i)}<span class="naeum"> · ${natSound(i)}</span></span>`
+  const active=qiOnDay(calendarQi,day)
+  $('dayDetail').insertAdjacentHTML('beforeend',`<span class="qiDetail"><b>월지 지장간</b> ${qiDetail(active)}</span>`)
   $('dailyReading').innerHTML=soundPanel('day')
   wirePanels()
 }
@@ -250,7 +302,7 @@ export function flowClick(el){
       document.querySelector('.cell[aria-pressed=true]')?.setAttribute('aria-pressed','false')
       el.setAttribute('aria-pressed','true');detail()
     }
-    const target=$('dailyReading')
-    if(naeumVisible()&&target.getBoundingClientRect().top>window.innerHeight-160)target.scrollIntoView({block:'start',behavior:'smooth'})
+    const target=$('dayDetail')
+    if(target.getBoundingClientRect().bottom>window.innerHeight-(naeumVisible()?160:0))target.scrollIntoView({block:'start',behavior:'smooth'})
   }
 }
