@@ -33,14 +33,14 @@ function soundPanel(id){
     return `<div class="reading">
       <div><b>${names[k]} · ${ko(i)}</b> ${natSound(i)}<strong data-verdict="${r.kind}">${r.kind}</strong></div>
       <p class="direction">${r.detail}</p>
-      <p>${r.kind==='판단 보류'?'<small>원국 기준</small> ':''}${r.explanation}</p>
+      <p>${r.explanation}</p>
       <a href="${r.href}" target="_blank" rel="noopener noreferrer" title="삼명통회 권1 ${r.heading}">${r.heading.slice(-3)} 원문 ↗</a>
     </div>`
   }).join('')
   return `<details class="soundPanel" data-panel="${key}" ${opened.has(key)?'open':''}>
     <summary><b>${kind} 납음 비교</b><span>${period} · ${ko(visitor)} ${natSound(visitor)}</span>${icon('down')}</summary>
     <div class="readings">${cards}</div>
-    <p class="caption">『삼명통회』 권1의 원국 납음별 설명을 선택한 운에 적용한 참고 해석입니다. 조건부는 추가 조건을 확인해야 하며, 판단 보류는 두 납음의 길흉 근거가 부족해 원국의 특징만 설명합니다.</p>
+    <p class="caption">『삼명통회』 권1의 원국 납음별 설명을 선택한 운에 적용한 참고 해석입니다. 조건부는 추가 조건을 확인해야 합니다. 판단 보류는 길흉을 가를 근거가 부족해 두 납음의 의미와 원국에서 살필 점을 표시합니다.</p>
   </details>`
 }
 function wirePanels(){

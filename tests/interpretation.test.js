@@ -9,6 +9,7 @@ test('All 3,600 directional pairs have consistent elements and reference informa
   for(let i=0;i<60;i++)for(let j=0;j<60;j++){
     const r=interpret(i,j),reverse=interpret(j,i)
     assert.ok(r.explanation&&r.href.startsWith('https://'))
+    assert.doesNotMatch(r.explanation,/undefined|null/)
     assert.equal(r.a,sound(i))
     assert.equal(r.b,sound(j))
     assert.ok(r.heading.replaceAll('乙已','乙巳').replaceAll('已卯','己卯').startsWith(han(i-i%2)+han(i-i%2+1)))
@@ -26,6 +27,18 @@ test('Specific pillars overrule general tone pairs, without reversing the source
   assert.equal(pair('임신','병인').kind,'조건부')
   assert.equal(pair('임술','무오').kind,'길')
   assert.equal(pair('임술','무오').relation,'원국극운')
+})
+test('Specific branches for celestial fire and source section anchors',()=>{
+  assert.equal(pair('무오','을묘').kind,'길')
+  assert.equal(pair('무오','갑인').kind,'판단 보류')
+  assert.equal(pair('기미','을유').kind,'길')
+  assert.equal(pair('기미','갑신').kind,'판단 보류')
+  assert.equal(pair('무오','정축').kind,'길')
+  assert.equal(pair('기미','병자').kind,'길')
+  assert.equal(pair('무오','병자').kind,'판단 보류')
+  assert.match(pair('무자','을묘').href,/#戊子己丑霹雳火$/)
+  assert.match(pair('임오','무신').explanation,/버드나무와 넓은 길의 흙/)
+  assert.match(pair('신사','신사').explanation,/원국과 운 모두 백랍금/)
 })
 test('Cardinal month follows principal qi first, while other visible stems are secondary',()=>{
   const p=pattern({cols:[pos('병인'),pos('갑자'),pos('경오'),pos('기사')]})

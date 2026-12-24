@@ -154,7 +154,7 @@ const guide=`<article>
 <p>이 구분은 월령과 투간을 쉽게 확인하기 위한 것으로, 합화와 외격, 격의 성패는 판정하지 않습니다. <a href="https://www.donglishuzhai.net/chapter/3723.html" target="_blank" rel="noreferrer">『자평진전』 논용신변화</a> · <a href="https://zh.wikisource.org/zh-hant/三命通會/卷六" target="_blank" rel="noreferrer">『삼명통회』 권6</a></p>
 <h3>운과 원국의 납음</h3>
 <p>각 운을 누르면 해당 간지의 납음을 원국 네 기둥과 각각 비교합니다. 생·극·비화는 오행의 방향입니다. 길·흉은 원국 납음을 기준으로 고전에서 해당 짝을 반기거나 꺼리는지를 요약한 것입니다. 추가 오행이나 출생 계절 등에 따라 달라지면 조건부, 적용할 구체적인 근거가 없으면 판단 보류입니다. 개별 간지의 예외가 납음 일반 규칙보다 우선합니다.</p>
-<p>원국의 배합에 관한 고전 설명을 대운·세운·월운·일운에 확장한 해석입니다. 조건의 충족 여부나 명식 전체의 길흉을 단정하지 않습니다. 천중수(泉中水)는 원문에서 정천수(井泉水)로도 적습니다. <a href="https://zh.wikisource.org/zh-hant/三命通會/卷一#釋六十甲子性質吉凶" target="_blank" rel="noreferrer">『삼명통회』 권1</a> · <a href="https://docs.myfate.org/books/sanming-tonghui/volume-01/" target="_blank" rel="noreferrer">해중금 대조본</a></p>
+<p>원국의 배합에 관한 고전 설명을 대운·세운·월운·일운에 확장한 해석입니다. 조건의 충족 여부나 명식 전체의 길흉을 단정하지 않습니다. 천중수(泉中水)는 원문에서 정천수(井泉水)로도 적습니다. <a href="https://zh.wikisource.org/zh-hant/三命通會/卷一#释六十甲子性质吉凶" target="_blank" rel="noreferrer">『삼명통회』 권1</a> · <a href="https://docs.myfate.org/books/sanming-tonghui/volume-01/" target="_blank" rel="noreferrer">해중금 대조본</a></p>
 <h3>출처와 오픈소스</h3>
 <p><a href="https://astro.kasi.re.kr/kor/life/pageView/5" target="_blank" rel="noreferrer">한국천문연구원 월별 음양력</a> · <a href="https://astro.kasi.re.kr/kor/life/post/calendarData?year=2024" target="_blank" rel="noreferrer">달력자료</a> · <a href="https://github.com/urstory/manseryeok-js" target="_blank" rel="noreferrer">manseryeok-js 1.3.0</a> · <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a> · <a href="./licenses.txt" target="_blank" rel="noreferrer">라이선스</a></p>
 </article>`

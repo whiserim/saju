@@ -6,6 +6,8 @@ import { sound, ko, elements } from './rules.js'
 const headings='甲子乙丑海中金 丙寅丁卯爐中火 戊辰己巳大林木 庚午辛未路旁土 壬申癸酉劍鋒金 甲戌乙亥山頭火 丙子丁丑澗下水 戊寅已卯城頭土 庚辰辛巳白蠟金 壬午癸未楊柳木 甲申乙酉井泉水 丙戌丁亥屋上土 戊子己丑霹靂火 庚寅辛卯松柏木 壬辰癸巳長流水 甲午乙未砂中金 丙申丁酉山下火 戊戌己亥平地木 庚子辛丑壁上土 壬寅癸卯金泊金 甲辰乙已覆燈火 丙午丁未天河水 戊申己酉大驛土 庚戌辛亥釵釧金 壬子癸丑桑柘木 甲寅乙卯大溪水 丙辰丁巳砂中土 戊午己未天上火 庚申辛酉石榴木 壬戌癸亥大海水'.split(' ')
 const traditional='https://zh.wikisource.org/zh-hant/三命通會/卷一#'
 const alternate='https://docs.myfate.org/books/sanming-tonghui/volume-01/#'
+// Wikisource displays traditional text, but the underlying section IDs are simplified.
+const ids={爐:'炉',劍:'剑',鋒:'锋',頭:'头',澗:'涧',蠟:'蜡',楊:'杨',靂:'雳',長:'长',燈:'灯',驛:'驿',釵:'钗',釧:'钏'}
 const rules=new Map()
 const known=new Set(Array.from({length:60},(_,i)=>ko(i)))
 const tones=new Set(Array.from({length:30},(_,i)=>sound(i*2)))
@@ -67,7 +69,7 @@ good('차천금','천중수 간하수 대계수','고요하고 맑은 물에 장
 bad('차천금','대해수','장신구가 큰 물에 휩쓸리는 것을 꺼립니다.')
 bad('경술','병오','오와 술이 화국으로 기울어 장신구를 상하게 할 수 있습니다.')
 bad('경술','노중화','완성된 장신구를 화로에 다시 넣는 것을 꺼립니다.')
-depends('신해','노중화','병인을 만나면 병신합으로 화기가 누그러지는지를 봅니다.')
+depends('신해','병인','병신합으로 화기가 누그러지는지를 봅니다.')
 depends('차천금','산하화 산두화','열에 장신구가 상하기 쉬우나 물이 있으면 달리 봅니다.')
 depends('차천금','천상화 복등화','낮에는 햇빛, 밤에는 등불을 반깁니다. 간지의 충도 확인해야 합니다.')
 good('차천금','사중토','모래가 금을 기르는 형상으로 간하수가 더해지면 더 좋게 봅니다.')
@@ -105,10 +107,13 @@ bad('복등화','노중화 천상화','화로나 태양의 강한 빛에 작은 
 bad('복등화','벽력화','번개를 동반한 바람에 등불이 꺼지기 쉽습니다.')
 good('천상화','금박금 차천금 검봉금','장식이나 칼날에 해와 달의 빛이 비쳐 광채가 드러납니다.')
 bad('천상화','해중금 백랍금 사중금','빛을 잘 되비추는 다른 세 금과 달리 이 조합은 꺼립니다.')
-good('천상화','천중수 대계수','묘·유를 해와 달이 드나드는 문으로 보며 특히 을묘와 을유를 반깁니다.')
-depends('천상화','간하수','무오에는 정축, 기미에는 병자처럼 음양이 엇갈리는 짝을 반깁니다.')
+good('천상화','을유 을묘','묘·유를 해와 달이 드나드는 문으로 보아 을묘와 을유를 반깁니다.')
+good('무오','정축','무오의 해와 정축의 물이 음양을 서로 보완합니다. 목이 더해지면 더욱 좋게 봅니다.')
+good('기미','병자','기미의 달과 병자의 물이 음양을 서로 보완합니다. 목이 더해지면 더욱 좋게 봅니다.')
+depends('천상화','복등화','등불은 반기지만 다른 불까지 겹치면 지나치게 건조해지는지 살핍니다.')
+good('무오','정미','천하수의 비와 이슬이 햇볕과 조화를 이루는 짝으로 봅니다.')
 bad('천상화','벽력화','구름과 비가 해와 달의 빛을 가립니다.')
-depends('천상화','노중화','무오와 병인은 과열되기 쉬워 맑은 물이 필요한 짝입니다.')
+depends('무오','병인','해와 화로의 기운이 겹쳐 과열되기 쉬우므로 맑은 물이 있는지 확인합니다.')
 good('천상화','노방토 성두토 옥상토','햇빛을 받는 땅과 건물을 반기며 금목이 더해지면 좋게 봅니다.')
 depends('천상화','송백목 대림목 석류목','묘·유나 진·사의 자리를 반기되 바람과 물의 도움이 필요합니다.')
 good('산하화','송백목 평지목','작은 불에 나무가 힘을 보탭니다. 바람이 지나치면 흩어질 수 있습니다.')
@@ -343,6 +348,13 @@ const lens=[
   '석류나무입니다. 뿌리를 받칠 흙과 물을 주는 조건을 살핍니다.',
   '큰 바다입니다. 임술의 탁한 물과 계해의 맑은 물을 구분합니다.'
 ]
+function describePair(base,visitor){
+  const [first,note]=lens[Math.floor(base/2)].split('입니다. ')
+  const second=lens[Math.floor(visitor/2)].split('입니다. ')[0]
+  if(sound(base)===sound(visitor))return `원국과 운 모두 ${sound(base)}(${first})에 해당합니다. ${note}`
+  const withStem=(first.charCodeAt(first.length-1)-0xAC00)%28?'과':'와'
+  return `${first}${withStem} ${second}의 조합입니다. ${note}`
+}
 export function interpret(base,visitor){
   const a=sound(base),b=sound(visitor)
   const x=a.at(-1),y=b.at(-1)
@@ -357,7 +369,7 @@ export function interpret(base,visitor){
   const keys=[[ko(base),ko(visitor)],[a,ko(visitor)],[ko(base),b],[a,b]]
   const match=keys.map(pair=>rules.get(pair.join('-'))).find(Boolean)
   const heading=headings[Math.floor(base/2)]
-  const href=(match?.variant?alternate:traditional)+heading
+  const href=match?.variant?alternate+heading:traditional+[...heading].map(ch=>ids[ch]??ch).join('')
   return {a,b,relation,detail,href,heading,kind:match?.kind??'판단 보류',
-    explanation:match?.explanation??(a+('금목'.includes(x)?'은 ':'는 ')+lens[Math.floor(base/2)])}
+    explanation:match?.explanation??describePair(base,visitor)}
 }
