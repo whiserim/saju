@@ -2,6 +2,7 @@ import {defaults,natal,normalize,kstNow,pad,dateStr,lunar} from './calendar.js'
 import {ko,relations} from './rules.js'
 import {icon,result,links,table,readingDetail,recordLabel as label,summary,ageText} from './chart.js'
 import {reset,flowClick,selectedPeriods} from './flows.js'
+import {glassLight} from './glass.js'
 
 const $=k=>document.getElementById(k)
 const key='dalgyul.charts.v1'
@@ -235,3 +236,4 @@ window.addEventListener('storage',e=>{if(e.key==='dalgyul.theme'||e.key===null)s
 const now=kstNow(), l=lunar(now)
 $('today').textContent='오늘  '+dateStr(now)+(l?'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일':'')
 read();show(defaults)
+glassLight()

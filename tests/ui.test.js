@@ -5,18 +5,52 @@ import {readFileSync} from 'node:fs'
 import {buildSync} from 'esbuild'
 
 const script=buildSync({entryPoints:['src/main.js'],bundle:true,write:false,platform:'browser',target:'es2022'}).outputFiles[0].text
-function page(){
+function page(setup){
   const {window:w}=new JSDOM(readFileSync('src/index.html','utf8'),{url:'https://example.org/',runScripts:'outside-only'})
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
   w.HTMLDialogElement.prototype.close=function(){this.open=false}
   w.scrollTo=()=>{}
   w.Blob=Blob
+  setup?.(w)
   w.eval(script)
   const get=s=>w.document.querySelector(s)
   const click=s=>get(s).click()
   const set=(s,v)=>{get(s).value=String(v);get(s).dispatchEvent(new w.Event('input',{bubbles:true}))}
   return {w,get,click,set}
 }
+test('Glass highlights follow one control at a time and respect motion preferences',()=>{
+  let frame, preference
+  const {w,get}=page(win=>{
+    preference=Object.assign(new win.EventTarget(),{matches:false})
+    win.matchMedia=()=>preference
+    win.requestAnimationFrame=fn=>{frame=fn;return 1}
+    win.cancelAnimationFrame=()=>{frame=null}
+  })
+  const move=(selector,x,type='mouse')=>{
+    const event=new w.MouseEvent('pointermove',{clientX:x,clientY:15,bubbles:true})
+    get(selector).dispatchEvent(Object.assign(event,{pointerType:type}))
+  }
+  const x=selector=>get(selector).style.getPropertyValue('--gx')
+  move('#year',25)
+  move('#year',32)
+  frame()
+  assert.equal(x('#birthForm'),'32px')
+  move('.chartTools button',17)
+  frame()
+  assert.equal(x('#birthForm'),'')
+  assert.equal(x('.chartTools button'),'17px')
+  preference.matches=true
+  preference.dispatchEvent(new w.Event('change'))
+  assert.equal(x('.chartTools button'),'')
+  frame=null
+  move('#year',54)
+  assert.equal(frame,null)
+  preference.matches=false
+  move('#year',45,'touch')
+  assert.equal(frame,null)
+  w.close()
+})
+
 test('Unknown time, Korean date transitions and linked calendar selection',()=>{
   const {w,get,click,set}=page()
   set('#year',2024);set('#month',2);set('#day',4)
