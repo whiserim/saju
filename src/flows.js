@@ -19,6 +19,7 @@ const decFor=t=>c.decades.findIndex(x=>t>=x.start&&t<x.end)
 const rowIds={d:'decades',y:'years',m:'months'}
 const opened=new Set()
 const atMonth=t=>{const s=season(t);return absolute(s.calendarYear,s.month)}
+const civilMonth=t=>{const d=parts(t);return absolute(d.year,d.month)}
 const clamp=(t,a,b)=>Math.max(a,Math.min(b-1,t))
 export function selectedPeriods(){
   const dec=c.decades[decade]
@@ -89,7 +90,7 @@ function selectAt(t,reason){
   draw(reason)
 }
 function current(){selectAt(kstNow(),'current')}
-function stepPeriod(key,dir){
+function stepPeriod(key,dir,scope){
   const p=selectedPeriods().find(x=>x.key===key)
   if(!p||!(dir>0?p.next:p.prev))return
   // Keep the same position in time when possible. Solar terms and decade
@@ -102,9 +103,9 @@ function stepPeriod(key,dir){
     const delta=dir*(key==='m'?1:12), target=month+delta
     selectAt(clamp(addMonths(cursor,delta),edge(target),edge(target+1)),'step')
   }
-  const btn=document.querySelector(`[data-period="${key}"][data-dir="${dir}"]`)
-  const fallback=document.querySelector(`[data-period="${key}"]:enabled`)
-  ;(btn?.disabled?fallback:btn)?.focus({preventScroll:true})
+  const selector=`${scope} [data-period="${key}"]`
+  const next=document.querySelector(selector+`[data-dir="${dir}"]:enabled`)??document.querySelector(selector+':enabled')
+  next?.focus({preventScroll:true})
 }
 function tile(row,value,i,label,sub,note,active,cls='',title=''){
   return `<button class="luck ${cls}" data-row="${row}" data-v="${value}" aria-pressed="${active}" title="${title}" ${row==='m'&&(value<minMonth||value>maxMonth)?'disabled':''}>
@@ -205,17 +206,18 @@ function drawCalendar(){
   for(let i=0;i<new Date(start).getUTCDay();i++)days.push('<div></div>')
   for(let t=start;t<end;t+=DAY){
     const d=parts(t).day,i=dayIndex(t),term=list.find(a=>a.day===d),l=lunar(t)
-    days.push(`<button data-day="${t}" class="cell ${t===today()?'today':''} ${t+DAY<=edge(calendarValue)?'outside':''}" aria-pressed="${t===day}">
+    const outside=t+DAY<=c.instant||t>=c.decades.at(-1).end
+    days.push(`<button data-day="${t}" class="cell ${t===today()?'today':''} ${t+DAY<=edge(calendarValue)?'outside':''}" aria-pressed="${t===day}" ${outside?'disabled title="출생부터 마지막 대운까지 선택할 수 있습니다."':''}>
     <span class="num">${d}${term?'<b>'+term.name+'</b>':l?'<small>'+(l.isLeapMonth?'윤':'')+l.month+'.'+l.day+'</small>':''}</span>
     <div>${pair(i)} <span>${ko(i)}</span></div>
     <span>${phase(c.day,i)}</span> ${natSound(i)}</button>`)
   }
   $('calendarPane').innerHTML=`<div class="sectionHead"><div><h2>${y}년 ${m}월 <small>일운 달력</small></h2><p>${list.map(a=>a.name+' '+a.day+'일 '+timeStr(a.t)).join(' · ')} (UTC+9)${y>2028||y<1920?' · 예측값':''}</p></div>
-  <div class="arrows"><button data-move="-1" aria-label="이전 달" ${calendarValue<=absolute(c.solar.year,c.solar.month)?'disabled':''}>${icon('left')}</button><button data-move="1" aria-label="다음 달" ${calendarValue>=absolute(parts(c.decades.at(-1).end-1).year,parts(c.decades.at(-1).end-1).month)?'disabled':''}>${icon('right')}</button></div></div>
+  <div class="arrows"><button data-move="-1" aria-label="이전 달" ${calendarValue<=civilMonth(c.instant)?'disabled':''}>${icon('left')}</button><button data-move="1" aria-label="다음 달" ${calendarValue>=civilMonth(c.decades.at(-1).end-1)?'disabled':''}>${icon('right')}</button></div></div>
   <div class="monthBar">${ko(monthIndex(y,m-1))}월 <span>→</span> ${list[0].name}부터 <b>${ko(monthIndex(y,m))}월</b> · ${span(edge(calendarValue),edge(calendarValue+1))}</div>
   <div class="week">${[...'일월화수목금토'].map(x=>'<b>'+x+'</b>').join('')}</div>
   <div class="days">${days.join('')}</div><div id="dayDetail"></div><div id="dailyReading"></div>
-  <p class="caption">양력 날짜별 일진입니다. 회색 부분은 절입 전, 작은 숫자는 음력입니다. 음력은 2050년까지 표시합니다.</p>`
+  <p class="caption">회색은 절입 전, 작은 숫자는 음력입니다. 음력은 2050년까지 표시합니다. 다른 날을 선택하면 정오 기준으로 운을 맞춥니다.</p>`
   detail()
 }
 function detail(){
@@ -226,7 +228,7 @@ function detail(){
 }
 export function flowClick(el){
   const v=el.dataset
-  if(v.period)return stepPeriod(v.period,+v.dir)
+  if(v.period)return stepPeriod(v.period,+v.dir,el.closest('.matrix')?'.matrix':'.periodChart')
   if(v.action==='current')current()
   if(v.row)choose(v.row,+v.v)
   if(v.scroll){
@@ -235,17 +237,16 @@ export function flowClick(el){
   }
   if(v.move){
     const target=calendarValue+(+v.move)
-    const t=clamp(edge(target),Date.UTC(yearOf(target),monthOf(target)-1,1),Date.UTC(yearOf(target),monthOf(target),1))
-    selectAt(t,'move')
+    selectAt(edge(target),'move')
   }
   if(v.day){
     opened.add('day')
-    const t=+v.day
-    if(t+DAY>c.instant&&t<c.decades.at(-1).end){
-      selectAt(t===day?cursor:t+DAY/2,'day')
+    const t=+v.day===day?cursor:clamp(+v.day+DAY/2,c.instant,c.decades.at(-1).end)
+    if(atMonth(t)!==month||decFor(t)!==decade){
+      selectAt(t,'day')
       document.querySelector('.cell[aria-pressed=true]')?.focus({preventScroll:true})
     }else{
-      day=t
+      cursor=t;day=+v.day
       document.querySelector('.cell[aria-pressed=true]')?.setAttribute('aria-pressed','false')
       el.setAttribute('aria-pressed','true');detail()
     }

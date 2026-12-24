@@ -2,7 +2,7 @@
 :root{--ink:#182f3a;--dark:#102936;--muted:#61727a;--line:#dfe5e5;--teal:#126961;--gold:#ebcf9a;--serif:'Noto Serif KR',Batang,serif;--shadow:0 4px 18px #163c4910;accent-color:var(--teal)}
 html{background:#f4f5f2;color:var(--ink);font:15px/1.55 'Noto Sans KR Variable','Malgun Gothic',sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums;scroll-padding-top:16px}
 body,h1,h2,h3,p{margin:0}
-body{min-width:310px}
+body{min-width:0}
 button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 button,summary,select,label:has(input[type=checkbox]),label:has(input[type=radio]){cursor:pointer}
 button{border:0;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:8px;font-weight:550;transition:background .15s,color .15s;white-space:nowrap}
@@ -348,28 +348,16 @@ html[data-theme=dark]{
  --day:#5ad5bf;--month:#d7a1f5;--teal:#7fdfcc;--shadow:0 5px 22px #0002
 }
 [data-theme=dark] .pat b{color:#13252a}
-[data-theme=dark] :is(.sheet,.chart,dialog,.modalHead,.outline,.arrows button){background:var(--panel);border-color:var(--line);color:var(--ink)}
-[data-theme=dark] :is(select,.group,.seg,.options input,.nickname input){background:#111e25;border-color:#485c65}
-[data-theme=dark] .primary{background:#21786b}
-[data-theme=dark] .primary:hover{background:#29887b}
-[data-theme=dark] .seg label:has(:checked){background:#26514e;color:#b0f6e7}
+[data-theme=dark] :is(.sheet,.chart){background:var(--panel);border-color:var(--line);color:var(--ink)}
 [data-theme=dark] :is(.check,summary,.links strong,.bio strong,article p){color:#c5d7df}
-[data-theme=dark] :is(.chart thead th,.chart tr th:first-child,#dayDetail,.monthBar,.luck .ruler){background:var(--inset);color:#c8d7df}
-[data-theme=dark] .natalChart thead th:nth-child(3){background:#224340;color:#96e3d7}
 [data-theme=dark] .chart :is(td,th),[data-theme=dark] .chart tbody tr:not(.tiles)>*,[data-theme=dark] .links>div{border-color:var(--line)}
 [data-theme=dark] :is(.dim,.chart th.dim,.group:has(:disabled),.options :disabled,.cell.outside){color:#96a3ab;background:#222c32}
-[data-theme=dark] .group input:focus{background:#23443f}
 [data-theme=dark] :is(.note,.tag){background:#42352a;color:#ffda99}
 [data-theme=dark] .e0{--tone:#88e4bc;--bg:#1c3e36;--dot:#51b390}
 [data-theme=dark] .e1{--tone:#ff9c91;--bg:#472d2e;--dot:#ed8276}
 [data-theme=dark] .e2{--tone:#f8ce85;--bg:#453927;--dot:#dfaf5e}
 [data-theme=dark] .e3{--tone:#cedaea;--bg:#344150;--dot:#98acc5}
 [data-theme=dark] .e4{--tone:#92c8ff;--bg:#203b54;--dot:#619fdb}
-[data-theme=dark] :is(.luck.range .ruler,.outline:hover,.arrows button:hover){background:#23443f;color:#a4e5da}
-[data-theme=dark] .luck.range{border-color:#38635e}
-[data-theme=dark] :is(.luck,.cell)[aria-pressed=true]{background:#1f403d;border-color:var(--teal)}
-[data-theme=dark] .luck[aria-pressed=true] .ruler,[data-theme=dark] .today .num{background:#1b776a;color:white}
-[data-theme=dark] :is(.rowTitle>span b,.num b){color:#90e7cb}
 [data-theme=dark] :is(.week b:first-child,.days .cell:nth-child(7n+1) .num){color:#ff9c91}
 [data-theme=dark] :is(.week b:last-child,.days .cell:nth-child(7n) .num){color:#92c8ff}
 [data-theme=dark] .rail{scrollbar-color:#4c646b transparent}
@@ -618,7 +606,7 @@ html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--i
  .profile>section{padding:14px}
  .profile h3 small{display:block;margin-left:0}
 }
-@media(min-width:601px) and (max-width:1000px){
+@media(min-width:601px) and (max-width:1180px){
  header::before{inset:0 0 -24px;background-position:80% 50%;mask-image:linear-gradient(#000 0 60%,transparent)}
  .actions button{padding:7px 10px}
 }
@@ -723,7 +711,15 @@ html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--i
 @media(max-width:350px){
  .brand img{width:26px;height:26px}
  .actions button{padding:5px;font-size:11px}
- .chartTools .outline:first-child{font-size:0}
+ html .chartTools .outline{font-size:11px;padding:6px 7px}
+ .fields>button{width:37%}
+ .fields>div:nth-child(4){margin-right:39%}
+ #settings summary{flex-wrap:wrap}
+ #settings #basis{font-size:11px;order:1;flex-basis:100%}
+ .actions button{padding:4px}
+ .brand{font-size:17px}
+ .brand small{display:none}
+ .profile .counts{font-size:13px}
  .chartLayout .periodHeading b small{display:none}
  .periodHeading span{font-size:10px}
  .chartLayout .tile small{font-size:10px}
@@ -735,3 +731,16 @@ html #dayDetail,html .monthBar,.soundPanel{border-radius:15px;background:var(--i
  .actions button,.actions #theme{backdrop-filter:none;background:#162a42}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.matrixPeriod{display:flex;justify-content:center;align-items:center;gap:12px}
+.matrixPeriod small{font-size:12px;display:block}
+.matrixPeriod .stepper button{height:24px;width:30px}
+.matrixPeriod .stepper svg{width:15px;height:15px}
+@media(max-width:600px){
+ .matrixPeriod{flex-direction:column;gap:5px}
+ .matrixPeriod .stepper{display:flex}
+ .matrixPeriod .stepper button{width:30px;height:27px}
+ .matrixPeriod .stepper button+button{border-top:0;border-left:1px solid var(--edge)}
+ .matrixPeriod small{font-size:11px}
+}
+@media(max-width:350px){.matrixPeriod .stepper button{width:26px}}

@@ -36,15 +36,18 @@ function patterns(c){
   ${entry(main,'주')}${sub.length?sub.map(a=>entry(a,'부')).join(''):'<div class="pat"><b>부</b><span>그 외 투간된 지장간 없음</span></div>'}
   ${c.a.unknown?'<small>시각 미상으로 시간의 투간은 제외했습니다.</small>':''}</section>`
 }
-function periodHeading(p){
+function stepper(p,compact=false){
   const step=dir=>{
-    const label=(dir>0?'다음 ':'이전 ')+p.name
+    const label=(compact?'관계표 · ':'')+(dir>0?'다음 ':'이전 ')+p.name
     return `<button type="button" data-period="${p.key}" data-dir="${dir}" title="${label}" aria-label="${label}" ${(dir>0?p.next:p.prev)?'':'disabled'}>${icon(dir>0?'up':'down')}</button>`
   }
+  return `<div class="stepper">${step(1)}${step(-1)}</div>`
+}
+function periodHeading(p){
   return `<th scope="col" data-slot="${p.key}" data-value="${p.value}" title="${p.range}">
     <div class="periodHeading"><div><b>${p.name} <small>${p.index===null?'':ko(p.index)}</small></b>
     <span>${p.label}</span><small>${p.sub}</small></div>
-    <div class="stepper">${step(1)}${step(-1)}</div></div>
+    ${stepper(p)}</div>
   </th>`
 }
 function pillars(c,periods){
@@ -74,17 +77,17 @@ function matrix(c,periods,grid){
     if(i===null||p.index===null)return `<td class="dim">${i===null?'시주 미상':'첫 대운 전'}</td>`
     const r=interpret(i,p.index)
     const direction=r.relation==='비화'?r.a.at(-1)+' 비화':r.detail.split(' · ')[0]
-    return `<td><button class="match" data-action="pairReading" data-pillar="${k}" data-slot="${j}" title="${names[k]}와 ${p.name} · ${r.detail} 상세 보기">
+    return `<td><button class="match" data-action="pairReading" data-pillar="${k}" data-slot="${j}" title="${names[k]} · ${p.name} · ${r.detail} 상세 보기">
       <span class="aspects">${pairLabel(grid[k][j])}</span>
       <span class="judgment">${direction}<strong data-verdict="${r.kind}">${r.kind}</strong></span>
     </button></td>`
   }
   return `<section class="relationBox"><div class="matrixTitle"><h3>원국과 운의 관계</h3><span>각 칸을 누르면 납음 해설과 원문을 볼 수 있습니다.</span></div>
     <table class="matrix" aria-label="원국과 운의 합충형파해 원진 귀문 및 납음 길흉">
-      <thead><tr><th scope="col">원국</th>${periods.map(p=>`<th scope="col">${p.name} <span>${p.index===null?'미진입':ko(p.index)}</span></th>`).join('')}</tr></thead>
+      <thead><tr><th scope="col">원국</th>${periods.map(p=>`<th scope="col" title="${p.range}"><div class="matrixPeriod"><div>${p.name} <span>${p.index===null?'':ko(p.index)}</span><small>${p.label}</small></div>${stepper(p,true)}</div></th>`).join('')}</tr></thead>
       <tbody>${c.cols.map((i,k)=>`<tr><th scope="row">${names[k]} <span>${i===null?'미상':ko(i)}</span>${i===null?'':natSound(i)}</th>${periods.map((p,j)=>cell(i,k,p,j)).join('')}</tr>`).join('')}</tbody>
     </table>
-    <p class="caption">위는 천간·지지 관계, 아래는 납음의 생극과 길흉입니다. ‘—’는 해당하는 관계가 없다는 뜻입니다. 조건부와 판단 보류는 전체 길흉을 뜻하지 않습니다.</p>
+    <p class="caption">각 칸의 첫 줄은 천간·지지 관계입니다. ‘—’는 해당 관계가 없다는 뜻입니다. 둘째 줄의 생극과 길흉은 납음에만 적용합니다.</p>
   </section>`
 }
 export function readingDetail(c,p,k,periods){

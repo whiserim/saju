@@ -65,6 +65,11 @@ test('Period steppers, rails, comparison cells, unknown hour and crossing Januar
   assert.deepEqual(values(),[2035*12+1,2035,3])
   assert.match(get('#calendarPane h2').textContent,/2035년 2월/)
   assert.equal(get('.natalChart').textContent,original)
+  click('.matrix [data-period="m"][data-dir="-1"]')
+  assert.deepEqual(values(),[2035*12,2034,3])
+  assert.ok(w.document.activeElement.closest('.matrix'))
+  click('.matrix [data-period="m"][data-dir="1"]')
+  assert.deepEqual(values(),[2035*12+1,2035,3])
   const verdict=get('.match [data-verdict]').textContent
   click('.match')
   assert.equal(get('.pairDetail [data-verdict]').textContent,verdict)
@@ -96,6 +101,7 @@ test('Decade bounds, before first period, and an overlapping solar year',()=>{
   assert.equal(get('[data-period="y"][data-dir="1"]').disabled,true)
   click('#years button:first-child')
   assert.equal(get('[data-period="m"][data-dir="-1"]').disabled,true)
+  assert.equal(get('.days button').disabled,true)
   w.close()
 })
 
