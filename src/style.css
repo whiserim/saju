@@ -432,10 +432,11 @@ html[data-theme=dark]{
 }
 html,html[data-theme=dark]{background:var(--page);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
 body{
+ /* Each reflection must fade to zero before the background repeats. */
  background:
-   radial-gradient(ellipse 48% 35% at 2% 34%,var(--sea),transparent),
-   radial-gradient(ellipse 54% 42% at 87% 25%,var(--sky),transparent),
-   radial-gradient(ellipse 65% 35% at 75% 74%,var(--dusk),transparent);
+   radial-gradient(ellipse 48% 35% at 2% 50%,var(--sea),transparent) 0 -253px,
+   radial-gradient(ellipse 54% 42% at 87% 50%,var(--sky),transparent) 0 -395px,
+   radial-gradient(ellipse 65% 35% at 75% 50%,var(--dusk),transparent) 0 379px;
  background-size:100% 1580px
 }
 h2,h2 small{font-family:var(--ui)}
@@ -524,6 +525,8 @@ html .seg{background:var(--well);border-radius:99px;padding:3px;gap:2px}
  box-shadow:var(--button-shadow);background:linear-gradient(155deg,var(--glaze),transparent),var(--panel);
  transition:transform .36s cubic-bezier(.24,.96,.33,1.26)
 }
+[data-theme=dark] .seg:before{background:linear-gradient(155deg,#d9f4ff36,transparent 76%),#224369}
+[data-theme=dark] .seg label:has(:checked){color:#f5fbff}
 .seg:has(#female:checked):before{transform:translateX(calc(100% + 2px))}
 .seg label{border-radius:99px;color:var(--ink)}
 html .seg label:has(:checked){background:transparent;box-shadow:none;color:var(--teal);font-weight:680}
