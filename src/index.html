@@ -8,7 +8,12 @@
 <title>윤하(潤下) 만세력</title>
 <link rel="preload" href="./yunha-geumsu.webp" as="image" type="image/webp">
 <script src="./theme.js"></script>
-<link rel="icon" href="./seal.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="./icons/yunha-moon-16.png" sizes="16x16" type="image/png">
+<link rel="icon" href="./icons/yunha-moon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./icons/yunha-moon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="./icons/yunha-moon-180.png" sizes="180x180">
+<link rel="manifest" href="./site.webmanifest">
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./style.css">
 <script src="./app.js" defer></script>
@@ -17,7 +22,7 @@
 <header>
   <div class="wrap">
     <nav>
-      <a class="brand" href="./" aria-label="윤하(潤下) 만세력"><img src="./seal.svg" width="36" height="36" alt=""><b>윤하<small>(潤下)</small></b> <span>만세력</span></a>
+      <a class="brand" href="./" aria-label="윤하(潤下) 만세력"><img class="moonMark" src="./icons/yunha-moon-96.png" width="42" height="42" alt=""><b>윤하<small>(潤下)</small></b> <span>만세력</span></a>
       <div class="actions">
         <button data-action="theme" id="theme" aria-label="다크 테마" aria-pressed="false" title="다크 테마"><i data-icon="moon"></i></button>
         <button data-action="guide"><i data-icon="info"></i>계산 기준</button>
@@ -57,7 +62,7 @@
   <div id="result"><p class="sheet">만세력을 불러오는 중입니다. 잠시 후에도 원국이 보이지 않으면 새로고침해 주세요.</p></div>
   <div id="flows" class="sheet"></div>
   <section id="calendarPane" class="sheet"></section>
-  <footer><span>윤하(潤下) 만세력</span><button data-action="guide">계산 기준 및 자료 출처</button><button data-action="top">맨 위로 ↑</button></footer>
+  <footer><span><img class="moonMark" src="./icons/yunha-moon-96.png" width="24" height="24" alt="">윤하(潤下) 만세력</span><button data-action="guide">계산 기준 및 자료 출처</button><button data-action="top">맨 위로 ↑</button></footer>
 </main>
 <dialog id="dialog"><div class="modalHead"><h2 id="modalTitle"></h2><button aria-label="닫기" data-action="close"><i data-icon="close"></i></button></div><div id="modalBody"></div></dialog>
 <input hidden type="file" id="file" accept=".json,application/json">

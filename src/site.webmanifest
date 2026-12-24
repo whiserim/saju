@@ -1,0 +1,12 @@
+{
+  "name": "윤하(潤下) 만세력",
+  "short_name": "윤하 만세력",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "browser",
+  "theme_color": "#0a1828",
+  "icons": [
+    { "src": "./icons/yunha-moon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/yunha-moon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
