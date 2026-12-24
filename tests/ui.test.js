@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {JSDOM} from 'jsdom'
 import {readFileSync} from 'node:fs'
 import {buildSync} from 'esbuild'
+import {defaults} from '../src/calendar.js'
 
 const script=buildSync({entryPoints:['src/main.js'],bundle:true,write:false,platform:'browser',target:'es2022'}).outputFiles[0].text
 function page(setup){
@@ -180,6 +181,45 @@ test('Each selected level opens its own readings. An unknown hour has no verdict
     assert.equal(panel.querySelectorAll('a').length,3)
     assert.ok(panel.querySelector('.noHour'))
   }
+  w.close()
+})
+test('Compare only matching pillars without shifting unknown hours or losing multiple matches',()=>{
+  const other={...defaults,year:1997,day:5,hour:20}
+  const fixtures=[other,{...defaults,year:1997,unknown:true},{...defaults,year:1986}]
+  const {w,click,get}=page(win=>win.localStorage.setItem('dalgyul.charts.v1',JSON.stringify(fixtures)))
+  const choose=(id,index)=>{
+    get(id).value=String(index)
+    get(id).dispatchEvent(new w.Event('change',{bubbles:true}))
+  }
+  const pairs=()=>Array.from(w.document.querySelectorAll('#compareLinks small'),el=>el.textContent)
+  click('[data-action=compare]')
+  const all=pairs(),table=get('#compared table')
+  assert.equal(get('#samePillars').checked,false)
+  assert.equal(all.length,11)
+  click('#samePillars')
+  const same=['시주','일주','일주','월주','연주'].map(p=>'A '+p+' － B '+p)
+  assert.deepEqual(pairs(),same)
+  assert.equal(get('#compared table'),table)
+  click('#samePillars')
+  assert.deepEqual(pairs(),all)
+  click('#samePillars')
+  choose('#whichB',2)
+  const withoutHour=['A 일주 － B 일주','A 월주 － B 월주','A 연주 － B 연주']
+  assert.deepEqual(pairs(),withoutHour)
+  choose('#whichB',3)
+  assert.equal(get('#compareLinks .links'),null)
+  assert.match(get('#compareLinks').textContent,/같은 기둥 사이에 해당하는 관계가 없습니다/)
+  choose('#whichB',0)
+  assert.equal(get('#compareRelations').hidden,true)
+  choose('#whichA',2)
+  assert.equal(get('#compareRelations').hidden,false)
+  assert.deepEqual(pairs(),withoutHour)
+  click('[data-action=close]')
+  click('[data-action=library]')
+  click('[data-action=versus]')
+  assert.deepEqual(pairs(),all)
+  click('#samePillars')
+  assert.deepEqual(pairs(),same)
   w.close()
 })
 test('Browser-only save, desktop export, import, duplicate filtering, comparison and invalid data handling',async()=>{

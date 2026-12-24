@@ -136,11 +136,40 @@ function compare(index){
   }
   const pos=index!=null?choices.findIndex(x=>identity(x.a)===identity(library[index])):1
   const select=(k,v)=>`<label>${k}<select id="which${k}">${choices.map((c,i)=>`<option value="${i}" ${i===v?'selected':''}>${i===0?'현재 · ':''}${label(c)} · ${summary(c)}</option>`).join('')}</select></label>`
-  dialog('명식 비교',`<div class="compareGrid">${select('A',0)}${select('B',Math.max(1,pos))}</div><div id="compared"></div>`,true)
-  function refresh(){
-    const a=choices[+$('whichA').value],b=choices[+$('whichB').value]
-    $('compared').innerHTML=a===b?'<p class="note">서로 다른 명식을 선택해 주세요.</p>':`<div class="compareGrid">${[a,b].map((c,i)=>`<div><h3>${i?'B':'A'} · ${ageText(c,kstNow())} · ${ko(c.day)}일주</h3>${table(c)}</div>`).join('')}</div><h3>두 명식 사이의 천간·지지 관계</h3>${links(relations(a.cols,b.cols))}`
+  dialog('명식 비교',`<div class="compareGrid">${select('A',0)}${select('B',Math.max(1,pos))}</div>
+    <div id="compared">
+      <div id="compareCharts"></div>
+      <section id="compareRelations">
+        <div class="compareHeading">
+          <h3>두 명식 사이의 천간·지지 관계</h3>
+          <label class="pillarToggle">같은 기둥끼리만 보기
+            <input id="samePillars" type="checkbox" role="switch" aria-controls="compareLinks">
+          </label>
+        </div>
+        <div id="compareLinks" aria-live="polite"></div>
+      </section>
+    </div>`,true)
+  const toggle=$('samePillars')
+  let a,b
+  function refreshLinks(){
+    const rows=relations(a.cols,b.cols,{samePillarsOnly:toggle.checked})
+    $('compareLinks').innerHTML=toggle.checked&&!rows.length
+      ?'<p class="muted">같은 기둥 사이에 해당하는 관계가 없습니다.</p>'
+      :links(rows)
   }
+  function refresh(){
+    a=choices[+$('whichA').value]
+    b=choices[+$('whichB').value]
+    $('compareRelations').hidden=a===b
+    if(a===b){
+      $('compareCharts').innerHTML='<p class="note">서로 다른 명식을 선택해 주세요.</p>'
+      $('compareLinks').replaceChildren()
+      return
+    }
+    $('compareCharts').innerHTML=`<div class="compareGrid">${[a,b].map((c,i)=>`<div><h3>${i?'B':'A'} · ${ageText(c,kstNow())} · ${ko(c.day)}일주</h3>${table(c)}</div>`).join('')}</div>`
+    refreshLinks()
+  }
+  toggle.onchange=refreshLinks
   $('whichA').onchange=$('whichB').onchange=refresh;refresh()
 }
 const guide=`<article>

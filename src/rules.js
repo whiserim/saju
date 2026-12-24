@@ -87,7 +87,7 @@ function matchedPairs(x,y){
   }
   return hits
 }
-const pillar=(v,i)=>({s:stems[v%10],b:branches[v%12],name:allNames[i]})
+const pillar=(v,i)=>({slot:i,s:stems[v%10],b:branches[v%12],name:allNames[i]})
 // Direct pairs are shown at each intersection. Multi-branch groups are resolved
 // over the complete selection so a complete triad isn't counted as a half triad.
 export function transitRelations(cols,visitors){
@@ -118,11 +118,13 @@ export function transitRelations(cols,visitors){
   }
   return {grid,shared}
 }
-export function relations(cols,other){
+export function relations(cols,other,{samePillarsOnly=false}={}){
   const items=x=>x.flatMap((v,i)=>v===null?[]:[pillar(v,i)])
   const a=items(cols), b=other?items(other):a, rows=[]
   a.forEach((x,i)=>b.forEach((y,j)=>{
     if(!other&&i>=j)return
+    // Unknown hours are omitted from items, so match the original pillar slots.
+    if(other&&samePillarsOnly&&x.slot!==y.slot)return
     for(const [code,type] of matchedPairs(x,y))rows.push([code,type,(other?'A ':'')+x.name+' － '+(other?'B ':'')+y.name])
   }))
   if(!other)for(const [type,list] of Object.entries(groups))for(const group of list.split(' ')){
