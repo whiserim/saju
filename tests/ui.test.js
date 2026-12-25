@@ -20,6 +20,29 @@ function page(setup){
   const set=(s,v)=>{get(s).value=String(v);get(s).dispatchEvent(new w.Event('input',{bubbles:true}))}
   return {w,get,click,set}
 }
+// The boundary dates and pillar pairs in these tests refer to a fixed chart.
+function referencePage(setup){
+  const p=page(setup)
+  for(const k of ['year','month','day','hour','minute'])p.set('#'+k,defaults[k])
+  p.click('[type=submit]')
+  return p
+}
+test('Manse opens with the same solar example in the form and chart without changing saved charts',()=>{
+  const backup=JSON.stringify([{...defaults,year:1999}])
+  for(const hash of ['','#manse']){
+    const {w,get}=page(win=>{
+      win.history.replaceState(null,'','/'+hash)
+      if(hash)win.localStorage.setItem('dalgyul.charts.v1',backup)
+    })
+    assert.deepEqual(['calendar','year','month','day','hour','minute'].map(k=>get('#'+k).value),
+      ['solar','1986','10','25','10','42'])
+    assert.equal(get('#unknown').checked,false)
+    assert.equal(get('#male').checked,true)
+    assert.match(get('.bio').textContent,/1986\.10\.25.*10:42/)
+    assert.equal(w.localStorage.getItem('dalgyul.charts.v1'),hash?backup:null)
+    w.close()
+  }
+})
 test('Navigation links, browser history and the logo preserve the current chart and selections',async()=>{
   const {w,get,click,set}=page()
   const nav=Array.from(w.document.querySelectorAll('nav.sections a'))
@@ -464,7 +487,7 @@ test('Unknown time, Korean date transitions and linked calendar selection',()=>{
 })
 
 test('Period steppers, rails, comparison cells, unknown hour and crossing January to Ipchun',()=>{
-  const {w,get,click,set}=page()
+  const {w,get,click,set}=referencePage()
   const values=()=>['m','y','d'].map(k=>{
     const v=get('[data-slot="'+k+'"]').dataset.value
     assert.equal(get('[data-row="'+k+'"][aria-pressed=true]')?.dataset.v??'-1',v)
@@ -538,7 +561,7 @@ test('Day calendar marks monthly stem changes and keeps the selected date when a
   w.close()
 })
 test('Decade bounds, before first period, and an overlapping solar year',()=>{
-  const {w,get,click}=page()
+  const {w,get,click}=referencePage()
   click('#decades [data-v="0"]')
   assert.equal(get('[data-slot="d"]').dataset.value,'0')
   click('#years [data-v="1996"]')
@@ -661,7 +684,7 @@ test('Each selected level opens its own readings. An unknown hour has no verdict
 test('Compare only matching pillars without shifting unknown hours or losing multiple matches',()=>{
   const other={...defaults,year:1997,day:5,hour:20}
   const fixtures=[other,{...defaults,year:1997,unknown:true},{...defaults,year:1986}]
-  const {w,click,get}=page(win=>win.localStorage.setItem('dalgyul.charts.v1',JSON.stringify(fixtures)))
+  const {w,click,get}=referencePage(win=>win.localStorage.setItem('dalgyul.charts.v1',JSON.stringify(fixtures)))
   const choose=(id,index)=>{
     get(id).value=String(index)
     get(id).dispatchEvent(new w.Event('change',{bubbles:true}))
@@ -701,7 +724,8 @@ test('Browser-only save, desktop export, import, duplicate filtering, comparison
   const {w,get,click,set}=page()
   assert.equal(w.localStorage.length,0)
   click('[data-action=save]')
-  set('#year',1995);click('#unknown');click('[type=submit]');click('[data-action=save]')
+  set('#year',1995);set('#month',5);set('#day',17)
+  click('#unknown');click('[type=submit]');click('[data-action=save]')
   assert.equal(get('#savedCount').textContent,'2')
   click('[data-action=compare]')
   assert.equal(w.document.querySelectorAll('#compared table').length,2)

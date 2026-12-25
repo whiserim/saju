@@ -98,8 +98,9 @@ async function syncLiuren(){
     console.error(e)
   }
 }
+const sectionFor=hash=>sections.find(link=>link.hash===hash)??sections[0]
 function selectSection(hash){
-  const active=sections.find(link=>link.hash===hash)??sections[0]
+  const active=sectionFor(hash)
   const home=active===sections[0]
   const {seal,preview}=active.dataset
   const title=active.textContent
@@ -474,6 +475,8 @@ window.addEventListener('storage',e=>{
 })
 const now=kstNow(), l=lunar(now)
 $('today').textContent='오늘  '+dateStr(now)+(l?'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일':'')
-read();show(defaults)
+const manseExample={...defaults,year:1986,month:10,day:25,hour:10,minute:42}
+read()
+show(sectionFor(location.hash)===sections[0]?manseExample:defaults)
 selectSection(location.hash)
 glassLight()
