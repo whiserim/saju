@@ -1,10 +1,12 @@
 import fs from 'node:fs'
 import {context,build} from 'esbuild'
+import {koreanDates} from './bundler.js'
 const read=f=>fs.readFileSync(f,'utf8')
 const out=(name,str)=>fs.writeFileSync('dist/'+name,str)
 fs.mkdirSync('dist/fonts',{recursive:true})
-const opts={entryPoints:['src/main.js'],bundle:true,format:'iife',platform:'browser',target:'es2022',outfile:'dist/app.js',minify:true,legalComments:'none'}
+const opts={entryPoints:{app:'src/main.js'},bundle:true,format:'esm',splitting:true,platform:'browser',target:'es2022',outdir:'dist',minify:true,legalComments:'none',plugins:[koreanDates]}
 for(const name of ['index.html','theme.js','style.css','favicon.ico','site.webmanifest','yunha-geumsu.webp'])fs.copyFileSync('src/'+name,'dist/'+name)
+out('style.css',read('src/style.css')+'\n'+read('src/ziwei/style.css'))
 fs.cpSync('src/icons','dist/icons',{recursive:true})
 const sans='node_modules/@fontsource-variable/noto-sans-kr',serif='node_modules/@fontsource/noto-serif-kr'
 let fontCSS=''
@@ -18,7 +20,8 @@ for(const [folder,sheet] of [[sans,'index.css'],[serif,'600.css']]){
  }
 }
 out('fonts.css',fontCSS)
-out('licenses.txt',[read('node_modules/@fullstackfamily/manseryeok/LICENSE'),read('node_modules/astronomy-engine/astronomy.js').split('*/')[0]+'*/',read(sans+'/LICENSE'),read(serif+'/LICENSE')].join('\n\n'))
+const licenses=['iztro','lunar-lite','lunar-typescript','dayjs','i18next'].map(name=>name+'\n'+read('node_modules/'+name+'/LICENSE'))
+out('licenses.txt',[read('node_modules/@fullstackfamily/manseryeok/LICENSE'),read('node_modules/astronomy-engine/astronomy.js').split('*/')[0]+'*/',read(sans+'/LICENSE'),read(serif+'/LICENSE'),...licenses].join('\n\n'))
 out('_headers',`/*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   Referrer-Policy: no-referrer

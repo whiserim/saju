@@ -16,7 +16,7 @@
 <link rel="manifest" href="./site.webmanifest">
 <link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./style.css">
-<script src="./app.js" defer></script>
+<script type="module" src="./app.js"></script>
 </head>
 <body>
 <header>
@@ -32,7 +32,7 @@
     </div>
     <nav class="sections" aria-label="역학 메뉴">
       <a href="#manse" data-seal="萬歲" aria-current="page">만세력</a>
-      <a href="#ziwei" data-seal="紫微" data-preview="열두 궁의 별 배치와 대운·유년에 따른 변화를 한 명반에서 비교합니다.">자미두수</a>
+      <a href="#ziwei" data-seal="紫微">자미두수</a>
       <a href="#qimen" data-seal="奇門" data-preview="선택한 시각의 구궁도에서 팔문·구성·팔신의 배치를 살펴봅니다.">기문둔갑</a>
       <a href="#liuren" data-seal="六壬" data-preview="점시를 기준으로 천지반을 펼쳐 사과와 삼전을 함께 봅니다.">육임신과</a>
       <a href="#taiyi" data-seal="太乙" data-preview="연·월·일·시를 바꿔 가며 태을구궁도와 주객산을 비교합니다.">태을신수</a>
@@ -47,7 +47,6 @@
   </div>
 </header>
 <main class="wrap">
-  <div id="manseView">
   <form id="birthForm" class="sheet" autocomplete="off">
     <div class="fields">
       <div class="nickname"><label for="nickname">이름 <small>선택</small></label><input type="text" autocomplete="off" placeholder="보관함용" maxlength="30" id="nickname"></div>
@@ -59,7 +58,7 @@
       <div><div class="label"><label for="hour">태어난 시간</label><label class="check"><input type="checkbox" id="unknown">시간 모름</label></div>
         <div class="group"><label><input aria-label="태어난 시" id="hour" required inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="00">시</label><label><input aria-label="태어난 분" id="minute" required inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="00">분</label></div></div>
       <div><label for="male">성별</label><div class="seg"><label><input type="radio" id="male" name="sex" value="M" checked>남성</label><label><input type="radio" id="female" name="sex" value="F">여성</label></div></div>
-      <button type="submit" class="primary"><i data-icon="search"></i>만세력 보기</button>
+      <button type="submit" class="primary"><i data-icon="search"></i><span id="submitCaption">만세력 보기</span></button>
     </div>
     <details id="settings">
       <summary><i data-icon="settings"></i>시간 설정 <span id="basis"></span><i data-icon="down"></i></summary>
@@ -73,6 +72,8 @@
     </details>
     <div id="error" role="alert"></div>
   </form>
+  <div id="ziweiView" hidden></div>
+  <div id="manseView">
   <div id="result"><p class="sheet">만세력을 불러오는 중입니다. 잠시 후에도 원국이 보이지 않으면 새로고침해 주세요.</p></div>
   <div id="flows" class="sheet"></div>
   <section id="calendarPane" class="sheet"></section>

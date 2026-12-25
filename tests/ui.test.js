@@ -2,10 +2,11 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {JSDOM} from 'jsdom'
 import {readFileSync} from 'node:fs'
-import {buildSync} from 'esbuild'
+import {build} from 'esbuild'
+import {koreanDates} from '../bundler.js'
 import {defaults} from '../src/calendar.js'
 
-const script=buildSync({entryPoints:['src/main.js'],bundle:true,write:false,platform:'browser',target:'es2022'}).outputFiles[0].text
+const script=(await build({entryPoints:['src/main.js'],plugins:[koreanDates],bundle:true,write:false,platform:'browser',target:'es2022'})).outputFiles[0].text
 function page(setup){
   const {window:w}=new JSDOM(readFileSync('src/index.html','utf8'),{url:'https://example.org/',runScripts:'outside-only'})
   w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
@@ -39,6 +40,11 @@ test('Navigation links, browser history and the logo preserve the current chart 
     assert.equal(get('.sections [aria-current]'),link)
     assert.equal(get('.hero h1').textContent,link.textContent)
     assert.equal(get('#manseView').hidden,true)
+    if(link.hash==='#ziwei'){
+      assert.equal(get('#ziweiView').hidden,false)
+      assert.equal(get('#preview').hidden,true)
+      continue
+    }
     assert.equal(get('#preview').hidden,false)
     assert.match(get('#previewTitle').textContent,/준비 중/)
     assert.ok(get('#previewText').textContent)
@@ -410,4 +416,81 @@ test('Browser-only save, desktop export, import, duplicate filtering, comparison
   second.click('[data-action=library]');second.click('[data-action=delete]');second.click('[data-action=confirm]')
   assert.equal(second.get('#savedCount').textContent,'1')
   w.close();second.w.close()
+})
+
+async function ziweiPage(){
+  const p=page(win=>win.history.replaceState(null,'','#ziwei'))
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.ok(p.get('.zPlate'),p.get('#ziweiView').textContent.slice(0,180))
+  return {...p,all:s=>Array.from(p.w.document.querySelectorAll(s))}
+}
+test('Ziwei uses a shared form and library, switches scopes and follows palaces, stars and flanks',async()=>{
+  const {get,all,set,click,w}=await ziweiPage()
+  assert.equal(get('#birthForm').hidden,false)
+  assert.equal(get('#submitCaption').textContent,'명반 보기')
+  assert.equal(all('.zHouse').length,12)
+  assert.equal(all('.zPrimary').length,14)
+  assert.equal(all('.zHouse .zMark').length,4)
+  assert.equal(all('.zBody').length,1)
+  assert.equal(all('.zHuaGrid [data-z=palace]').length,20)
+  click('.zHouse[data-i="11"]')
+  assert.equal(get('.zHouse[data-relation=대궁]').dataset.i,'5')
+  assert.equal(all('.zHouse[data-relation=삼합]').length,2)
+  assert.equal(all('.zHouse[data-relation=협궁]').length,2)
+  assert.match(get('.zDetail').textContent,/전택궁/)
+  click('[data-opt=trine]');assert.equal(all('.zAround').length,0)
+  click('[data-opt=misc]');assert.equal(all('.zMisc').length,12)
+  const dest=get('.zHuaGrid [data-z=palace]').dataset.i
+  click('.zHuaGrid [data-z=palace]')
+  assert.equal(get('.zHouse[aria-pressed=true]').dataset.i,dest)
+  set('#year',1997);set('#nickname','<em>명식</em>');click('[type=submit]')
+  assert.match(get('.zTop').textContent,/1997/)
+  click('#ziweiView [data-action=save]')
+  set('#year',1995);click('[type=submit]')
+  click('[data-action=library]');click('[data-action=load]')
+  assert.equal(get('#year').value,'1997')
+  assert.equal(get('#ziweiView').hidden,false)
+  assert.equal(get('#ziweiView [data-action=save]').textContent,'저장됨')
+  assert.equal(get('.stored em'),null)
+  click('#unknown');click('[type=submit]')
+  assert.equal(get('.zPlate'),null)
+  assert.equal(all('.zAssume button').length,12)
+  click('[data-z=hour][data-i="8"]')
+  assert.match(get('.zStatus').textContent,/신시.*가정/)
+  click('#ziweiView [data-action=save]')
+  assert.equal(JSON.parse(w.localStorage.getItem('dalgyul.charts.v1'))[0].unknown,true)
+  click('[data-action=guide]');assert.match(get('#modalBody').textContent,/통행 안성법/)
+  w.close()
+})
+test('Ziwei flows link the ten-year range, lunar months, calendar and daily scope across Korean New Year',async()=>{
+  const {get,all,click,w}=await ziweiPage()
+  click('#zRail1 button:nth-child(5)')
+  assert.equal(all('#zRail2 .inRange').length,10)
+  assert.equal(get('#zRail2 .rangeStart').getAttribute('aria-pressed'),'true')
+  click('#zRail2 .rangeEnd')
+  assert.equal(get('.zLevels [aria-pressed=true]').textContent,'유년반')
+  click('#zRail3 button:nth-child(3)')
+  assert.equal(get('.zLevels [aria-pressed=true]').textContent,'유월반')
+  click('.zDays button:nth-child(14)')
+  assert.equal(get('.zLevels [aria-pressed=true]').textContent,'유일반')
+  assert.equal(all('.zHouse .zMove').length,4)
+  const choose=val=>{
+    const field=get('#zDate');field.value=val
+    field.dispatchEvent(new w.Event('change',{bubbles:true}))
+  }
+  choose('2027-02-06')
+  assert.match(get('.zStatus').textContent,/음력 2026/)
+  click('[data-z=step][data-dir="1"]')
+  assert.match(get('.zStatus').textContent,/음력 2027.01.01/)
+  choose('2023-04-05')
+  assert.match(get('#zRail3 [aria-pressed=true]').textContent,/윤2월 전반/)
+  click('[data-z=step][data-dir="1"]')
+  assert.match(get('#zRail3 [aria-pressed=true]').textContent,/윤2월 후반/)
+  assert.equal(get('.zDays [aria-pressed=true]').querySelector('span').textContent.slice(0,2),'16')
+  click('#zRail1 button:last-child');click('#zRail2 button:last-child');click('#zRail3 button:last-child');click('.zDays button:last-child')
+  assert.match(get('.zStatus').textContent,/천문 예측/)
+  assert.ok(get('[data-z=step][data-dir="1"]').disabled)
+  click('.zTop [data-z=current]')
+  assert.equal(get('.zLevels [aria-pressed=true]').textContent,'유일반')
+  w.close()
 })

@@ -1,7 +1,7 @@
 import {defaults,natal,normalize,kstNow,pad,dateStr,lunar} from './calendar.js'
 import {ko,relations} from './rules.js'
 import {icon,result,links,table,readingDetail,recordLabel as label,summary,ageText,naeumVisible} from './chart.js'
-import {reset,flowClick,selectedPeriods} from './flows.js'
+import {reset,flowClick,selectedPeriods,revealPeriods} from './flows.js'
 import {glassLight} from './glass.js'
 
 const $=k=>document.getElementById(k)
@@ -12,6 +12,23 @@ const identity=a=>JSON.stringify(normalize(a))
 const saved=a=>library.some(b=>identity(a)===identity(b))
 const siteName=document.title
 const sections=[...document.querySelectorAll('.sections a')]
+let ziwei, loadingZiwei
+async function syncZiwei(){
+  if($('ziweiView').hidden)return
+  try{
+    if(!ziwei){
+      $('ziweiView').innerHTML='<p class="sheet" role="status">자미두수 명반을 불러오는 중입니다.</p>'
+      loadingZiwei??=import('./ziwei/view.js')
+      const module=await loadingZiwei
+      ziwei??=module.createView($('ziweiView'))
+    }
+    if(!$('ziweiView').hidden)ziwei.show(chart,example,saved(chart.a))
+  }catch(e){
+    loadingZiwei=null
+    $('ziweiView').innerHTML='<p class="sheet" role="alert">명반을 불러올 수 없습니다. 새로고침 후 다시 시도해 주세요.</p>'
+    console.error(e)
+  }
+}
 function selectSection(hash){
   const active=sections.find(link=>link.hash===hash)??sections[0]
   const home=active===sections[0]
@@ -26,9 +43,16 @@ function selectSection(hash){
   document.querySelector('.seal').replaceChildren(seal[0],document.createElement('br'),seal[1])
   // Keep the form, selected periods and scroll positions mounted across sections.
   const returning=$('preview').contains(document.activeElement)
+  const purple=active.hash==='#ziwei'
   $('manseView').hidden=!home
-  $('preview').hidden=home
-  if(!home){
+  $('ziweiView').hidden=!purple
+  $('birthForm').hidden=!home&&!purple
+  $('preview').hidden=home||purple
+  $('submitCaption').textContent=purple?'명반 보기':'만세력 보기'
+  setState()
+  if(purple)syncZiwei()
+  if(home)revealPeriods()
+  if(!$('preview').hidden){
     $('previewTitle').textContent=title+' 준비 중'
     $('previewText').textContent=preview
   }
@@ -87,7 +111,7 @@ function setState(){
   $('roll').disabled=unknown
   $('longitude').disabled=unknown||clock!=='solarTime'
   $('fold').disabled=unknown||clock==='fixed'
-  $('basis').textContent=(clock==='legal'?'한국 법정시':clock==='fixed'?'UTC+9 고정':'진태양시')+(unknown?' · 시주 제외':$('roll').value==='23'?' · 23시 일주 변경':' · 자정 일주 변경')+' · 만 나이 기준'
+  $('basis').textContent=(clock==='legal'?'한국 법정시':clock==='fixed'?'UTC+9 고정':'진태양시')+(unknown?($('ziweiView').hidden?' · 시주 제외':' · 시진 가정'):$('roll').value==='23'?' · 23시 날짜 변경':' · 자정 날짜 변경')+' · 만 나이 기준'
 }
 function syncNaeumTips(){
   const visible=naeumVisible()
@@ -111,6 +135,7 @@ $('result').addEventListener('change',e=>{
 function renderChart(){
   $('result').innerHTML=result(chart,example,saved(chart.a),selectedPeriods())
   syncNaeumTips()
+  syncZiwei()
 }
 function show(a){
   chart=natal(a);fill(chart.a);reset(chart,renderChart)
@@ -218,6 +243,19 @@ function compare(index){
   toggle.onchange=refreshLinks
   $('whichA').onchange=$('whichB').onchange=refresh;refresh()
 }
+const ziweiGuide=`<article>
+<h3>자미두수 명반</h3>
+<p>통행 안성법으로 12궁과 14주성, 보조성, 잡성, 생년사화를 배치합니다. 명궁에서 오행국의 국수에 따라 첫 대한을 시작하며 양남·음녀는 순행, 음남·양녀는 역행합니다. 신궁은 금빛 표식으로 구분합니다.</p>
+<h3>출생 시각과 한국 음력</h3>
+<p>만세력과 같은 출생 기록과 시간 설정을 사용합니다. 한국 법정시에서는 당시 서머타임을 제거합니다. 진태양시는 경도와 균시차를 반영합니다. 환산 시각을 기준으로 자정 또는 23시에 날짜를 바꾼 뒤 한국 음력으로 변환합니다. 시간이 없으면 보정 후의 시진을 직접 가정할 수 있습니다. 가정한 시진은 저장하지 않습니다.</p>
+<p>설날부터 새해로 봅니다. 윤달 1~15일은 해당 월, 16일 이후는 다음 월로 배치하며 음력 날짜는 유지합니다. 유일 달력은 한국 날짜 기준입니다. 양력 2050년 말까지 한국 음력 변환표를 쓰며 2051년 이후는 한국 표준시로 합삭과 중기를 계산한 예측값이어서 실제 발표와 차이가 날 수 있습니다.</p>
+<h3>운과 나이</h3>
+<p>대한은 10년씩 12구간입니다. 첫 대한 전에는 동한을 적용합니다. 대한과 소한 계산에는 태어날 때 1세, 설에 한 살 늘어나는 허세를 씁니다. 표시는 양력 생일 기준 만 나이로, 대한은 기간의 처음과 마지막, 유년은 시작일 기준입니다. 출생 전은 제외합니다.</p>
+<h3>궁과 별 읽기</h3>
+<p>궁을 누르면 본궁, 삼합 두 궁, 맞은편 대궁을 함께 봅니다. 협궁은 양옆 두 궁입니다. 주성이 없는 공궁에는 대궁의 주성을 참고로 표시합니다. 묘·왕·득·리·평·불·함은 별의 밝기입니다. 밝기와 육길성·육살성은 별의 속성이며 궁 전체의 길흉을 나타내지 않습니다.</p>
+<p>본명 주성과 생년사화는 고정하고 선택한 운에 따라 궁 이름과 해당 운의 사화·유동성을 겹쳐 표시합니다. 록·권·과·기는 각각 화록·화권·화과·화기입니다. 사화표의 별을 누르면 해당 별의 궁으로 이동합니다.</p>
+<h3>자료와 오픈소스</h3><p><a href="https://astro.kasi.re.kr/life/pageView/8" target="_blank" rel="noreferrer">한국천문연구원 음양력</a> · <a href="https://github.com/urstory/manseryeok-js" target="_blank" rel="noreferrer">manseryeok-js 1.3.0</a> · <a href="https://github.com/SylarLong/iztro" target="_blank" rel="noreferrer">iztro 2.7.1</a> · <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noreferrer">Astronomy Engine</a> · <a href="./licenses.txt" target="_blank" rel="noreferrer">라이선스</a></p>
+</article>`
 const guide=`<article>
 <h3>날짜와 절입</h3><p>출생일은 양력 환산 1900~2050년입니다. 한국천문연구원 음양력 자료로 평달과 윤달을 구분합니다. 연주는 입춘, 월주는 각 절입 시각부터 바뀝니다. 음력 세차·월건과 다를 수 있습니다. 절입 시각은 UTC+9, 분 단위입니다.</p>
 <p>1920~2028년은 한국천문연구원 특일 정보 기반의 절기표를 사용합니다. 2024년 소설은 연구원 달력자료의 04시 56분으로 표기합니다. 1920년 전과 2029년부터는 천문 계산값이며, 2051년부터는 Astronomy Engine의 태양 황경 예측값을 씁니다. 먼 미래의 날짜와 시각은 달라질 수 있습니다.</p>
@@ -263,7 +301,7 @@ $('birthForm').onsubmit=e=>{
   if($('fold').disabled)a.fold=0
   try{
     natal(a);example=false;show(a);$('settings').open=false
-    if(innerWidth<850)$('result').scrollIntoView({behavior:'smooth'})
+    if(innerWidth<850)$($('ziweiView').hidden?'result':'ziweiView').scrollIntoView({behavior:'smooth'})
   }catch(e){$('error').textContent=e.message}
 }
 document.addEventListener('click',async e=>{
@@ -288,7 +326,7 @@ document.addEventListener('click',async e=>{
         if(active){chart.a=next;$('nickname').value=next.name??'';renderChart()}
         list();break
       }
-      case 'guide':dialog('계산 기준',guide);break
+      case 'guide':dialog('계산 기준',$('ziweiView').hidden?guide:ziweiGuide);break
       case 'pairReading':{
         const slot=selectedPeriods()[+el.dataset.slot]
         dialog(slot.name+'과 원국의 관계',readingDetail(chart,slot,+el.dataset.pillar,selectedPeriods()))
@@ -299,7 +337,7 @@ document.addEventListener('click',async e=>{
       case 'library':list();break
       case 'compare':case 'versus':compare(index);break
       case 'load':
-        if($('manseView').hidden){
+        if(!$('preview').hidden){
           location.hash=sections[0].hash
           selectSection(location.hash)
         }

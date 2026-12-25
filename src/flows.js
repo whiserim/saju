@@ -186,6 +186,11 @@ function draw(reason){
   if(key)$(key[0]).querySelector('[data-v="'+key[1]+'"]')?.focus({preventScroll:true})
 }
 let lastYear
+export function revealPeriods(){
+  ensureVisible('decades',Math.max(0,decade))
+  ensureVisible('years',year)
+  ensureVisible('months',month)
+}
 function ensureVisible(id,v){
   const rail=$(id),item=rail.querySelector('[data-v="'+v+'"]')
   if(item&&(item.offsetLeft<rail.scrollLeft-1||item.offsetLeft+item.offsetWidth>rail.scrollLeft+rail.clientWidth+1))

@@ -1,0 +1,295 @@
+/* Zi Wei Dou Shu. The twelve fixed branches frame the selected chart. */
+#ziweiView{
+ --z-blue:#145cb5;--z-violet:#6741a5;--z-copper:#92531d;--z-sea:#087361;--z-rose:#aa3648;
+ --z-bg:color-mix(in srgb,var(--panel) 73%,transparent);
+ --z-line:color-mix(in srgb,var(--z-blue) 20%,transparent);
+ --z-soft:color-mix(in srgb,var(--accent) 9%,var(--panel));
+ --z-fill:linear-gradient(155deg,#2f94ff,#075ed3 74%,#105bcb);
+ word-break:keep-all
+}
+[data-theme=dark] #ziweiView{
+ --z-blue:#90caff;--z-violet:#d7baff;--z-copper:#ffd496;--z-sea:#71e2c3;--z-rose:#ff9baf;
+ --z-soft:#1c3554;--z-fill:linear-gradient(155deg,#1871c6,#104d9b)
+}
+#ziweiView button{white-space:normal}
+.zSheet:focus,.zDetail:focus{outline:none}
+.zTop,.zTop>div:last-child,.zHeading,.zOptions,.zOptions>div,.zControls,.zArrows,.zLevels,.zStatus,.zKey,.zMoment,.zJump,.zCenterHead,.zCoreFoot,.zHouseHead,.zHouseFoot,.zToken,.zMinor,.zPrimary,.zStars,.zAssume>div{
+ display:flex;align-items:center;gap:9px;flex-wrap:wrap
+}
+.zTop,.zOptions,.zControls,.zMoment,.zHouseFoot,.zCenterHead{justify-content:space-between}
+.zTop h2{display:flex;align-items:center;gap:10px}
+.zTop p,.zOptions>span,.zHeading>span,.zStatus,.zKey,.zAssume p,.zMoment{font-size:13px;color:var(--muted)}
+.zTop p{margin-top:4px;font-size:14px}
+.zTop .outline,.zControls .zJump,.zHeading .outline{font-size:14px}
+.zOptions{margin:12px 0 14px;border-block:1px solid var(--line);padding:5px 0;gap:4px}
+.zOptions>div{gap:18px}
+.zOptions .glassSwitch{font-size:13px;gap:6px}
+.zLevels,.zArrows,.zAssume button,#zDate{
+ background:var(--well);border:1px solid var(--edge);border-radius:24px;padding:4px;box-shadow:inset 0 1px 4px #00255e13;gap:2px
+}
+.zLevels button,.zArrows button,.zAssume button{border-radius:22px;font-size:14px;min-height:34px}
+.zLevels button{padding:7px clamp(12px,1.6vw,25px);color:var(--muted)}
+.zLevels button[aria-pressed=true],.zAssume button[aria-pressed=true],.zRail button[aria-pressed=true],.zDays button[aria-pressed=true]{
+ background:var(--z-fill);color:white;box-shadow:inset 0 1px 2px #ffffff87,0 2px 6px #07397332;border-color:transparent
+}
+.zArrows{flex-wrap:nowrap;gap:4px;padding:3px}
+.zArrows b{font-size:14px;min-width:120px;text-align:center}
+.zArrows button{padding:6px;min-width:32px;min-height:32px;background:var(--control);box-shadow:var(--button-shadow)}
+.zArrows button:hover,.zMore:hover,.zJump:hover{color:var(--z-blue);background-color:var(--z-soft)}
+.zControls .zJump,.zMoment button,.zMore{color:var(--z-blue);font-size:13px}
+.zStatus{margin:14px 0 10px;gap:5px 14px}
+.zStatus b{color:var(--z-blue);font-size:15px}
+.zAssume{margin:18px 0 6px;padding:18px;background:var(--inset);border-radius:18px}
+.zAssume p{margin:4px 0 14px}
+.zAssume button{padding:6px 12px;background:var(--control)}
+.zAssume button:hover{border-color:var(--accent)}
+.zPlate{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,auto);
+ gap:6px;border-radius:23px;padding:6px;background:var(--well);border:1px solid var(--line);
+ isolation:isolate
+}
+.zHouse{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;
+ padding:12px 14px 9px;border-radius:15px;text-align:left;
+ border:1px solid var(--line);background:linear-gradient(140deg,var(--glaze),transparent),var(--z-bg);
+ box-shadow:inset 0 1px 1px var(--rim),0 2px 3px #0e294006;
+ min-height:158px;min-width:0;position:relative
+}
+.zHouse[data-relation="삼합"]{--rel:var(--z-sea)}
+.zHouse[data-relation="대궁"]{--rel:var(--z-violet)}
+.zHouse[data-relation="협궁"]{--rel:var(--muted)}
+.zHouse[data-relation="본궁"]{--rel:var(--z-blue)}
+.zHouse:is([data-relation="삼합"],[data-relation="대궁"],[aria-pressed=true]){
+ background:linear-gradient(140deg,color-mix(in srgb,var(--rel) 12%,var(--panel)),var(--z-bg));
+ border-color:color-mix(in srgb,var(--rel) 60%,transparent)
+}
+.zHouse[aria-pressed=true],.zHouse:hover{
+ border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent),0 3px 12px var(--z-line);
+ background-color:var(--z-soft)
+}
+.zHouseHead{gap:5px;font-size:16px}
+.zHouseHead b{display:flex;align-items:center;gap:6px}
+.zHouseHead,.zRole{color:var(--rel,var(--ink))}
+.zHouseHead .zHan{font:600 12px var(--serif);color:var(--muted)}
+.zBody,.zRole:not(:empty){font-size:11px;font-weight:680;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,currentColor 11%,transparent)}
+.zBody{color:var(--z-copper);border:1px solid #cf9e5457}
+.zBranch{margin-left:auto;font:600 17px var(--serif);color:var(--muted)}
+.zStars{margin:3px 0;gap:3px 12px}
+.zPrimary{gap:4px;font-size:18px;line-height:1.55;font-weight:670;flex-wrap:nowrap}
+.zPrimary>.zHan{font:600 15px var(--serif);letter-spacing:0;color:var(--z-blue)}
+.zGlow{font-size:12px;color:var(--muted);font-weight:500}
+.zPrimary .zGlow .zHan{display:none}
+.zMark{
+ flex:none;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+ min-width:18px;height:18px;font:670 11px/1 var(--ui);border-radius:5px;background:var(--hua);color:white;letter-spacing:0
+}
+[data-hua="0"]{--hua:#087a58}
+[data-hua="1"]{--hua:#8246bf}
+[data-hua="2"]{--hua:#196ad7}
+[data-hua="3"]{--hua:#c43750}
+.zMark.zMove{color:var(--hua);border:1px solid currentColor;background:color-mix(in srgb,currentColor 7%,transparent)}
+[data-theme=dark] .zMove{color:color-mix(in srgb,var(--hua) 44%,white)}
+.zEmpty{color:var(--muted);font-size:16px}
+.zBorrow,.zMinor,.zMisc,.zTransit,.zHouseFoot{font-size:12px;font-weight:500;color:var(--muted)}
+.zMinor{gap:2px 8px;font-size:14px}
+.zMinor:empty{display:none}
+.zMinor>span{display:flex;align-items:center;gap:2px}
+.zMinor [data-type=soft]{color:var(--z-sea)}
+.zMinor [data-type=tough]{color:var(--z-rose)}
+.zTransit{color:var(--z-blue)}
+.zHouseFoot{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);gap:5px}
+.zAges{margin-right:auto}
+.zAges.now{color:var(--z-blue);font-weight:700}
+.zCenter{
+ grid-area:2 / 2 / 4 / 4;min-width:0;display:flex;flex-direction:column;justify-content:center;
+ padding:18px clamp(12px,2vw,32px) 12px;border-radius:18px;
+ background:radial-gradient(ellipse at 10% 10%,var(--z-line),transparent 70%),linear-gradient(145deg,var(--panel),var(--z-soft));
+ border:1px solid var(--edge);box-shadow:inset 0 1px 2px var(--rim)
+}
+.zCenterHead{font:600 20px var(--serif);border-bottom:1px solid var(--line);padding-bottom:9px;color:var(--z-blue)}
+.zCenterHead span,.zCoreFoot,.zCoreFoot span{font:500 13px var(--ui);color:var(--muted)}
+.zCore{display:flex;align-items:center;justify-content:space-evenly;gap:clamp(10px,2vw,28px);margin:auto 0;padding:12px 0}
+.zCompass{width:41%;max-width:193px;position:relative;flex:none}
+.zCompass svg{display:block;width:100%;stroke:var(--z-line);stroke-width:1px;fill:none}
+.zCompass g{font:600 13px var(--serif);stroke:none;fill:var(--muted);text-anchor:middle}
+.zCompass .selected{fill:var(--z-blue);font-size:16px}
+.zCompass .related{fill:var(--z-sea)}
+.zCompass polygon,.zCompass polyline{stroke:var(--z-blue);stroke-width:1.3px;opacity:.67}
+.zCompass polygon{fill:var(--z-line);stroke:var(--z-sea)}
+.zCompass>div{position:absolute;inset:31%;border-radius:50%;background:var(--panel);box-shadow:0 3px 12px var(--z-line);color:var(--z-blue);display:grid;align-content:center;text-align:center}
+.zCompass b{font-size:clamp(12px,1.28vw,17px)}
+.zCompass span{font:600 13px var(--serif);color:var(--muted)}
+.zCore dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px}
+.zCore dt,.zCore dd>span:not(.zWide){font-weight:550;color:var(--muted);font-size:13px}
+.zCore dd{font-weight:660;margin:0}
+.zCore dd>span{margin-left:8px}
+.zCore dd .zWide{margin:0;font-weight:460}
+.zCoreFoot{justify-content:center;border-top:1px solid var(--line);padding-top:10px}
+.zCoreFoot b{color:var(--ink);font-size:16px}
+.zCoreFoot b span,.zHeading h3 .zHan{font:600 14px var(--serif);margin-left:6px;color:var(--muted)}
+.zCoreFoot>span{font-weight:670;color:var(--z-blue)}
+.zMore{align-self:center;margin-top:2px}
+.zKey{margin-top:12px;justify-content:space-between;font-size:12px}
+.zNoHan .zHan{display:none}
+.zDetail,.zDayHead,.zRailBlock{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.zHeading{gap:7px 12px}
+.zHeading h3{font-size:18px}
+.zHeading .zArrows,#zDate{margin-left:auto}
+.zStarData{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 14px;gap:1px;overflow:hidden;border-radius:15px;border:1px solid var(--line);background:var(--line)}
+.zStarData>div{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--panel);font-size:13px}
+.zStarData dt{min-width:73px;color:var(--muted)}
+.zStarData dd{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:0}
+.zToken{gap:4px;font-weight:650;font-size:14px}
+.zToken .zHan{color:var(--muted);font-size:12px;font-weight:500}
+.zDash{color:var(--muted)}
+.zAround{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px}
+.zAround button{font-size:13px;flex-wrap:wrap;gap:3px 6px;padding:12px 4px;background:var(--control);border:1px solid var(--line);border-radius:14px}
+.zAround button small{color:var(--z-blue)}
+.zAround button span{flex-basis:100%;font-size:13px;color:var(--muted)}
+.zHuaGrid{margin-top:12px}
+.zHuaGrid>div{padding:4px;display:grid;grid-template-columns:.7fr repeat(4,1fr);border-radius:12px}
+.zHuaGrid button{font-size:14px;padding:7px 4px}
+.zHuaGrid button:first-child{color:var(--muted)}
+.zHuaGrid .zSelected{background:var(--z-soft);box-shadow:inset 0 0 0 1px var(--z-line)}
+.zHuaGrid .zHit{color:var(--z-blue);background:var(--z-line)}
+.zHuaGrid button:hover,.zAround button:hover{background:var(--z-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+
+#zDate{padding:8px 14px;font-size:14px;max-width:100%}
+.zMoment{gap:4px 10px;margin-top:10px}
+.zRailBlock{margin-top:12px;padding-top:12px}
+.zRail{display:flex;overflow-x:auto;position:relative;gap:6px;padding:8px 3px 12px;scrollbar-width:thin;scrollbar-color:var(--z-line) transparent;overscroll-behavior-inline:contain}
+.zRail button,.zDays button{
+ position:relative;border:1px solid var(--line);background:var(--z-bg);border-radius:14px;
+ display:flex;flex-direction:column;gap:2px;padding:9px;min-width:0
+}
+.zRail button{flex:0 0 106px}
+#zRail2 button{flex-basis:88px}
+.zRail button>span,.zRail small,.zDays small{font-size:12px;color:var(--muted)}
+.zRail button>b{font-size:16px}
+.zRail button.inRange{background:var(--z-soft)}
+.zRail .inRange:after{content:'';position:absolute;bottom:-7px;height:3px;left:-4px;right:-4px;background:var(--accent)}
+.zRail .rangeStart:after{left:0;border-radius:9px 0 0 9px}
+.zRail .rangeEnd:after{right:0;border-radius:0 9px 9px 0}
+.zWeek,.zDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.zWeek{text-align:center;margin:10px 0 6px;font-size:13px;color:var(--muted)}
+.zWeek b:first-child{color:var(--z-rose)}
+.zWeek b:last-child{color:var(--z-blue)}
+.zDays button>span{display:flex;width:100%;justify-content:space-between;align-items:center;font-size:16px;font-weight:680}
+.zDays b{font:600 21px var(--serif)}
+.zDays em{position:absolute;top:35%;left:6px;font-size:11px;font-style:normal}
+.zRail button:hover,.zDays button:not(:disabled):hover{border-color:var(--accent);box-shadow:0 2px 8px var(--z-line)}
+.zRail button[aria-pressed=true]>span,.zRail button[aria-pressed=true] small,.zDays button[aria-pressed=true] small{color:#fff}
+@media(max-width:1100px){
+ .zHouse{padding:10px 9px;min-height:145px}
+ .zStars{gap:2px 7px}
+ .zPrimary{font-size:16px}
+ .zCore{gap:9px}
+ .zCore dl{gap:6px}
+ .zWide{display:none}
+ .zOptions>div{gap:10px}
+ .zCenter{padding:12px}
+ .zLevels button{padding:6px 11px}
+}
+@media(max-width:850px){
+ .zOptions>span{font-size:12px}
+ .zHouseHead .zHan,.zPrimary>.zHan{display:none}
+ .zHouseHead{font-size:14px}
+ .zAges,.zMisc,.zHouseFoot,.zTransit,.zMinor{font-size:11px}
+ .zRole:not(:empty){font-size:10px;padding:1px 3px}
+ .zBranch{font-size:14px}
+ .zPlate{gap:4px;padding:4px}
+ .zControls{gap:5px}
+ .zControls .zJump{padding:4px}
+ .zLevels button{font-size:13px;padding:6px 9px}
+ .zStarData{grid-template-columns:1fr}
+ .zAround{gap:4px}
+ .zAround button{font-size:12px;gap:3px}
+ .zAround button span,.zAround button small{font-size:11px}
+ .zCenterHead span{font-size:12px}
+ .zCore dl,.zCore dt,.zCore dd>span:not(.zWide){font-size:12px}
+ .zCore dd>span{margin-left:4px}
+ .zCompass span{display:none}
+ .zDays em{display:none}
+}
+@media(max-width:700px){
+ .zTop p,.zMoment,.zHeading>span,.zStatus,.zKey{font-size:12px}
+ .zOptions>div{width:100%;justify-content:space-between;gap:4px}
+ .zOptions .glassSwitch{gap:2px;font-size:12px}
+ .zLevels{width:100%}
+ .zLevels button{flex:1;padding:4px 0}
+ .zStatus{margin-top:10px}
+ .zOptions{padding-top:8px;margin-bottom:8px}
+ .zTop>div:last-child{gap:6px}
+ .zTop .outline,.zHeading .outline{padding:7px 10px;font-size:13px}
+ .zPlate{gap:3px;padding:3px;border-radius:14px}
+ .zHouse{align-items:center;gap:4px;min-height:114px;padding:6px 2px;border-radius:10px;text-align:center}
+ .zHouseHead{justify-content:center;gap:2px}
+ .zBranch{font-size:12px}
+ .zStars{justify-content:center;gap:2px 6px;margin:0}
+ .zPrimary{font-size:14px;gap:2px}
+ .zMinor,.zMisc,.zTransit,.zAges,.zBorrow,.zCoreFoot,.zHouseFoot>span:first-child{display:none}
+ .zHouseFoot{justify-content:center;border:none;padding:0}
+ .zBody{font-size:10px;padding:0 2px}
+ .zHouse .zMark{min-width:14px;height:15px;font-size:10px}
+ .zHouse .zGlow{font-size:10px}
+ .zRole:empty{display:none}
+ .zCenter{padding:8px 3px;align-items:center;gap:4px;border-radius:11px}
+ .zCenterHead{font-size:16px;justify-content:center;gap:3px;text-align:center;padding-bottom:5px}
+ .zCenterHead span{font-size:11px;flex-basis:100%}
+ .zCore{padding:0;flex-direction:column;margin:0;gap:3px;width:100%}
+ .zCore dl{font-size:12px;gap:1px 9px}
+ .zCore dt,.zCore dt+dd{line-height:1.38}
+ .zCompass{width:95px}
+ .zCompass b{font-size:11px}
+ .zCompass span{display:none}
+ .zMore{font-size:11px;padding:2px 0;gap:1px}
+ .zKey{font-size:11px;gap:3px 10px}
+ .zHeading h3{font-size:16px}
+ .zDetail,.zDayHead{padding-top:12px;margin-top:16px}
+ .zStarData>div{padding:8px 10px;gap:5px}
+ .zStarData dt{min-width:62px;font-size:12px}
+ .zStarData dd,.zToken{font-size:12px}
+ .zAround{grid-template-columns:repeat(3,1fr);margin-bottom:14px}
+ .zAround button{padding:7px 2px}
+ .zHuaGrid button{padding:6px 0;flex-wrap:wrap;font-size:12px;gap:2px 3px}
+ .zHuaGrid button small,.zHuaGrid button:first-child b{flex-basis:100%;font-size:11px}
+ .zHuaGrid>div{padding:2px}
+ .zHuaGrid .zMark{min-width:15px;height:16px;font-size:10px}
+ .zWeek,.zDays{gap:3px}
+ .zDays button{padding:5px 1px;border-radius:9px}
+ .zDays button>span{flex-direction:column;font-size:14px}
+ .zDays b{font-size:16px}
+ .zDays small{font-size:10px}
+ .zHeading{gap:6px}
+ .zRailBlock .zHeading>span,.zDayHead>span{order:3;flex-basis:100%}
+ #zDate{font-size:13px;margin-left:0;padding:7px 9px}
+ .zHeading h2{font-size:18px}
+}
+@media(max-width:480px){
+ #ziweiView .zSheet{padding:15px 10px}
+ .zPlate{margin:0 -6px}
+ .zHouseHead b{flex-basis:100%;justify-content:center}
+ .zHouseHead{font-size:13px}
+ .zHouseHead .zBranch{margin:0}
+ .zPrimary{font-size:13px;flex-wrap:wrap;justify-content:center;gap:1px}
+ .zStars{flex-direction:column;gap:0}
+ .zHouse{min-height:132px;gap:3px}
+ .zEmpty{font-size:12px}
+ .zCompass{width:91px}
+ .zCore dd .zHan{display:none}
+ .zKey>span:first-child{flex-basis:100%}
+ .zControls .zArrows b{font-size:12px;min-width:104px}
+ .zHeading .outline{font-size:12px}
+ .zTop h2{font-size:20px}
+ .zAssume{padding:10px}
+ .zAssume>div{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ .zAssume button{padding:5px}
+}
+@media(max-width:360px){
+ .zOptions .glassSwitch{flex-direction:column}
+ .zHouse .zGlow{display:none}
+ .zCompass{width:80px}
+ .zKey{font-size:10px}
+ .zDays b{font-size:14px}
+ .zTop p{font-size:12px}
+}
