@@ -1126,3 +1126,39 @@ html .qiChoice select{
  .ltPower>div{display:block}
  .ltPower span{display:block;min-width:0}
 }
+.ltToolbar,.ltLenses button,.ltClimate>div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ltToolbar{justify-content:space-between}
+.ltToolbar .glassSwitch{font-size:14px;margin-left:auto}
+.ltLenses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}
+.ltLenses button{
+ justify-content:center;gap:6px 14px;min-width:0;padding:10px 4px;border-radius:15px;
+ color:var(--ink);font-size:14px;background:var(--control);border:1px solid var(--edge);box-shadow:var(--button-shadow)
+}
+.ltLenses button:is(:hover,[aria-pressed=true]){
+ border-color:var(--teal);background:linear-gradient(130deg,var(--tint),var(--surface))
+}
+.ltLenses button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--teal);font-weight:750}
+.ltLenses b{font-size:16px}
+.ltSeasons{display:grid;grid-template-columns:repeat(var(--num),1fr);padding:2px 0 6px}
+#luckTrends [data-season="0"]{--season:#238d6f}
+#luckTrends [data-season="1"]{--season:#de7443}
+#luckTrends [data-season="2"]{--season:#ba8f34}
+#luckTrends [data-season="3"]{--season:#568ee0}
+.ltSeasons span,.ltClimate span{
+ color:var(--ink);font-size:12px;line-height:1.5;font-weight:600;text-align:center;
+ background:color-mix(in srgb,var(--season) 15%,transparent);padding:4px 0;border-top:2px solid var(--season)
+}
+.ltSeasons span{box-shadow:inset 1px 0 var(--line)}
+.ltClimate{padding-bottom:12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.ltClimate span{border:0;border-radius:14px;padding:4px 10px}
+.ltClimate strong{margin-left:auto}
+.ltClimate p{margin:7px 0 0}
+.ltAir{margin:10px 0}
+.ltAir>div{flex:1 1 190px;background:var(--surface);padding:9px 13px;border:1px solid var(--line);border-radius:13px}
+.ltAir small{font-size:13px}
+@media(max-width:600px){
+ .ltLenses button{flex-direction:column;font-size:13px;gap:3px}
+ .ltToolbar{gap:4px}
+ .ltClimate strong{margin:0}
+ .ltAir>div{flex-basis:180px}
+}

@@ -1,6 +1,7 @@
 import {mod,age,addMonths,season,jeol,yearIndex} from './calendar.js'
 import {stems,branches,hidden,root,sk,se,elements,ko,god,pattern,names} from './rules.js'
 import {monthQi} from './month-qi.js'
+import {natalClimate,climateEffect,lenses,lensEffect} from './luck-context.js'
 
 // Interpretive coefficients for this site, not quotations or probabilities.
 // Columns are the ten gods in the same order as rules.god.
@@ -27,7 +28,7 @@ const role=(c,s)=>roles.indexOf(god(c.day,s))
 
 // Monthly command and supportive qi are separate signals. Do not infer a special
 // structure or an elemental conversion just from a pair of stems.
-function profile(c,topic){
+function profile(c,topic,lens){
   const natal=pattern(c).main
   const command=roles.indexOf(natal.relation)
   let helped=0,total=0
@@ -50,12 +51,12 @@ function profile(c,topic){
   ]
   const [help,hurt]=pairs[command]
   const values=roles.map((name,i)=>{
-    const domain=topics[topic][2][i]
+    const domain=(lens?.values??topics[topic][2])[i]
     const frame=help.includes(i)?7:hurt.includes(i)?-7:0
     const balance=(support(i)?1:-1)*(ratio<35?9:ratio>55?-9:0)
     return {name,domain,frame,balance,value:domain+frame+balance}
   })
-  return {natal,ratio,values,topic}
+  return {natal,ratio,values,topic,lens}
 }
 
 // Relation is directional: the visitor is the stem whose force is being measured.
@@ -141,20 +142,32 @@ function segment(c,ctx,unit,start,end,qi){
     const stem=ctx.values[role(c,p)],below=qi?.stem??root(p%12)
     const branch=ctx.values[role(c,below)]
     const top=stem.value*share/100*force.value/100,lower=branch.value*(100-share)/100
-    const contribution=(top+lower)*weights[j]/100
-    return {...layer,force,stem,branch,below,top,lower,weight:weights[j],contribution}
+    const link=ctx.lens?lensEffect(c,p,ctx.lens):null
+    const contribution=(top+lower+(link?.points??0))*weights[j]/100
+    return {...layer,force,stem,branch,below,top,lower,weight:weights[j],contribution,link}
   })
-  const raw=50+sum(layers.map(x=>x.contribution))
-  return {start,end,qi,layers,raw,value:clamp(raw,0,100)}
+  const climate=ctx.climate?climateEffect(ctx.climate,layers):null
+  const base=50+sum(layers.map(x=>x.contribution))
+  const raw=base+(ctx.adjust?climate.points:0)
+  return {start,end,qi,layers,base,climate,raw,value:clamp(raw,0,100)}
 }
 function aggregate(pieces){
   const start=pieces[0].start,end=pieces.at(-1).end
   const value=sum(pieces.map(x=>x.value*(x.end-x.start)))/(end-start)
-  return {start,end,pieces,value,score:Math.round(value)}
+  const baseline=sum(pieces.map(x=>clamp(x.base,0,100)*(x.end-x.start)))/(end-start)
+  return {start,end,pieces,value,score:Math.round(value),baseline:Math.round(baseline)}
 }
 const contains=(x,t)=>x.start<=t&&t<x.end
-export function series(c,t,unit,topic,chukDays=9){
-  const ctx=profile(c,topic),y=season(t).year
+// Opt in only on the Manse long-term graphs. Other consumers such as
+// Taiyi's cross-chart series keep their original scoring convention.
+export function series(c,t,unit,topic,chukDays=9,options={}){
+  const long=unit==='d'||unit==='y'
+  const lens=long?lenses[topic]?.find(x=>x.id===options.lens):null
+  const ctx=profile(c,topic,lens),y=season(t).year
+  if(long&&options.climate!=null){
+    ctx.climate=natalClimate(c)
+    ctx.adjust=!!options.climate
+  }
   const min=c.instant,max=c.decades.at(-1).end
   const lo=season(min).year,hi=season(max-1).year
   const points=[],edges=c.decades.flatMap((d,j)=>[d.start,half(j,c)])
