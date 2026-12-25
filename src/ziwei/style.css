@@ -166,7 +166,7 @@
 #zRail2 button{flex-basis:88px}
 .zRail button>span,.zRail small,.zDays small{font-size:12px;color:var(--muted)}
 .zRail button>b{font-size:16px}
-.zRail button.inRange{background:var(--z-soft)}
+.zRail button.inRange[aria-pressed=false]{background:var(--z-soft)}
 .zRail .inRange:after{content:'';position:absolute;bottom:-7px;height:3px;left:-4px;right:-4px;background:var(--accent)}
 .zRail .rangeStart:after{left:0;border-radius:9px 0 0 9px}
 .zRail .rangeEnd:after{right:0;border-radius:0 9px 9px 0}
@@ -228,6 +228,9 @@
  .zStars{justify-content:center;gap:2px 6px;margin:0}
  .zPrimary{font-size:14px;gap:2px}
  .zMinor,.zMisc,.zTransit,.zAges,.zBorrow,.zCoreFoot,.zHouseFoot>span:first-child{display:none}
+ .zAllStars .zMinor:not(:empty){display:flex;gap:2px 5px;justify-content:center}
+ .zAllStars .zMisc:not(:empty),.zAllStars .zTransit{display:block}
+ .zAllStars .zHouse{min-height:154px}
  .zHouseFoot{justify-content:center;border:none;padding:0}
  .zBody{font-size:10px;padding:0 2px}
  .zHouse .zMark{min-width:14px;height:15px;font-size:10px}
@@ -275,7 +278,7 @@
  .zStars{flex-direction:column;gap:0}
  .zHouse{min-height:132px;gap:3px}
  .zEmpty{font-size:12px}
- .zCompass{width:91px}
+ .zCompass{width:99px}
  .zCore dd .zHan{display:none}
  .zKey>span:first-child{flex-basis:100%}
  .zControls .zArrows b{font-size:12px;min-width:104px}
@@ -288,7 +291,7 @@
 @media(max-width:360px){
  .zOptions .glassSwitch{flex-direction:column}
  .zHouse .zGlow{display:none}
- .zCompass{width:80px}
+ .zCompass{width:90px}
  .zKey{font-size:10px}
  .zDays b{font-size:14px}
  .zTop p{font-size:12px}

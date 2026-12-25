@@ -2,8 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {koreanDates} from '../bundler.js'
-import {DAY,defaults,natal,mod,dateStr,yearIndex,dayIndex,age} from '../src/calendar.js'
-import {han} from '../src/rules.js'
+import {DAY,defaults,natal,mod,dateStr,yearIndex,age} from '../src/calendar.js'
 import {newYear,koreanLunar,monthsOf,winter,ruleMonth} from '../src/ziwei/dates.js'
 
 // Test the same calendar injection used by the deployed, code-split build.

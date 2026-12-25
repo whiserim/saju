@@ -419,9 +419,19 @@ test('Browser-only save, desktop export, import, duplicate filtering, comparison
 })
 
 async function ziweiPage(){
-  const p=page(win=>win.history.replaceState(null,'','#ziwei'))
+  let scrollCalls=0
+  const p=page(win=>{
+    win.history.replaceState(null,'','#ziwei')
+    win.scrollBy=()=>{scrollCalls++}
+    const getRect=win.HTMLElement.prototype.getBoundingClientRect
+    win.HTMLElement.prototype.getBoundingClientRect=function(){
+      if(this.id==='zTimeline')return {top:win.document.querySelector('.zPlate')?1950:610}
+      return getRect.call(this)
+    }
+  })
   await new Promise(resolve=>setImmediate(resolve))
   assert.ok(p.get('.zPlate'),p.get('#ziweiView').textContent.slice(0,180))
+  assert.equal(scrollCalls,0,'Opening the chart should not scroll to the flow timeline')
   return {...p,all:s=>Array.from(p.w.document.querySelectorAll(s))}
 }
 test('Ziwei uses a shared form and library, switches scopes and follows palaces, stars and flanks',async()=>{
@@ -468,6 +478,7 @@ test('Ziwei flows link the ten-year range, lunar months, calendar and daily scop
   assert.equal(all('#zRail2 .inRange').length,10)
   assert.equal(get('#zRail2 .rangeStart').getAttribute('aria-pressed'),'true')
   click('#zRail2 .rangeEnd')
+  assert.ok(get('#zRail2 .rangeEnd[aria-pressed=true]'))
   assert.equal(get('.zLevels [aria-pressed=true]').textContent,'유년반')
   click('#zRail3 button:nth-child(3)')
   assert.equal(get('.zLevels [aria-pressed=true]').textContent,'유월반')

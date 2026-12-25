@@ -24,11 +24,11 @@ function rail(i,description,buttons){
     <div class="zRail" id="zRail${i}">${buttons.join('')}</div></div>`
 }
 const choice=(i,t,pressed,a,b,c,range='')=>`<button data-z="go" data-i="${i}" data-date="${t}" aria-pressed="${pressed}" class="${range}"><span>${a}</span><b>${b}</b><small>${c}</small></button>`
-export function timeline({b,r}){
+export function timeline({b,r,outside}){
   const {t,year,period,month,days}=r
   const before=new Date(days[0].t).getUTCDay()
   const prev=days[0].t-DAY,next=days.at(-1).t+DAY
-  return `<div class="zHeading"><h2>운 탐색</h2><button class="outline" data-z="current">${icon('today')}현재 운</button>
+  return `<div class="zHeading"><h2>운 탐색</h2><button class="outline" data-z="current" ${outside?'disabled':''}>${icon('today')}현재 운</button>
     <input aria-label="운 기준일 (양력)" type="date" id="zDate" min="${inputDate(b.min)}" max="${inputDate(b.max)}" value="${inputDate(t)}"></div>
     <p class="zMoment">${dateStr(t)} · ${lunarText(r.date)} · ${ageText(b.c,t)} · 소한 ${b.palaces[r.small].earthlyBranch}궁
     <button data-z="plate">명반 보기 ${icon('up')}</button></p>
