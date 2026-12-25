@@ -83,6 +83,21 @@ async function syncTaiyi(){
     console.error(e)
   }
 }
+let liuren,loadingLiuren
+async function syncLiuren(){
+  const view=$('liurenView')
+  if(liuren||view.hidden)return
+  view.innerHTML='<p class="sheet" role="status">육임신과를 불러오고 있어요.</p>'
+  try{
+    loadingLiuren??=import('./liuren/view.js')
+    const module=await loadingLiuren
+    liuren??=module.createLiuren(view)
+  }catch(e){
+    loadingLiuren=null
+    view.innerHTML='<p class="sheet" role="alert">육임신과를 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.</p>'
+    console.error(e)
+  }
+}
 function selectSection(hash){
   const active=sections.find(link=>link.hash===hash)??sections[0]
   const home=active===sections[0]
@@ -108,7 +123,10 @@ function selectSection(hash){
   $('birthForm').hidden=!home&&!purple&&!sky
   const ty=active.hash==='#taiyi'
   $('taiyiView').hidden=!ty
-  $('preview').hidden=home||purple||qi||sky||ty
+  const liu=active.hash==='#liuren'
+  $('liurenView').hidden=!liu
+  $('preview').hidden=home||purple||qi||sky||ty||liu
+  if(liu)syncLiuren()
   if(ty)syncTaiyi()
   else taiyi?.stop()
   $('submitCaption').textContent=sky?'하늘 보기':purple?'명반 보기':'만세력 보기'
@@ -412,6 +430,7 @@ document.addEventListener('click',async e=>{
         list();break
       }
       case 'guide':
+        if(!$('liurenView').hidden){dialog('육임 계산 기준',liuren?.method??'육임신과를 불러오고 있어요.');break}
         if(!$('qizhengView').hidden)dialog('계산 기준',qizheng?.method??'칠정사여를 불러오고 있습니다.')
         else dialog('계산 기준',!$('qimenView').hidden?(qimen?.method??'기문국을 불러오고 있습니다.'):$('ziweiView').hidden?guide:ziweiGuide)
         break
@@ -428,7 +447,7 @@ document.addEventListener('click',async e=>{
         else compare(index)
         break
       case 'load':
-        if(!$('preview').hidden||!$('qimenView').hidden){
+        if(!$('preview').hidden||!$('qimenView').hidden||!$('liurenView').hidden){
           location.hash=sections[0].hash
           selectSection(location.hash)
         }

@@ -1,0 +1,199 @@
+/* 육임신과 */
+#liurenView{
+ --lr-ok:#076d63;--lr-mid:#4d6095;--lr-low:#a43e34;--lr-warm:#926123;
+ --lr-halo:color-mix(in srgb,var(--teal) 10%,transparent);
+ word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+[data-theme=dark] #liurenView{--lr-ok:#7ce7ce;--lr-mid:#becdff;--lr-low:#ffa698;--lr-warm:#f1cc82}
+#liurenView [hidden]{display:none!important}
+#liurenView [data-tone=up]{--lr-tone:var(--lr-ok)}
+#liurenView [data-tone=mid]{--lr-tone:var(--lr-mid)}
+#liurenView [data-tone=low]{--lr-tone:var(--lr-low)}
+#liurenView p,#liurenView li,#liurenView dd{font-size:14px;line-height:1.78;color:var(--muted)}
+#liurenView p{margin:7px 0}
+#liurenView h2{line-height:1.4}
+#liurenView h3{font-size:17px;margin:10px 0 5px}
+#liurenView button{white-space:normal}
+#liurenView :is(b,strong){font-weight:670}
+#liurenView .sheet{margin-bottom:18px}
+.lrBar,.lrActions,.lrRow,.lrStageTitle,.lrRel,.lrPast,.lrPast>div,.lrStats{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lrBar,.lrRow,.lrStageTitle{justify-content:space-between}
+.lrBar{background:var(--glass);box-shadow:var(--shadow);padding:6px 10px 6px 6px;border:1px solid var(--rim);backdrop-filter:blur(20px);border-radius:22px;margin-bottom:15px}
+.lrBar nav{display:flex;gap:4px}
+.lrBar button{border-radius:18px;padding:9px 17px;font-size:14px;font-weight:640}
+.lrBar nav button[aria-pressed=true],.lrFill,.lrQuizzes button[aria-pressed=true]{
+ background:linear-gradient(164deg,#2986de,#105ec8 72%,#0a54ba);color:white;
+ box-shadow:inset 0 1px 2px #ffffff91,0 3px 10px #144baf33
+}
+.lrFill,.lrGlass,.lrLink{font-size:14px;border-radius:25px;padding:10px 18px;font-weight:635}
+.lrGlass{background:var(--control);box-shadow:var(--button-shadow);border:1px solid var(--line);color:var(--ink)}
+.lrLink{color:var(--teal)}
+.lrFill:hover{filter:brightness(1.08)}
+.lrGlass:hover,.lrLink:hover{background-color:var(--lr-halo);color:var(--teal)}
+#liurenView .lrIntro{
+ display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);align-items:center;overflow:hidden;
+ background:radial-gradient(ellipse at 78% 78%,color-mix(in srgb,var(--dusk) 42%,transparent),transparent 55%),linear-gradient(130deg,var(--panel),var(--glass));padding:clamp(22px,3.4vw,48px)
+}
+.lrEyebrow{font-size:13px;color:var(--lr-warm);font-weight:700;margin-bottom:10px;letter-spacing:.07em}
+#liurenView .lrIntro h2{font:600 clamp(24px,2.5vw,34px)/1.36 var(--serif)}
+#liurenView .lrIntro p{max-width:515px;font-size:16px;margin:12px 0 20px}
+.lrIntro .lrActions{margin-bottom:12px}
+.lrFan{position:relative;min-height:188px;height:clamp(196px,17.6vw,248px);isolation:isolate;pointer-events:none}
+.lrArt{display:block;aspect-ratio:1;width:100%;background-image:url('./liuren-generals.webp');background-size:405% 304%;background-position:var(--lr-x) var(--lr-y);box-shadow:0 2px 6px #00152928,inset 0 0 0 1px #fff3;flex-shrink:0}
+.lrFan .lrArt{position:absolute;top:50%;left:50%;width:42%;max-width:200px;border-radius:23%;border:3px solid #fdf6dfb0;box-shadow:0 11px 22px #041f523d}
+.lrFan .lrArt:first-child{transform:translate(-104%,-39%) rotate(-15deg)}
+.lrFan .lrArt:nth-child(2){transform:translate(-50%,-53%) scale(1.11);z-index:1}
+.lrFan .lrArt:last-child{transform:translate(4%,-39%) rotate(15deg)}
+.lrTopics,.lrStages,.lrQuizzes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 14px}
+.lrTopics button,.lrQuizzes article,.lrStages article,.lrPair article,.lrAdvice,.lrExplain,.lrGallery button,.lrResult{
+ border-radius:19px;background:linear-gradient(145deg,var(--glaze),transparent 65%),var(--sub);border:1px solid var(--line);
+ box-shadow:inset 0 1px 1px var(--rim),0 2px 7px #0b2d4e06
+}
+.lrTopics button{padding:12px;gap:16px;text-align:left;justify-content:flex-start;transition:transform .18s,border-color .18s}
+.lrTopics button:hover,.lrGallery button:hover,.lrPortrait:hover{transform:translateY(-2px);border-color:var(--teal);background-color:var(--lr-halo)}
+.lrTopics .lrArt{width:clamp(50px,5vw,75px);border-radius:25%}
+.lrTopics b{font-size:16px}
+.lrTopics small,.lrGallery small{display:block;margin-top:3px}
+#liurenView .lrHint{font-size:13px;margin:12px 0}
+.lrForm{display:flex;flex-direction:column;gap:16px}
+.lrForm fieldset{margin:0;padding:0;border:0;min-width:0}
+.lrForm legend,.lrForm>label{font-size:16px;font-weight:650;padding:0}
+.lrSelection{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lrSelection label{display:flex;align-items:center;gap:7px;flex:1 1 265px;background:var(--sub);padding:13px;border:1px solid var(--line);border-radius:14px;font-size:14px;color:var(--ink)}
+.lrSelection label:has(:checked){color:var(--teal);border-color:var(--teal);background:var(--lr-halo)}
+.lrSelection input{height:16px;width:16px;flex-shrink:0;appearance:auto;margin:0}
+.lrForm textarea,.lrForm input[type=datetime-local],.lrForm select{
+ padding:12px;border-radius:14px;border:1px solid var(--edge);background:var(--input);color:var(--ink);max-width:100%;
+ font:450 15px/1.6 var(--ui);min-width:0
+}
+.lrForm textarea{display:block;width:100%;resize:vertical;margin-top:9px}
+.lrForm select{width:auto;margin:0 0 0 12px;padding:4px 17px}
+.lrForm .lrSubmit{padding-block:14px;font-size:16px;align-self:center;min-width:min(310px,100%)}
+.lrResult{display:flex;gap:26px;align-items:center;margin:20px 0 0;padding:23px 26px}
+.lrRating{display:grid;place-content:center;min-width:105px;aspect-ratio:1;flex-shrink:0;text-align:center;font-weight:670;line-height:1.28;font-size:15px;color:var(--lr-tone);border:4px double currentColor;border-radius:50%;background:color-mix(in srgb,currentColor 7%,transparent)}
+.lrRating b{font-size:36px;letter-spacing:-.06em}
+#liurenView .lrResult h2{margin-top:5px;font-size:22px}
+#liurenView .lrResult h3{color:var(--teal);margin:7px 0 2px}
+#liurenView .lrMemo{font-size:13px;white-space:pre-line}
+.lrStages article{padding:13px;min-width:0}
+.lrPortrait{width:100%;position:relative;display:block;padding:0;overflow:hidden;border-radius:14px;border:1px solid var(--edge)}
+.lrPortrait .lrArt{background-size:405% 304%}
+.lrPortrait span+span{position:absolute;bottom:9px;left:10px;font-size:15px;font-weight:650;background:#051935af;backdrop-filter:blur(10px);padding:6px 13px;border-radius:20px;color:#fff;border:1px solid #fff5}
+.lrStageTitle{margin:14px 0 10px}
+#liurenView .lrStageTitle h3{font-size:20px;margin:0}
+.lrBadge{display:inline-block;color:var(--lr-tone);background:color-mix(in srgb,var(--lr-tone) 10%,transparent);white-space:nowrap;border-radius:22px;font-size:14px;padding:5px 11px}
+.lrStages article>div{padding:0 5px}
+.lrLine{height:115px;position:relative;margin:35px 0 22px;border-radius:14px;background:linear-gradient(to bottom,#21af8716 40%,var(--well) 40% 60%,#e4855f15 60%)}
+.lrLine svg{width:100%;height:100%;position:absolute;color:var(--teal)}
+.lrLine span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:var(--lr-tone);background:var(--panel);border:2px solid currentColor;padding:3px 12px;border-radius:18px;font-weight:650;font-size:13px}
+.lrPair,.lrBoards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 14px}
+.lrPair article,.lrAdvice,.lrQuizzes article,.lrExplain{padding:16px 20px}
+#liurenView .lrPair h3,#liurenView .lrAdvice h3{margin:0 0 10px}
+.lrPair article:first-child h3{color:var(--lr-ok)}
+.lrPair article:last-child h3{color:var(--lr-low)}
+.lrAdvice{margin-bottom:20px;background:var(--lr-halo)}
+.lrFold{border-top:1px solid var(--edge);margin:0;padding:0}
+.lrFold>summary{display:flex;align-items:center;gap:10px;padding:16px 1px;list-style:none;font-size:15px;font-weight:640;color:var(--ink);width:100%}
+.lrFold>summary:hover{color:var(--teal)}
+.lrFold>summary::-webkit-details-marker{display:none}
+.lrFold>summary:after{content:'+';margin-left:auto;font-weight:520;color:var(--teal);font-size:17px}
+.lrFold[open]>summary:after{content:'−'}
+.lrFold>div{padding:0 3px 18px}
+.lrStages .lrFold>summary{font-size:13px;color:var(--teal);padding:8px 0}
+.lrEnd{padding:12px 0}
+.lrLines section{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:9px 0}
+.lrLines section strong{color:var(--lr-tone)}
+.lrLines section p{grid-column:span 2}
+.lrFormula,.lrRel{border-radius:14px;background:var(--inset);padding:16px;font-size:15px;margin:10px 0}
+.lrWeights,.lrDates,.lrGallery{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 18px}
+.lrWeights span,.lrDates div{border-radius:12px;text-align:center;font-size:13px;padding:10px 4px;background:var(--well)}
+.lrDates .isHit{background:var(--lr-halo);box-shadow:inset 0 0 0 1px var(--teal);color:var(--teal)}
+.lrDates :is(b,span){display:block}
+.lrRel{justify-content:center;gap:18px}
+.lrRel span{color:var(--teal);font-weight:700}
+.lrBoards>section{min-width:0}
+.lrBoard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(85px,auto));gap:5px}
+.lrCenter{grid-row:2/4;grid-column:2/4;align-self:center;text-align:center}
+.lrCell{flex-direction:column;position:relative;gap:1px;border:1px solid var(--line);padding:7px 2px;font-size:12px;background:var(--sub);border-radius:10px}
+.lrCell:hover{background:var(--lr-halo)}
+.lrCell b,.lrCenter b{display:block;color:var(--teal);font:600 20px/1.5 var(--serif)}
+.lrCell i{font-size:12px;font-style:normal}
+.lrCell em{font-style:normal;font-weight:600;font-size:11px;color:var(--lr-warm)}
+.lrCenter small{display:block}
+.lrLessons{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;border-radius:14px;padding:10px;background:var(--well)}
+.lrLessons :is(span,b){display:block}
+.lrLessons b{font:600 20px/1.6 var(--serif)}
+.lrScroll{overflow:auto;max-width:100%}
+#liurenView table{width:100%;border-collapse:collapse;table-layout:auto;font-size:14px;text-align:center;min-width:0}
+#liurenView :is(td,th){border-bottom:1px solid var(--line);padding:7px 4px}
+.lrDict>div{display:grid;grid-template-columns:124px 1fr;border-bottom:1px solid var(--line);padding:11px 0}
+.lrDict dt{font-weight:650;color:var(--teal)}
+.lrDict dd{margin:0}
+.lrGallery button{flex-direction:column;gap:3px;padding:9px;justify-content:flex-start}
+.lrGallery .lrArt{border-radius:14px;margin-bottom:5px}
+.lrQuizzes article{display:flex;flex-direction:column;align-items:start}
+.lrQuizzes article>div{margin-top:auto;width:100%}
+.lrQuizzes .lrGlass{width:100%;margin-top:6px}
+.lrFeedback{background:var(--well);border-radius:12px;padding:10px}
+.lrStats{padding:12px 0 18px;font-size:13px}
+.lrStats span{background:var(--well);border-radius:14px;padding:6px 10px}
+.lrPast{margin:15px auto}
+.lrPast>div{flex:1;min-width:125px;font-size:13px}
+.lrPast .lrArt{width:56px;border-radius:12px}
+.lrDialog{padding:22px;background:var(--panel);color:var(--ink);width:min(625px,94%);margin:auto}
+.lrExplain{display:flex;gap:20px;align-items:center;margin:13px 0}
+.lrExplain .lrArt{width:40%;border-radius:20px}
+.lrMessage{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--panel);width:max-content;max-width:92vw;box-shadow:var(--shadow);border-radius:22px;padding:11px 22px;font-size:14px}
+@media(max-width:950px){
+ .lrTopics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lrQuizzes,.lrBoards{grid-template-columns:minmax(0,1fr)}
+ .lrStages{gap:7px}
+ .lrStages article{padding:8px}
+ .lrGallery{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .lrWeights{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:740px){
+ #liurenView .lrIntro{grid-template-columns:minmax(0,1fr);padding:20px}
+ .lrFan{grid-row:1;min-height:132px;height:132px;margin-bottom:14px}
+ .lrFan .lrArt{max-width:108px;border-radius:18px;border-width:2px}
+ .lrBar{gap:0}
+ .lrBar nav{gap:0}
+ .lrBar button{font-size:13px;padding:8px 10px}
+ .lrStages,.lrPair{grid-template-columns:minmax(0,1fr)}
+ .lrStages article{display:grid;grid-template-columns:minmax(90px,31%) minmax(0,1fr);gap:10px;align-items:start;padding:11px}
+ .lrStageTitle{margin:0 0 5px;gap:6px}
+ #liurenView .lrStageTitle h3{font-size:16px}
+ .lrPortrait span+span{font-size:11px;bottom:3px;left:50%;transform:translateX(-50%);padding:2px 6px;white-space:nowrap}
+ .lrBadge{font-size:12px;padding:4px 7px}
+ #liurenView .lrStages p{font-size:13px}
+ .lrStages article>div{padding:0}
+ .lrResult{padding:15px;gap:12px;flex-direction:column;text-align:center}
+ #liurenView .lrResult h2{justify-content:center;font-size:19px}
+ .lrRating{min-width:80px}
+ .lrRating b{font-size:26px}
+ .lrDates,.lrGallery,.lrWeights{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lrLine span{font-size:12px;padding:4px 8px}
+ .lrDict>div{grid-template-columns:1fr;gap:2px}
+ .lrActions{gap:6px}
+ .lrGlass,.lrFill,.lrLink{padding:9px 12px;font-size:13px}
+ .lrTopics{gap:8px}
+ .lrTopics button{flex-direction:column;padding:9px;gap:8px;text-align:center}
+ .lrTopics b{font-size:15px}
+ .lrTopics small{font-size:12px}
+ .lrTopics .lrArt{width:68px}
+ .lrExplain{flex-direction:column}
+ .lrExplain .lrArt{width:min(200px,76%)}
+ .lrGallery button{padding:6px;font-size:14px}
+ .lrGallery small{font-size:11px}
+ .lrBoards ol{padding-inline-start:20px}
+ #liurenView :is(td,th){font-size:12px;padding:6px 1px}
+ .lrRel{gap:7px;font-size:13px}
+}
+@media(max-width:385px){
+ .lrBar button{font-size:12px;padding:7px 8px}
+ .lrGlass,.lrFill,.lrLink{padding:8px 10px;font-size:12px}
+ .lrCell small{font-size:11px}
+ .lrStages article{grid-template-columns:82px 1fr}
+ .lrFan .lrArt{width:38%}
+ .lrFold>summary{font-size:14px}
+}

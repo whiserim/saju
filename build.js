@@ -9,6 +9,8 @@ for(const name of ['index.html','theme.js','style.css','favicon.ico','site.webma
 out('style.css',read('src/style.css')+'\n'+read('src/ziwei/style.css')+'\n'+read('src/qimen/style.css'))
 fs.appendFileSync('dist/style.css','\n'+read('src/qizheng/style.css'))
 fs.appendFileSync('dist/style.css','\n'+read('src/taiyi/style.css'))
+fs.appendFileSync('dist/style.css','\n'+read('src/liuren/style.css'))
+fs.copyFileSync('src/liuren/guardians.webp','dist/liuren-generals.webp')
 fs.cpSync('src/icons','dist/icons',{recursive:true})
 const sans='node_modules/@fontsource-variable/noto-sans-kr',serif='node_modules/@fontsource/noto-serif-kr'
 let fontCSS=''

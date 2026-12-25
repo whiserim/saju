@@ -57,6 +57,12 @@ test('Navigation links, browser history and the logo preserve the current chart 
       assert.equal(get('#preview').hidden,true)
       continue
     }
+    if(link.hash==='#liuren'){
+      assert.equal(get('#liurenView').hidden,false)
+      assert.equal(get('#birthForm').hidden,true)
+      assert.equal(get('#preview').hidden,true)
+      continue
+    }
     if(link.hash==='#ziwei'){
       assert.equal(get('#ziweiView').hidden,false)
       assert.equal(get('#preview').hidden,true)
