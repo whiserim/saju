@@ -1,0 +1,167 @@
+/* Taiyi has its own dark instrument face in both themes. */
+#taiyiView{--tyBlue:#0968b9;--tyAmber:#955509;--tyRose:#b23e6d;--tyGood:#077464;--tyBad:#b23d45;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:24px}
+html[data-theme=dark] #taiyiView{--tyBlue:#82cdff;--tyAmber:#ffce7f;--tyRose:#ffa5c9;--tyGood:#6de2c6;--tyBad:#ffa899}
+#taiyiView :is(button,select,input){min-width:0;max-width:100%}
+#taiyiView select{margin-top:0;width:auto;height:auto}
+#taiyiView #tyCompare>select{width:100%}
+#tyIntro:not([open]){display:none}
+#taiyiView button{white-space:normal;border-radius:18px;border:1px solid var(--edge);background:var(--control);box-shadow:var(--button-shadow);color:var(--ink);padding:8px 15px;line-height:1.45;font-size:14px}
+#taiyiView button:is(:hover,[aria-pressed=true]){color:var(--teal);border-color:var(--accent);background:var(--tint)}
+#taiyiView :is(select,input:not([type=checkbox],[type=range])){border:1px solid var(--edge);padding:7px 12px;border-radius:13px;background-color:var(--panel);color:var(--ink);font-size:14px;min-height:39px}
+#taiyiView :is(h2,h3){line-height:1.42}
+#taiyiView h2{font-size:22px}
+#taiyiView h3{font-size:17px}
+#taiyiView p,.tyMethod p{line-height:1.78;margin:8px 0 13px}
+#taiyiView :is(small,.tyNote){color:var(--muted);font-size:13px;line-height:1.65}
+#taiyiView .tyBox>:last-child{margin-bottom:0}
+#taiyiView .tyBox summary{color:var(--ink);font-size:15px;align-items:center;justify-content:space-between;width:100%;padding:6px 0}
+#taiyiView .tyBox summary:after{content:'＋';font-size:17px;line-height:1;color:var(--teal);margin-left:auto}
+#taiyiView .tyBox[open]>summary:after,#taiyiView details[open]>summary:after{content:'−'}
+#taiyiView details.tyBox>summary{font-size:18px;font-weight:700}
+#taiyiView details.tyBox{padding-block:15px}
+#taiyiView .tyBox details{border-top:1px solid var(--line);margin:8px 0;padding-top:6px}
+#taiyiView :is(summary,button):focus-visible{outline:3px solid #d79d39;outline-offset:2px}
+.tyRow,.tyChips,.tySelector,.tyActions,.tyMotion,.tyLegend,#tyYears,#tyClock{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tyRow{justify-content:space-between;gap:12px;margin:12px 0}
+.tyRow:first-child{margin-top:0}
+.tyRow :is(h2,h3){margin:0}
+.tyLegend{gap:8px 22px;font-size:14px}
+.tyBox li{margin:8px 0}
+.tyBox ol{padding-left:20px}
+.tyBox label{font-size:14px;font-weight:600}
+#tyClock label{display:flex;gap:9px;align-items:center}
+.tyTabs,.tyChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#taiyiView .tyTabs button{display:grid;text-align:left;justify-content:stretch;grid-template-columns:repeat(2,auto);gap:6px 10px;padding:16px;box-shadow:none;background:var(--sub)}
+#taiyiView .tyTabs button:is([aria-pressed=true],:hover),#taiyiView .tySides button:is([aria-pressed=true],:hover){background:var(--tint);box-shadow:inset 0 0 0 1px var(--accent),var(--button-shadow)}
+.tyTabs b{font-size:16px}
+.tyTabs span{color:var(--muted);font-size:13px;text-align:right}
+.tyMark{font-size:15px;color:var(--tyAmber)}
+.tyMark[data-mark=high],.tyPlus{color:var(--tyGood)}
+.tyMark[data-mark=low],.tyMinus,#tySpanError{color:var(--tyBad)}
+#taiyiView .tyNight{
+  color-scheme:dark;display:grid;grid-template-columns:1fr 1.03fr;align-items:center;gap:18px 4%;padding:26px clamp(24px,4vw,56px);
+  margin:0 0 20px;color:#f3f7ff;border-radius:28px;box-shadow:inset 0 1px 2px #ffffff45,0 12px 32px #081f3c29;
+  background:radial-gradient(ellipse 55% 88% at 73% 47%,#27548380,transparent),radial-gradient(ellipse at top left,#293f65,transparent 57%),linear-gradient(154deg,#0f1c39,#0d2039 73%,#18294e)
+}
+#taiyiView .tyNight small{color:#bfcee6;font-size:13px}
+#taiyiView .tyNight button,#taiyiView .tyNight select{background:linear-gradient(145deg,#e7f6ff1f,#e9faff0e);border-color:#c1deff54;box-shadow:inset 0 1px 2px #f5fdff1a,0 3px 6px #0002;color:#f2f6ff}
+#taiyiView .tyNight option{background:#172747}
+#taiyiView .tyNight button:is(:hover,[aria-pressed=true]),#taiyiView .tyNight .tyLight{color:#fff0c3;background-color:#ffdd8d1d;border-color:#eed49d}
+.tyLead{padding-block:10px;min-width:0}
+.tyMeta{color:#f5d89f;font-size:14px;letter-spacing:.02em;font-weight:600}
+#taiyiView .tyLead h2{font:600 clamp(24px,2.3vw,32px)/1.5 var(--serif);letter-spacing:-.05em;color:#fff;margin:10px 0}
+.tyBig{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px;color:#ffdf9f}
+.tyBig b{font-size:60px;line-height:1.15;letter-spacing:-.045em}
+.tyBig span{font-size:20px;font-weight:bold}
+.tyBig em{font-size:15px;font-style:normal;color:#d2edff}
+.tyLead p{color:#e1ebfb;font-size:15px}
+.tyBars{margin:16px 0 4px;display:grid;grid-template-columns:1fr 1fr;gap:3px 8px}
+#taiyiView .tyNight .tyBars button{display:grid;grid-template-columns:4.3em 1fr 1.5em;gap:7px;padding:7px 4px;text-align:left;box-shadow:none;border-color:transparent;background:none;border-radius:8px}
+#taiyiView .tyNight .tyBars button:hover{background:#daeaff1a;color:white}
+.tyBars i,.tySides i{display:block;background:#bad7ff30;border-radius:6px;height:6px}
+.tyBars i i,.tySides i i{background:linear-gradient(90deg,#5bace8,#96d5ff)}
+.tyBars button:nth-child(2) i i{background:#7fdcc6}
+.tyBars button:nth-child(3) i i{background:#f1ce8c}
+.tyBars button:nth-child(4) i i,.tySides button+button i i{background:#f49abb}
+.tyActions{margin-top:22px}
+.tyOrrery{text-align:center;min-width:0}
+.tyMap{max-width:500px;aspect-ratio:1;margin:auto;position:relative;container-type:inline-size;background:radial-gradient(closest-side,#25436838 66%,transparent 96%)}
+.tyMap svg{display:block;width:100%;font-family:var(--serif);letter-spacing:0}
+#taiyiView .tyNight .tyPin{position:absolute;transform:translate(-50%,-50%);width:6.75cqw;height:6.75cqw;line-height:1;white-space:nowrap;padding:0;font-weight:700;letter-spacing:-.07em;font-size:2.56cqw;border-radius:50%;z-index:1;box-shadow:0 3px 8px #001b3e88,inset 0 1px 3px #fff6;background:radial-gradient(ellipse at 40% 10%,#ffecc4,#dfb25d);color:#34250b;border:1px solid #ffe6ad}
+#taiyiView .tyNight .tyPin[data-tone=주]{background:radial-gradient(ellipse at 40% 10%,#5da2e9,#174a89);color:white;border-color:#a2d6ff}
+#taiyiView .tyNight .tyPin[data-tone=객]{background:radial-gradient(ellipse at 40% 10%,#c9648e,#7b3557);color:white;border-color:#ffb7d7}
+#taiyiView .tyNight .tyPin:is(:hover,[aria-pressed=true]){outline:1px solid #fff;outline-offset:2px;box-shadow:0 0 17px #ffdf9499;z-index:2}
+#taiyiView .tyNight .tyPin[data-tone=금]:is(:hover,[aria-pressed=true]){color:#302108}
+.tyPinHint{font-size:14px;margin-top:5px;color:#f6da9d}
+.tyClassic{grid-column:1/-1;border-top:1px solid #bcdafe36;padding-top:15px;font-size:14px}
+.tyClassic a,.tyClassic b{color:#ffdf9f}
+.tyMotion{margin:13px auto 6px;justify-content:center}
+#taiyiView .tyMotion select{width:68px}
+#taiyiView .tyMotion button,#taiyiView .tyMotion select{padding:7px 12px;font-size:14px}
+.tySelector{margin:12px 0}
+#taiyiView .tySelector button[data-tone=객]{color:var(--tyRose)}
+#taiyiView .tySelector button[data-tone=주]{color:var(--tyBlue)}
+#taiyiView .tySelector button[data-tone=금]{color:var(--tyAmber)}
+.tyStar,.tyRole,.tySideAudit,.tyFocusYear,.tyCalc{border:1px solid var(--line);background:var(--sub);border-radius:16px;padding:17px 21px;margin:12px 0}
+.tyStar>span{color:var(--teal);font-size:13px;font-weight:650}
+.tyStar h3,.tyFocusYear h3{margin:5px 0}
+.tyTable table{border-collapse:collapse;width:100%;font-size:14px;text-align:center}
+.tyTable :is(td,th){border-bottom:1px solid var(--line);padding:6px}
+.tySides,.tyPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#taiyiView .tySides button{display:grid;grid-template-columns:1fr auto;justify-content:stretch;text-align:left;padding:17px 21px;gap:5px}
+.tySides b{font-size:18px;grid-column:1}
+.tySides span{color:var(--tyBlue);font-size:13px}
+.tySides button+button span{color:var(--tyRose)}
+.tySides button>i{grid-column:1/-1;margin-top:7px;background:var(--well)}
+.tyRole>div{margin:12px 0}
+.tyRole>div b{color:var(--tyGood)}
+.tyRole>div+div b{color:var(--tyBad)}
+.tyAuditHead,.tyPath{margin:12px 0}
+.tyPath{font-size:14px;background:var(--inset);border-radius:12px;padding:10px 14px;line-height:1.8}
+.tyCalc:focus{outline:2px solid var(--tyBlue)}
+#taiyiView .tyCalc p{margin:3px 0;font-size:14px}
+#taiyiView .tyRule summary b{white-space:nowrap}
+#taiyiView .tyRule p{font-size:14px}
+#tyYears input{width:90px}
+#tyEra>h3,#tyQuiz h3{margin:14px 0 12px}
+.tyGraph{position:relative;padding:33px 10px 0 37px}
+.tyPlot{position:relative;height:clamp(135px,18vw,220px);background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 25%);border-bottom:1px solid var(--line)}
+.tyPlot svg,#taiyiView button.tyCover{width:100%;height:100%;position:absolute;inset:0}
+#taiyiView button.tyCover,#taiyiView button.tyCover:hover{background:none;box-shadow:none;border:0;border-radius:0;cursor:crosshair}
+.tyAxis{position:absolute;top:23px;left:0;height:calc(clamp(135px,18vw,220px) + 20px);display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+.tyAxis,.tyEnds{color:var(--muted);font-size:12px}
+.tyEnds{display:flex;justify-content:space-between;margin-top:6px}
+.tyGraph input[type=range]{display:block;width:100%;cursor:pointer;margin:6px 0;background:none;box-shadow:none}
+.tyCursor,.tyFlag{position:absolute;top:0;bottom:0;width:1px;background:var(--ink)}
+.tyFlag{background:#dd9042b8}
+.tyYear{position:absolute;top:-31px;transform:translateX(-50%);font-size:14px;color:var(--teal)}
+.tyDot{position:absolute;width:11px;height:11px;border:2px solid var(--panel);transform:translate(-50%,-50%);border-radius:50%}
+.tyFocusYear p:last-child{margin-bottom:0}
+#tyCompare select{max-width:100%;text-overflow:ellipsis}
+@media(max-width:1040px){
+  #taiyiView .tyTabs button{grid-template-columns:1fr;gap:2px;padding:12px}
+  .tyTabs span{text-align:left}
+  #taiyiView .tyNight{padding:21px;gap:15px}
+  .tyBars{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+  #taiyiView .tyNight{grid-template-columns:1fr;padding:18px;gap:10px}
+  .tyOrrery{width:100%}
+  .tyBars{grid-template-columns:1fr 1fr}
+  .tyPair{grid-template-columns:1fr;gap:0}
+  .tyChoices{grid-template-columns:1fr 1fr}
+  #taiyiView .tySides button{grid-template-columns:1fr;padding:12px}
+}
+@media(max-width:580px){
+  #taiyiView h2{font-size:19px}
+  #taiyiView h3{font-size:16px}
+  .tyTabs{grid-template-columns:1fr 1fr;gap:7px}
+  #taiyiView .tyTabs button{padding:11px}
+  .tyTabs span{font-size:12px}
+  .tySides{gap:7px}
+  .tySideAudit,.tyCalc,.tyFocusYear,.tyRole,.tyStar{padding:13px}
+  .tyRow,.tyChips,.tySelector,.tyActions,.tyMotion,#tyClock,#tyYears{gap:6px}
+  #tyClock label{flex-wrap:wrap}
+  #taiyiView :is(.tyMotion button,.tyMotion select,button){font-size:13px;padding:8px 10px}
+  #taiyiView .tyNight{padding:14px 12px 20px;gap:0;border-radius:20px}
+  .tyClassic{margin-top:15px}
+  #taiyiView .tyNight .tyBars button{font-size:12px;gap:4px}
+  .tyBig b{font-size:48px}
+  .tyLead p,#taiyiView .tyBox p,.tyTable table{font-size:14px}
+  .tyMeta,.tyMark{font-size:13px}
+  .tySides b{font-size:16px}
+  .tyTable :is(td,th){padding:6px 3px;font-size:12px}
+  .tyLead{padding:7px 3px}
+  #tyYears input{width:78px}
+  #taiyiView .tyMap svg{font-family:var(--ui)}
+  #taiyiView .tyNight .tyPin{font-size:2.9cqw}
+  #taiyiView #tyStart .tyChips{display:grid;grid-template-columns:1fr 1fr}
+  #taiyiView #tyStart button{padding:8px 4px}
+  #taiyiView .tyMotion select{width:58px}
+  #taiyiView .tyMotion button{padding-inline:8px}
+  #tyClock label{width:100%;justify-content:space-between}
+  #tyClock label input{flex:1}
+  #tyClock>button{flex:1}
+  #tyClock{width:100%}
+}
+@media(max-width:365px){.tyBars{grid-template-columns:1fr}}

@@ -40,6 +40,11 @@ test('Navigation links, browser history and the logo preserve the current chart 
     assert.equal(get('.sections [aria-current]'),link)
     assert.equal(get('.hero h1').textContent,link.textContent)
     assert.equal(get('#manseView').hidden,true)
+    if(link.hash==='#taiyi'){
+      assert.equal(get('#taiyiView').hidden,false)
+      assert.equal(get('#preview').hidden,true)
+      continue
+    }
     if(link.hash==='#qimen'){
       assert.equal(get('#qimenView').hidden,false)
       assert.equal(get('#birthForm').hidden,true)

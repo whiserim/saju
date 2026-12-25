@@ -8,6 +8,7 @@ const opts={entryPoints:{app:'src/main.js'},bundle:true,format:'esm',splitting:t
 for(const name of ['index.html','theme.js','style.css','favicon.ico','site.webmanifest','yunha-geumsu.webp'])fs.copyFileSync('src/'+name,'dist/'+name)
 out('style.css',read('src/style.css')+'\n'+read('src/ziwei/style.css')+'\n'+read('src/qimen/style.css'))
 fs.appendFileSync('dist/style.css','\n'+read('src/qizheng/style.css'))
+fs.appendFileSync('dist/style.css','\n'+read('src/taiyi/style.css'))
 fs.cpSync('src/icons','dist/icons',{recursive:true})
 const sans='node_modules/@fontsource-variable/noto-sans-kr',serif='node_modules/@fontsource/noto-serif-kr'
 let fontCSS=''

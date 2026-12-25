@@ -63,6 +63,26 @@ async function syncQizheng(){
     view.innerHTML='<p class="sheet" role="alert">칠정사여를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</p>'
   }
 }
+let taiyi,loadingTaiyi
+async function syncTaiyi(){
+  const view=$('taiyiView')
+  if(view.hidden)return
+  try{
+    if(!taiyi){
+      view.innerHTML='<p class="sheet" role="status">태을식반을 불러오는 중입니다.</p>'
+      loadingTaiyi??=import('./taiyi/view.js')
+      const module=await loadingTaiyi
+      taiyi??=module.createTaiyi(view)
+    }
+    if(!view.hidden)taiyi.show(chart,example,library)
+  }catch(e){
+    loadingTaiyi=null
+    taiyi?.stop()
+    taiyi=null
+    view.innerHTML='<p class="sheet" role="alert">태을식반을 불러올 수 없습니다. 새로고침 후 다시 시도해 주세요.</p>'
+    console.error(e)
+  }
+}
 function selectSection(hash){
   const active=sections.find(link=>link.hash===hash)??sections[0]
   const home=active===sections[0]
@@ -86,7 +106,11 @@ function selectSection(hash){
   const sky=active.hash==='#qizheng'
   $('qizhengView').hidden=!sky
   $('birthForm').hidden=!home&&!purple&&!sky
-  $('preview').hidden=home||purple||qi||sky
+  const ty=active.hash==='#taiyi'
+  $('taiyiView').hidden=!ty
+  $('preview').hidden=home||purple||qi||sky||ty
+  if(ty)syncTaiyi()
+  else taiyi?.stop()
   $('submitCaption').textContent=sky?'하늘 보기':purple?'명반 보기':'만세력 보기'
   setState()
   if(sky)syncQizheng()
@@ -179,6 +203,7 @@ function renderChart(){
   syncZiwei()
   syncQizheng()
   syncQimen()
+  syncTaiyi()
 }
 function show(a){
   $('birthForm').classList.remove('zEditing')
@@ -360,6 +385,10 @@ document.addEventListener('click',async e=>{
   const el=e.target.closest('button')
   if(!el)return
   const {action,index}=el.dataset
+  if(action==='guide'&&!$('taiyiView').hidden){
+    dialog('계산 기준',taiyi?.method??'태을식반을 불러오는 중입니다.')
+    return
+  }
   try{
     switch(action){
       case 'foldBirth':
