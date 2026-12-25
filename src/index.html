@@ -44,10 +44,12 @@
       <a href="#cross-calendar" data-seal="比較" data-preview="같은 날짜에 여러 역학에서 어떤 해석이 나오는지 달력에서 나란히 봅니다.">교차 비교 달력</a>
     </nav>
     <div class="hero"><h1>사주 만세력</h1><span class="seal" aria-hidden="true">萬<br>歲</span><p id="today"></p></div>
+    <div id="zHero"></div>
   </div>
 </header>
 <main class="wrap">
   <form id="birthForm" class="sheet" autocomplete="off">
+    <div id="zEditTitle"><b>출생 정보</b><button type="button" data-action="foldBirth">접기 <i data-icon="up"></i></button></div>
     <div class="fields">
       <div class="nickname"><label for="nickname">이름 <small>선택</small></label><input type="text" autocomplete="off" placeholder="보관함용" maxlength="30" id="nickname"></div>
       <div><label for="calendar">역법</label><select id="calendar"><option value="solar">양력</option><option value="lunar">음력 평달</option><option value="leap">음력 윤달</option></select></div>

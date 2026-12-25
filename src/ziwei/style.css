@@ -296,3 +296,300 @@
  .zDays b{font-size:14px}
  .zTop p{font-size:12px}
 }
+
+/* The overview and expanded chart use the same palace order and selection. */
+#zEditTitle,#zHero,html[data-ziwei] #birthForm:not(.zEditing){display:none}
+html[data-ziwei] #zEditTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+#zEditTitle button{font-size:13px;color:var(--teal)}
+html[data-ziwei] .hero{min-height:0;padding:24px 0 5px;gap:9px}
+html[data-ziwei] .hero h1{font:580 16px var(--ui);letter-spacing:.06em;color:#ffe5af}
+html[data-ziwei] .hero .seal{font-size:9px;padding:1px}
+html[data-ziwei] .hero p{font-size:12px;margin:0 0 0 6px}
+html[data-ziwei] #zHero{display:block;color:#fff;min-height:126px;text-shadow:0 1px 5px #081b36a6;padding-bottom:26px}
+#zHero strong{font:600 clamp(28px,3vw,40px)/1.34 var(--serif);letter-spacing:-.06em}
+#zHero strong>span{font-size:.9em}
+#zHero dl,.zTop dl,.zCoreData{display:flex;margin:0}
+#zHero dl{margin:15px 0 0;gap:0}
+#zHero dl>div{min-width:84px}
+#zHero dl>div+div{border-left:1px solid #ffffff42;padding-left:25px;margin-left:12px}
+#zHero dt{color:#daecff;font-size:12px}
+#zHero dd{font-weight:650;font-size:17px;margin:2px 0 0}
+#zHero dl>div:nth-child(-n+2) dd{font:600 18px var(--serif);letter-spacing:.06em}
+#ziweiView{--z-orbit:#5876cc;--z-twin:#208979;--z-panel:color-mix(in srgb,var(--panel) 94%,transparent)}
+[data-theme=dark] #ziweiView{--z-orbit:#9bb5ff;--z-twin:#5addc5}
+#ziweiView .zSheet{background:var(--z-panel);scroll-margin-top:62px}
+.zDock{position:sticky;top:0;display:flex;align-items:center;gap:clamp(12px,2.6vw,36px);padding:0 28px;z-index:6;
+ background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);
+ box-shadow:inset 0 1px 2px var(--rim),0 1px 0 var(--line);
+ border:1px solid var(--edge);border-radius:24px 24px 0 0}
+.zDock button{padding:0;min-height:54px;border-radius:0;position:relative;font-size:14px;color:var(--muted)}
+.zDock button:hover,.zDock [aria-current]{color:var(--z-blue);background:transparent}
+.zDock [aria-current]{font-weight:710}
+.zDock [aria-current]:after{content:"";position:absolute;inset:auto 0 -1px;height:3px;border-radius:4px;background:var(--z-orbit)}
+.zDock [data-z=edit]{min-height:35px;gap:4px;background:var(--z-fill);padding:7px 14px;box-shadow:inset 0 1px 2px #fff6,0 3px 10px #0d438424;color:white;margin-left:auto;font-size:13px;border-radius:30px}
+.zDock [data-z=edit]:hover{filter:brightness(1.1)}
+#ziweiView #zSheet{border-top:0;border-radius:0 0 24px 24px;padding-top:18px}
+#ziweiView .zTop{background:var(--sub);border:1px solid var(--line);padding:13px 19px;border-radius:15px;margin:0 0 21px;gap:12px}
+.zTop dl{flex:1;display:grid;grid-template-columns:1.25fr 1.1fr 1.25fr .72fr;gap:13px}
+.zTop dt,.zCoreData dt{font-size:12px;color:var(--muted);font-weight:480}
+.zTop dd,.zCoreData dd{font-size:15px;font-weight:640;margin:1px 0 0;line-height:1.5}
+.zTop dd small,.zCoreData dd small{display:block;font-size:12px;margin-top:1px;color:var(--muted)}
+.zTop dl>div+div{border-left:1px solid var(--line);padding-left:clamp(10px,2.2vw,34px)}
+.zSpace{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);align-items:start}
+.zLeft{padding-right:clamp(15px,2vw,32px);border-right:1px solid var(--line);min-width:0}
+#zComparison{padding-left:clamp(15px,2vw,32px);min-width:0}
+.zPanelHead{display:flex;align-items:center;gap:8px;min-height:36px}
+.zPanelHead :is(h2,h3){font-size:19px;letter-spacing:-.04em;font-weight:700;margin-right:auto}
+.zPanelHead button,.zScale button{font-size:13px;padding:7px 9px;border-radius:24px;color:var(--muted);gap:5px}
+.zPanelHead button svg{width:16px;height:16px}
+.zPanelHead [data-z=zoom],.zPanelHead [data-z=all]{background:var(--well);color:var(--ink);padding-inline:12px}
+.zPanelHead button:hover,.zScale button:hover{color:var(--z-blue);background:var(--z-soft)}
+.zControls{margin:10px 0 12px;gap:7px}
+.zControls .zLevels{width:100%;padding:3px;background:var(--well);border:0;border-radius:14px}
+.zControls .zLevels button{flex:1;padding:6px 0;border-radius:11px;font-size:13px}
+.zControls .zLevels button[aria-pressed=true]{color:var(--z-blue);background:var(--panel);box-shadow:0 2px 6px #08214f1f,inset 0 1px 2px var(--rim)}
+.zControls .zArrows{margin:auto;background:none;border:0;padding:0;box-shadow:none}
+.zControls .zArrows button{min-height:28px;min-width:28px;padding:3px}
+.zControls .zArrows b{font-size:13px}
+.zFrame{overflow:auto;overscroll-behavior-inline:contain;border-radius:15px}
+.zCycle{display:block;font-size:11px;color:var(--muted);line-height:1.55;font-weight:450}
+.zFull .zSpace{display:block}
+.zFull .zLeft{padding:0;border:0}
+.zFull .zPlate{min-width:800px;margin:0}
+.zFull #zComparison{padding:20px 0 0;border-top:1px solid var(--line);margin-top:16px}
+.zFull .zCompare{display:grid;grid-template-columns:1fr 1fr;column-gap:4%}
+.zFull .zCompare>.zPanelHead,.zFull .zScale,.zFull .zReadout{grid-column:1}
+.zFull .zSelection{grid-area:1/2/5/3;align-self:center}
+.zFull .zHouse{padding:11px;align-items:stretch;text-align:left;gap:5px;min-height:204px}
+.zFull .zStars{flex-direction:row;justify-content:start}
+.zFull .zHouseHead,.zFull .zHouseFoot{justify-content:space-between}
+.zFull .zHouseHead b{flex-basis:auto}
+.zFull .zHouseFoot{padding-top:5px;border-top:1px solid var(--line)}
+.zFull .zMinor:not(:empty),.zFull .zCoreFoot{display:flex}
+.zFull .zAges,.zFull .zBorrow,.zFull .zTransit,.zFull .zMisc,.zFull .zHouseFoot>span:first-child{display:inline}
+.zFull .zPrimary{font-size:16px}
+.zFull .zCore{width:100%}
+#ziweiView.zFull:not(.zNoHan) .zPrimary>.zHan{display:inline}
+#ziweiView:not(.zFull) .zPlate{padding:0;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:0}
+#ziweiView:not(.zFull) .zHouse{
+ padding:10px 9px 8px;min-height:108px;background:var(--panel);border-radius:0;box-shadow:none;
+ position:relative;gap:4px;justify-content:flex-start;align-items:stretch;
+ border:0;text-align:left
+}
+#ziweiView:not(.zFull) .zHouse:is([data-relation=삼합],[data-relation=대궁]){background:color-mix(in srgb,var(--rel) 5%,var(--panel))}
+#ziweiView:not(.zFull) .zHouse:is(:hover,[aria-pressed=true]){box-shadow:inset 0 2px 0 var(--z-orbit);background:color-mix(in srgb,var(--z-orbit) 12%,var(--panel))}
+#ziweiView:not(.zFull) .zHouse:focus-visible{outline-offset:-3px}
+#ziweiView:not(.zFull) .zHouseHead{font-size:13px;justify-content:start;gap:4px}
+#ziweiView:not(.zFull) .zHouseHead b{flex-basis:auto}
+#ziweiView:not(.zFull) .zHouseHead .zHan,#ziweiView:not(.zFull) .zPrimary>.zHan,#ziweiView:not(.zFull) .zHouseFoot>span:first-child{display:none}
+#ziweiView:not(.zFull) .zBranch{position:absolute;right:8px;bottom:9px;font-size:12px}
+#ziweiView:not(.zFull) .zStars{margin:0;gap:1px 6px;flex-direction:row;justify-content:start}
+#ziweiView:not(.zFull) .zPrimary{font-size:15px;gap:2px}
+#ziweiView:not(.zFull) .zGlow{font-size:11px}
+#ziweiView:not(.zFull) .zHouseFoot{border:0;padding:0 30px 0 0;justify-content:start;gap:0}
+#ziweiView:not(.zFull) .zRole:not(:empty){position:absolute;top:10px;right:7px;font-size:10px;padding:1px 4px}
+#ziweiView:not(.zFull) .zAges{display:inline;font-size:11px;letter-spacing:0}
+.zAges.now{border-radius:4px;background:var(--z-line);padding:0 4px}
+#ziweiView:not(.zFull) .zEmpty,#ziweiView:not(.zFull) .zMinor{font-size:12px}
+#ziweiView:not(.zFull) .zBorrow{display:block;font-size:11px}
+#ziweiView:not(.zFull,.zAllStars) .zMinor>span:not(:has(.zMark)),#ziweiView:not(.zFull,.zAllStars) .zTransit{display:none}
+#ziweiView:not(.zFull) .zMark{min-width:15px;height:15px;font-size:10px;border-radius:5px}
+.zCenter.zSummary{
+ text-align:center;align-items:center;justify-content:center;border-radius:0;
+ background:linear-gradient(135deg,var(--z-soft),var(--panel) 80%);
+ padding:10px 5px;border:0;gap:5px;box-shadow:none
+}
+.zEpoch{display:flex;align-items:center;gap:7px;line-height:1.1}
+.zEpoch strong{font-size:34px;font-weight:630;letter-spacing:-.06em}
+.zEpoch span{font:600 17px var(--serif)}
+.zSummary p,.zSummary .zMore{font-size:12px;color:var(--muted)}
+.zInChart{display:grid;grid-template-columns:repeat(3,1fr);width:96%;gap:2px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+.zInChart button{flex-direction:column;min-width:0;font-size:14px;gap:1px;padding:5px}
+.zInChart small{font-size:12px}
+.zInChart .isCurrent{color:var(--z-blue);background:var(--z-soft)}
+.zSummary .zMore{color:var(--z-blue);padding:4px 8px;margin-top:0}
+#ziweiView .zOptions{border:none;margin:10px 0 0;padding:0;align-items:center;gap:5px}
+#ziweiView .zOptions>div{gap:15px;width:auto}
+.zOptions .glassSwitch input{zoom:.83}
+#ziweiView .zStatus{margin:14px 0 0;border-top:1px solid var(--line);padding:13px 0 0}
+.zDetail{border:1px solid var(--edge);margin-top:0}
+.zDetail .zAround{margin-bottom:0}
+#zTransforms .zHeading{margin-bottom:8px}
+
+.zGraph{display:grid;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:clamp(10px,1.3vw,24px);align-items:center;margin:20px 0 6px}
+.zWheel{position:relative;max-width:202px;width:100%;justify-self:center}
+.zWheel svg{width:100%;display:block;transform:rotate(-90deg);fill:none;stroke-width:7;stroke-linecap:round}
+.zTrack{stroke:var(--line)}
+.zArc0{--ring:var(--z-orbit)}
+.zArc1{--ring:var(--z-twin)}
+.zArc{stroke:var(--ring)}
+.zWheel>div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
+.zWheel span{font-size:14px;color:var(--muted)}
+.zWheel b{font:600 clamp(22px,2.3vw,33px)/1.45 var(--serif)}
+.zWheel small{font-size:12px}
+.zRanks{display:grid;grid-template-columns:1fr;gap:4px}
+.zRanks button{width:100%;display:grid;grid-template-columns:auto minmax(22px,1fr) 34px;align-items:center;padding:7px 8px;gap:8px;font-size:13px;min-height:35px;text-align:left}
+.zRanks b{text-align:right;font-size:12px}
+.zRanks [aria-pressed=true]{background:var(--z-soft);color:var(--z-blue)}
+.zBars{display:grid;gap:3px}
+.zBars>span,.zBars i{display:block;height:4px;border-radius:6px;background:var(--line)}
+.zBars i{background:var(--ring)}
+.zScale{display:flex;align-items:center;justify-content:space-between;padding:4px 0;font-size:12px;color:var(--muted)}
+.zScale button{color:var(--z-blue);font-size:12px}
+.zReadout{font-size:13px;line-height:1.8;color:var(--muted);padding:12px 14px;background:var(--sub);border-radius:10px;margin:4px 0 10px}
+.zSelection{border-top:1px solid var(--line);padding-top:14px}
+.zSelection h3 span{font:600 16px var(--serif);color:var(--muted);margin-left:4px}
+.zSelection p,.zSelection dt{font-size:13px;color:var(--muted)}
+.zSelection dl{margin:14px 0 0}
+.zSelection dl>div{display:flex;gap:10px;align-items:baseline;margin:8px 0;font-size:14px}
+.zSelection dt{width:56px;flex:none}
+.zSelection dd{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0;font-weight:600}
+.zSelection dd>span>.zHan{font:600 13px var(--serif);margin-left:4px;color:var(--muted)}
+.zSelection .zGlow .zHan{display:none}
+.zSelection dd .zMark{margin-left:3px}
+.zSelection .zPanelHead button{color:var(--z-blue);padding-right:0}
+.zRelated{display:flex;flex-wrap:wrap;gap:5px;margin-top:16px}
+.zRelated button{background:var(--well);font-size:13px;padding:6px 9px;border-radius:8px}
+.zRelated button:hover{color:var(--z-blue)}
+.zRelated small{font-size:12px}
+.zPeriods,.zCoreData{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:15px 0}
+.zPeriods{grid-template-columns:1fr 1fr}
+.zPeriods>div,.zCoreData>div{background:var(--panel);padding:14px 16px}
+.zPeriods h3{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:15px}
+.zPeriods h3 span,.zPeriods button span:last-child{font-size:12px;color:var(--muted);font-weight:500}
+.zPeriods>div>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.zPeriods button{font-size:13px;padding:6px 8px;gap:4px;background:var(--sub);border:1px solid var(--line)}
+.zPeriods button:hover{border-color:var(--accent)}
+.zCoreData{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.zCoreData dd{margin-top:6px;font-size:16px}
+.zTableWrap{overflow:auto;margin-top:12px}
+.zTableWrap table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}
+.zTableWrap :is(th,td){padding:10px;border-bottom:1px solid var(--line);font-weight:500}
+.zTableWrap th{font-size:13px;color:var(--muted);background:var(--well)}
+.zTableWrap button{color:var(--z-blue);padding:3px;font-size:14px;font-weight:650}
+.zTableWrap .zNow{background:var(--z-soft)}
+@media(max-width:1100px){
+ .zSpace{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .zWheel small{font-size:11px}
+ .zRanks button{padding-inline:4px;gap:5px}
+ .zPeriods>div>div{display:grid;grid-template-columns:1fr 1fr}
+ #ziweiView .zOptions>div{gap:8px}
+ .zOptions .glassSwitch input{zoom:.75}
+}
+@media(max-width:930px){
+ .zSpace,.zFull .zCompare{display:block}
+ .zLeft{padding-right:0;border:none}
+ #zComparison,.zFull #zComparison{padding:18px 0 0;margin-top:15px;border-top:1px solid var(--line)}
+ .zCompare .zGraph{margin-top:10px}
+ .zGraph{gap:24px}
+ .zRanks button{padding:7px 10px;gap:9px}
+ .zDock{gap:18px;padding:0 18px}
+ .zDock button{font-size:13px}
+ .zTop dl{grid-template-columns:1.22fr 1fr 1.15fr .65fr}
+ #ziweiView .zTop{padding:12px 14px}
+ .zCoreData{grid-template-columns:1fr 1fr}
+ .zWheel b{font-size:28px}
+}
+@media(max-width:700px){
+ html[data-ziwei] .hero{padding:17px 0 4px 7px}
+ html[data-ziwei] #zHero{min-height:111px;padding-left:7px;padding-bottom:19px}
+ #zHero dl{margin-top:12px}
+ #zHero dl>div{min-width:0;padding:0 13px}
+ #zHero dl>div:first-child{padding-left:0}
+ #zHero dl>div+div{margin-left:0;padding-left:13px}
+ #zHero dd,#zHero dl>div:nth-child(-n+2) dd{font-size:15px}
+ .zDock{padding:0 11px;gap:8px;justify-content:space-between;border-radius:16px 16px 0 0}
+ .zDock button{min-height:48px;font-size:12px}
+ .zDock [data-z=edit]{padding:5px 9px;font-size:12px;margin-left:0;min-height:31px}
+ .zDock [data-z=edit] span{display:none}
+ #ziweiView #zSheet{padding-top:12px}
+ #ziweiView .zTop{padding:12px;gap:9px;margin:0 0 14px}
+ .zTop dl{min-width:240px;grid-template-columns:1fr 1fr;gap:8px}
+ .zTop dl>div+div{padding-left:0;border:none}
+ .zTop dd{font-size:13px}
+ .zTop dd small{font-size:11px}
+ .zTop dt{font-size:11px}
+ .zPanelHead :is(h2,h3){font-size:17px}
+ .zPanelHead button,.zPanelHead [data-z=zoom]{font-size:12px;padding:6px}
+ #ziweiView:not(.zFull) .zHouse{min-height:99px;padding:7px 5px}
+ #ziweiView:not(.zFull) .zHouseHead{font-size:12px}
+ #ziweiView:not(.zFull) .zHouseHead .zBody{font-size:9px;padding:0 2px}
+ #ziweiView:not(.zFull) .zHouseFoot{padding-right:0}
+ #ziweiView:not(.zFull) .zAges{font-size:10px}
+ #ziweiView:not(.zFull) .zBranch{right:5px;bottom:8px;font-size:10px}
+ #ziweiView:not(.zFull) .zPrimary{font-size:13px;display:inline-flex}
+ #ziweiView:not(.zFull) .zStars{gap:1px 3px}
+ #ziweiView:not(.zFull) .zRole:not(:empty){display:none}
+ #ziweiView:not(.zFull) .zGlow{font-size:10px}
+ #ziweiView:not(.zFull) .zMinor:has(.zMark){display:flex}
+ #ziweiView:not(.zFull) .zMinor{justify-content:start}
+ .zFull .zFrame{border:1px solid var(--line);border-radius:14px}
+ .zFull .zLeft .zFrame:before{content:"확대 명반 · 좌우로 밀어서 열두 궁을 볼 수 있습니다.";display:block;position:sticky;left:0;text-align:center;padding:6px 0;color:var(--muted);font-size:12px}
+ .zEpoch strong{font-size:28px}
+ .zInChart button{font-size:12px;padding:4px 2px}
+ .zInChart small{font-size:11px}
+ .zSummary .zMore{font-size:11px}
+ .zSummary p{font-size:11px}
+ .zOptions .glassSwitch{flex-direction:row;gap:3px}
+ #ziweiView .zOptions>div{gap:7px}
+ #ziweiView .zOptions .outline{font-size:12px;padding:7px 9px}
+ .zWheel b{font-size:23px}
+ .zGraph{gap:12px}
+ .zRanks button{font-size:12px;gap:5px;padding:6px;min-height:32px}
+ .zSelection dl>div{font-size:13px}
+ .zPeriods{grid-template-columns:1fr}
+ .zCoreData>div,.zPeriods>div{padding:11px}
+ .zCoreData dd{font-size:14px}
+}
+@media(max-width:510px){
+ html[data-ziwei] header::before{background-position:74% 58%}
+ #zHero strong.zDouble{font-size:clamp(18px,5.4vw,27px)}
+ .zDock [data-z=edit] svg{display:none}
+ .zDock{gap:5px;padding:0 7px}
+ .zDock button{font-size:clamp(10px,3.08vw,13px);letter-spacing:-.055em}
+ .zDock [data-z=edit]{font-size:11px;padding:5px 7px}
+ .zControls .zLevels button{font-size:12px}
+ #ziweiView .zTop dl{grid-template-columns:1.3fr 1.2fr .7fr;min-width:0;gap:5px;width:100%;flex-basis:100%}
+ .zTop dl>div:nth-child(3){display:none}
+ #ziweiView .zTop{position:relative;padding:10px 8px;display:block}
+ .zTop dl>div:last-child{display:flex;gap:4px;align-items:center;flex-direction:row}
+ .zTop dl>div:last-child dt{display:none}
+ .zTop dl>div:last-child dd{font-size:12px;align-self:flex-start}
+ .zTop dl>div:last-child dd small{display:inline;margin-left:3px}
+ .zTop dl>div:last-child dd small span{display:none}
+ #ziweiView .zTop .outline{position:absolute;bottom:8px;right:6px;font-size:11px;gap:1px;padding:5px 6px}
+ .zTop .outline svg{width:13px;height:13px}
+ #ziweiView:not(.zFull) .zHouse{min-height:111px}
+ #ziweiView:not(.zFull) .zAges.now{padding-inline:1px}
+ #ziweiView:not(.zFull) .zHouse .zBorrow{font-size:10px}
+ #ziweiView:not(.zFull) .zHouse .zMark{min-width:13px;height:14px;font-size:10px}
+ #ziweiView:not(.zFull) .zPrimary{gap:1px}
+ .zInChart{gap:0}
+ .zInChart button{white-space:nowrap;font-size:11px}
+ .zGraph{gap:8px}
+ .zWheel small{font-size:10px}
+ .zWheel span{font-size:12px}
+ .zRanks button{padding-inline:4px}
+ .zHeading h2{font-size:17px}
+ .zRelated button{padding:6px;font-size:12px}
+ #ziweiView .zOptions .outline svg{display:none}
+ .zOptions .glassSwitch input{zoom:.68}
+ #zHero dl>div,#zHero dl>div+div{padding-inline:10px}
+}
+@media(max-width:380px){
+ .zDock{padding-inline:6px;gap:4px}
+ #zHero dl>div,#zHero dl>div+div{padding-inline:8px}
+ #ziweiView .zOptions>div{gap:5px}
+ .zOptions .glassSwitch input{zoom:.57}
+ .zOptions .glassSwitch{font-size:11px}
+ #ziweiView:not(.zFull) .zHouse{padding-inline:4px}
+ #ziweiView:not(.zFull) .zAges{font-size:9px;letter-spacing:-.04em}
+ #ziweiView:not(.zFull) .zBranch{right:3px}
+ #ziweiView .zTop dl{grid-template-columns:1.25fr 1fr .82fr}
+ .zTop dl>div:last-child dd small{font-size:10px}
+ .zTop dl>div:first-child dd small{letter-spacing:-.055em}
+ .zWheel b{font-size:19px}
+ .zPanelHead{gap:5px}
+ .zPanelHead h2{font-size:16px}
+ .zPanelHead [data-z=copy] svg{display:none}
+}

@@ -2,6 +2,9 @@ import {pad,dateStr,age,kstNow,timeStr} from './calendar.js'
 import {stems,branches,sk,bk,hidden,root,names,elements,be,se,ko,god,phase,sound,twelveStar,stars,relations,pattern,transitRelations} from './rules.js'
 import {interpret} from './na-eum.js'
 export const icons={
+ copy:'M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h.5',
+ expand:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+ shrink:'M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4',
  up:'M6 15l6-6 6 6',
  moon:'M20.9 13.2A9.1 9.1 0 0 1 10.8 3.1 9 9 0 1 0 20.9 13.2Z',
  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',

@@ -1,7 +1,8 @@
-import {dateStr,timeStr,kstNow,parts} from '../calendar.js'
-import {label,icon,lunarText,ageText} from '../chart.js'
-import {board,reading,step,hourLabel,levels,floorDay} from './engine.js'
-import {plate,nameAt} from './plate.js'
+import {dateStr,kstNow,parts} from '../calendar.js'
+import {icon,lunarText,ageText} from '../chart.js'
+import {board,reading,step,hourLabel,levels,floorDay,neighbours} from './engine.js'
+import {plate,nameAt,comparison,detail} from './plate.js'
+import {birthSummary,copyText,facts,headline} from './profile.js'
 import {timeline,controls} from './timeline.js'
 
 function options(settings){
@@ -26,9 +27,29 @@ export function createView(root){
     const previous=JSON.parse(localStorage.getItem('yunha.ziwei.display')||'{}')
     for(const k of Object.keys(settings))if(typeof previous[k]==='boolean')settings[k]=previous[k]
   }catch{}
-  const ctx={settings}
+  const ctx={settings,expanded:false,all:false,reason:false}
+  const tabs={zSheet:'명반',zDetail:'궁위 상세',zTransforms:'사화',zTimeline:'대한과 유년',zFacts:'명식 상세'}
   let c,example,saved,assumed
   const get=selector=>root.querySelector(selector)
+  const form=document.getElementById('birthForm')
+  const hero=document.getElementById('zHero')
+  function activeTab(){
+    if(root.hidden||!ctx.b)return
+    let active='zSheet'
+    if(window.scrollY>0){
+      for(const id of Object.keys(tabs)){
+        const section=get('#'+id)
+        if(section&&section.getBoundingClientRect().top<100)active=id
+      }
+      if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)active='zFacts'
+    }
+    if(get('[aria-current=location]')?.dataset.to===active)return
+    for(const link of root.querySelectorAll('[data-to]')){
+      if(link.dataset.to===active)link.setAttribute('aria-current','location')
+      else link.removeAttribute('aria-current')
+    }
+  }
+  window.addEventListener('scroll',activeTab,{passive:true})
   const jump=id=>{
     const el=get('#'+id)
     el.focus({preventScroll:true})
@@ -43,23 +64,43 @@ export function createView(root){
     const today=floorDay(kstNow())
     ctx.outside=ctx.b&&(today<ctx.b.min||today>ctx.b.max)
     ctx.level=0
-    root.innerHTML=`<section class="sheet zSheet" id="zSheet" tabindex="-1">
-      <div class="zTop"><div><h2>자미두수 명반 ${example?'<span class="tag">예시 명식</span>':''}</h2>
-        <p>양력 ${label(c)} · ${lunarText(c.lunar)}</p></div>
-        <div><button class="outline" data-z="current" ${ctx.b&&!ctx.outside?'':'disabled'}>${icon('today')}현재 운</button>
-        <button class="outline" data-action="save"></button></div></div>
+    hero.innerHTML=headline(ctx.b)
+    const links=ctx.b?Object.entries(tabs).map(([id,text])=>`<button data-z="jump" data-to="${id}" aria-controls="${id}">${text}</button>`).join(''):'<b>자미두수 명반</b>'
+    root.innerHTML=`<nav class="zDock" aria-label="자미두수 목차">${links}
+      <button data-z="edit" aria-controls="birthForm">${icon('settings')}출생 정보<span>${example?' 입력':' 수정'}</span></button>
+    </nav>
+    <section class="sheet zSheet" id="zSheet" tabindex="-1">
+      ${birthSummary(c,ctx.b,example)}
       ${c.a.unknown?assumption(assumed):''}
-      ${ctx.b?`<div class="zOptions"><span>${c.a.unknown?'시진 가정':(c.a.clock==='solarTime'?'진태양시':c.a.clock==='fixed'?'UTC+9':'한국 법정시')+' '+dateStr(c.corrected)+' '+timeStr(c.corrected)} · ${c.a.roll===23?'23시':'자정'} 변경 · 적용 ${lunarText(ctx.b.birth)}</span><div>${options(settings)}</div></div>
-      <div id="zControls"></div><div class="zStatus" role="status"></div><div id="zBoard"></div>`:''}
-    </section>${ctx.b?'<section class="sheet zSheet" id="zTimeline" tabindex="-1"></section>':''}`
+      ${ctx.b?`<div class="zSpace">
+        <div class="zLeft">
+          <div class="zPanelHead"><h2>자미두수 명반</h2>
+            <button data-z="copy" title="생년월일과 이름을 제외한 명반 텍스트 복사">${icon('copy')}복사</button>
+            <button data-z="zoom" aria-pressed="false"></button></div>
+          <div id="zControls"></div>
+          <div id="zBoard"></div>
+          <div class="zOptions"><div>${options(settings)}</div><button data-z="current" class="outline" ${ctx.outside?'disabled':''}>${icon('today')}현재 운</button></div>
+        </div>
+        <div id="zComparison"></div>
+      </div>
+      <div class="zStatus" role="status"></div>`:''}
+    </section>
+    ${ctx.b?'<div id="zAnalysis"></div><section class="sheet zSheet" id="zTimeline" tabindex="-1"></section><div id="zReport"></div>':''}`
     saveLabel()
     if(ctx.b)select(today,0)
   }
   function paint(){
     root.classList.toggle('zNoHan',!settings.han)
     root.classList.toggle('zAllStars',settings.misc)
-    get('.zStatus').innerHTML=status(ctx)
-    get('#zBoard').innerHTML=plate(ctx)
+    root.classList.toggle('zFull',ctx.expanded)
+    const zoom=get('[data-z=zoom]')
+    zoom.setAttribute('aria-pressed',String(ctx.expanded))
+    zoom.innerHTML=ctx.expanded?icon('shrink')+'기본 크기':icon('expand')+'명반 확대'
+    const view={...ctx,layer:ctx.r.layers[ctx.level],rel:neighbours(ctx.focus)}
+    get('.zStatus').innerHTML=status(view)
+    get('#zBoard').innerHTML=plate(view)
+    get('#zComparison').innerHTML=comparison(view)
+    get('#zAnalysis').innerHTML=detail(view)
   }
   function select(t,level,keepTimeline=false){
     const {b}=ctx,prev=ctx.r
@@ -69,8 +110,10 @@ export function createView(root){
     ctx.focus=ctx.r.layers[level].index
     get('#zControls').innerHTML=controls(ctx)
     paint()
+    get('#zReport').innerHTML=facts(ctx)
     const old=[...root.querySelectorAll('.zRail')].map(el=>el.scrollLeft)
     get('#zTimeline').innerHTML=timeline(ctx)
+    activeTab()
     if(keepTimeline){
       const shift=get('#zTimeline').getBoundingClientRect().top-railTop
       if(shift)window.scrollBy(0,shift)
@@ -97,17 +140,42 @@ export function createView(root){
       get('#zDate').focus({preventScroll:true})
     }
   })
-  root.addEventListener('click',e=>{
+  root.addEventListener('click',async e=>{
     const el=e.target.closest('button[data-z]')
     if(!el)return
     const {z,i,dir,date}=el.dataset
     const {b,r,level}=ctx
-    const source=el.closest('.zHuaGrid,.zAround,.zPlate,.zLevels,#zTimeline,#zControls,.zTop')
+    const source=el.closest('.zHuaGrid,.zAround,.zPlate,.zLevels,#zTimeline,#zControls,.zTop,#zComparison')
     const ref=source?.id?'#'+source.id:source?.classList[0]?'.'+source.classList[0]:''
     const button=source?[...source.querySelectorAll('button')].indexOf(el):-1
     const keyboard=e.detail===0
+    if(z==='edit'){
+      form.classList.add('zEditing')
+      form.scrollIntoView?.({block:'start',behavior:matchMediaSafe()?'auto':'smooth'})
+      document.getElementById('year').focus({preventScroll:true})
+      return
+    }
+    if(z==='jump')return jump(el.dataset.to)
+    if(z==='zoom'){ctx.expanded=!ctx.expanded;paint()}
+    if(z==='all'){ctx.all=!ctx.all;paint()}
+    if(z==='reason'){ctx.reason=!ctx.reason;paint()}
+    if(z==='natal'){select(r.t,0);ctx.focus=+i;paint();return jump('zSheet')}
+    if(z==='copy'){
+      try{
+        await navigator.clipboard.writeText(copyText(ctx))
+        el.textContent='복사 완료'
+      }catch{
+        el.textContent='복사 권한 확인'
+      }
+      clearTimeout(ctx.copyTimer)
+      ctx.copyTimer=setTimeout(()=>el.innerHTML=icon('copy')+'복사',2000)
+      return
+    }
     if(z==='hour'){assumed=+i;reset()}
-    if(z==='palace'){ctx.focus=+i;paint()}
+    if(z==='palace'){
+      ctx.focus=+i;paint()
+      if(source?.classList.contains('zHuaGrid')||source?.classList.contains('zAround'))return jump('zDetail')
+    }
     if(z==='layer')select(r.t,+i)
     if(z==='current')select(kstNow(),4,source?.id==='zTimeline')
     if(z==='step')select(step(b,r,level,+dir),level)
@@ -127,7 +195,7 @@ export function createView(root){
   })
   return {show(chart,isExample,isSaved){
     saved=isSaved
-    if(c===chart&&example===isExample&&get('[data-action=save]')){saveLabel();return}
+    if(c===chart&&example===isExample&&get('[data-action=save]')){saveLabel();activeTab();return}
     c=chart;example=isExample;assumed=undefined
     reset()
   }}

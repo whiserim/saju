@@ -44,6 +44,7 @@ function selectSection(hash){
   // Keep the form, selected periods and scroll positions mounted across sections.
   const returning=$('preview').contains(document.activeElement)
   const purple=active.hash==='#ziwei'
+  document.documentElement.toggleAttribute('data-ziwei',purple)
   $('manseView').hidden=!home
   $('ziweiView').hidden=!purple
   $('birthForm').hidden=!home&&!purple
@@ -138,6 +139,7 @@ function renderChart(){
   syncZiwei()
 }
 function show(a){
+  $('birthForm').classList.remove('zEditing')
   chart=natal(a);fill(chart.a);reset(chart,renderChart)
   $('error').textContent=''
 }
@@ -251,6 +253,8 @@ const ziweiGuide=`<article>
 <p>설날부터 새해로 봅니다. 윤달 1~15일은 해당 월, 16일 이후는 다음 월로 배치하며 음력 날짜는 유지합니다. 유일 달력은 한국 날짜 기준입니다. 양력 2050년 말까지 한국 음력 변환표를 쓰며 2051년 이후는 한국 표준시로 합삭과 중기를 계산한 예측값이어서 실제 발표와 차이가 날 수 있습니다.</p>
 <h3>운과 나이</h3>
 <p>대한은 10년씩 12구간입니다. 첫 대한 전에는 동한을 적용합니다. 대한과 소한 계산에는 태어날 때 1세, 설에 한 살 늘어나는 허세를 씁니다. 표시는 양력 생일 기준 만 나이로, 대한은 기간의 처음과 마지막, 유년은 시작일 기준입니다. 출생 전은 제외합니다.</p>
+<h3>궁별 주성 밝기</h3>
+<p>원과 막대는 별마다 정해진 묘·왕·득·리·평·불·함 일곱 단계의 순서를 표시합니다. 주성이 두 개면 각각 표시합니다. 공궁에는 직접 배치된 주성이 없으므로 대궁의 정보를 따로 보여 줍니다. 궁별 밝기를 합산하거나 길흉 점수로 환산하지 않습니다.</p>
 <h3>궁과 별 읽기</h3>
 <p>궁을 누르면 본궁, 삼합 두 궁, 맞은편 대궁을 함께 봅니다. 협궁은 양옆 두 궁입니다. 주성이 없는 공궁에는 대궁의 주성을 참고로 표시합니다. 묘·왕·득·리·평·불·함은 별의 밝기입니다. 밝기와 육길성·육살성은 별의 속성이며 궁 전체의 길흉을 나타내지 않습니다.</p>
 <p>본명 주성과 생년사화는 고정하고 선택한 운에 따라 궁 이름과 해당 운의 사화·유동성을 겹쳐 표시합니다. 록·권·과·기는 각각 화록·화권·화과·화기입니다. 사화표의 별을 누르면 해당 별의 궁으로 이동합니다.</p>
@@ -301,7 +305,8 @@ $('birthForm').onsubmit=e=>{
   if($('fold').disabled)a.fold=0
   try{
     natal(a);example=false;show(a);$('settings').open=false
-    if(innerWidth<850)$($('ziweiView').hidden?'result':'ziweiView').scrollIntoView({behavior:'smooth'})
+    if(!$('ziweiView').hidden)window.scrollTo({top:0,behavior:'smooth'})
+    else if(innerWidth<850)$('result').scrollIntoView({behavior:'smooth'})
   }catch(e){$('error').textContent=e.message}
 }
 document.addEventListener('click',async e=>{
@@ -310,6 +315,10 @@ document.addEventListener('click',async e=>{
   const {action,index}=el.dataset
   try{
     switch(action){
+      case 'foldBirth':
+        $('birthForm').classList.remove('zEditing')
+        $('ziweiView').querySelector('[data-z=edit]')?.focus({preventScroll:true})
+        break
       case 'theme':setTheme(document.documentElement.dataset.theme!=='dark',true);break
       case 'rename':{
         const savedChart=library[index]
