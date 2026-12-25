@@ -29,6 +29,24 @@ async function syncZiwei(){
     console.error(e)
   }
 }
+let qimen,loadingQimen
+async function syncQimen(){
+  const view=$('qimenView')
+  if(view.hidden)return
+  try{
+    if(!qimen){
+      view.innerHTML='<p class="sheet" role="status">기문국을 계산하고 있습니다.</p>'
+      loadingQimen??=import('./qimen/view.js')
+      const module=await loadingQimen
+      qimen??=module.createQimen(view)
+    }
+    if(!view.hidden)qimen.show(chart,example,library)
+  }catch(e){
+    loadingQimen=null
+    view.innerHTML='<p class="sheet" role="alert">기문국을 불러올 수 없습니다. 새로고침 후 다시 시도해 주세요.</p>'
+    console.error(e)
+  }
+}
 function selectSection(hash){
   const active=sections.find(link=>link.hash===hash)??sections[0]
   const home=active===sections[0]
@@ -47,11 +65,14 @@ function selectSection(hash){
   document.documentElement.toggleAttribute('data-ziwei',purple)
   $('manseView').hidden=!home
   $('ziweiView').hidden=!purple
+  const qi=active.hash==='#qimen'
+  $('qimenView').hidden=!qi
   $('birthForm').hidden=!home&&!purple
-  $('preview').hidden=home||purple
+  $('preview').hidden=home||purple||qi
   $('submitCaption').textContent=purple?'명반 보기':'만세력 보기'
   setState()
   if(purple)syncZiwei()
+  if(qi)syncQimen()
   if(home)revealPeriods()
   if(!$('preview').hidden){
     $('previewTitle').textContent=title+' 준비 중'
@@ -137,6 +158,7 @@ function renderChart(){
   $('result').innerHTML=result(chart,example,saved(chart.a),selectedPeriods())
   syncNaeumTips()
   syncZiwei()
+  syncQimen()
 }
 function show(a){
   $('birthForm').classList.remove('zEditing')
@@ -339,7 +361,7 @@ document.addEventListener('click',async e=>{
         if(active){chart.a=next;$('nickname').value=next.name??'';renderChart()}
         list();break
       }
-      case 'guide':dialog('계산 기준',$('ziweiView').hidden?guide:ziweiGuide);break
+      case 'guide':dialog('계산 기준',!$('qimenView').hidden?(qimen?.method??'기문국을 불러오고 있습니다.'):$('ziweiView').hidden?guide:ziweiGuide);break
       case 'pairReading':{
         const slot=selectedPeriods()[+el.dataset.slot]
         dialog(slot.name+'과 원국의 관계',readingDetail(chart,slot,+el.dataset.pillar,selectedPeriods()))
@@ -350,7 +372,7 @@ document.addEventListener('click',async e=>{
       case 'library':list();break
       case 'compare':case 'versus':compare(index);break
       case 'load':
-        if(!$('preview').hidden){
+        if(!$('preview').hidden||!$('qimenView').hidden){
           location.hash=sections[0].hash
           selectSection(location.hash)
         }

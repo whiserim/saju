@@ -1,0 +1,244 @@
+/* Hourly directions */
+#qimenView{--green:#007062;--warn:#a5452b;--blue:#135eb6;--fill:linear-gradient(160deg,#2796fb,#115dce 75%);word-break:keep-all;overflow-wrap:anywhere}
+[data-theme=dark] #qimenView{--green:#72e2ca;--warn:#ffab91;--blue:#92cdff;--fill:linear-gradient(155deg,#2178cd,#194b99 80%)}
+#qimenView [data-grade="0"]{--tone:#8d5d00}
+#qimenView [data-grade="1"]{--tone:#13713b}
+#qimenView [data-grade="2"]{--tone:var(--green)}
+#qimenView [data-grade="3"]{--tone:#50617d}
+#qimenView [data-grade="4"]{--tone:#a64e0b}
+#qimenView [data-grade="5"]{--tone:#b5304d}
+#qimenView [data-grade="6"]{--tone:#98275b}
+[data-theme=dark] #qimenView [data-grade="0"]{--tone:#ffdc89}
+[data-theme=dark] #qimenView [data-grade="1"]{--tone:#84eaaa}
+[data-theme=dark] #qimenView [data-grade="3"]{--tone:#c6d5ed}
+[data-theme=dark] #qimenView [data-grade="4"]{--tone:#ffb77b}
+[data-theme=dark] #qimenView [data-grade="5"]{--tone:#ff97a4}
+[data-theme=dark] #qimenView [data-grade="6"]{--tone:#ffa9da}
+#qimenView :is(button,input,select,summary,a):focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+#qimenView button{font-weight:620}
+#qimenView button:disabled{opacity:.34}
+#qimenView :is(h2,h3){margin:0;line-height:1.42}
+#qimenView .qTools{background:linear-gradient(140deg,var(--glaze),transparent 48% 82%,var(--glaze)),var(--glass);padding:20px 24px}
+#qimenView .qRow,.qFields,.qSwitch,.qDates,.qProfile,.qInspect,.qHeadline,.qExtremes,.qActivities button,.qHits button,.qPillars{
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap
+}
+#qimenView .qRow,.qActivities button,.qExtremes{justify-content:space-between}
+.qRow>span,.qProfile>span,.qNote,.qBottom{font-size:13px;line-height:1.65;color:var(--muted)}
+#qimenView .qNote{margin:6px 0}
+.qSwitch{gap:3px;border-radius:25px;padding:4px;background:var(--well);border:1px solid var(--line);box-shadow:inset 0 1px 4px #00255e15;flex-wrap:nowrap}
+.qSwitch button,.qDates button,.qCompass .qRow button,.qInspect button,#qFind button{border-radius:25px;font-size:14px;min-height:36px;padding:7px 16px}
+.qSwitch button{color:var(--muted)}
+.qSwitch button[aria-pressed=true],.qDates button,.qCompass .qRow button{color:var(--blue);background:var(--control);box-shadow:var(--button-shadow)}
+.qSwitch button[aria-pressed=true]{background:linear-gradient(165deg,var(--glaze),transparent),var(--panel)}
+.qSwitch button:not([aria-pressed=true]):hover,.qCompass .qRow button:hover,.qDates button:hover{color:var(--blue);background:var(--sub)}
+.qDates{gap:5px}
+.qDates button{min-width:36px;padding:6px}
+.qDates .qNow{padding-inline:13px;margin-left:5px}
+#qimenView :is(select,input:not([type=checkbox])){
+ color:var(--ink);height:41px;min-width:0;font-size:14px;letter-spacing:0;padding:0 11px;background:var(--input);border-radius:13px;
+ border:1px solid var(--edge);box-shadow:inset 0 1px 4px #04234e0c
+}
+#qimenView option{color:var(--ink);background:var(--panel)}
+#qimenView label:not(.glassSwitch){display:grid;gap:5px;font-size:13px;color:var(--muted);min-width:0}
+#qimenView select{margin:0}
+#qimenView .qFields{margin-top:15px;border-top:1px solid var(--line);padding-top:13px;display:grid;grid-template-columns:1.3fr 1fr auto auto;gap:16px;align-items:end}
+.qFields .glassSwitch{padding-inline:7px}
+.qFields .qSwitch{padding:3px}
+.qFields .qSwitch button{font-size:13px;min-height:33px}
+.qProfile{justify-content:space-between;border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.qProfile label{flex:1;min-width:min(330px,100%)!important}
+.qProfile a,.qLinks a,.qLink{font-size:14px;color:var(--blue,var(--teal))}
+.qProfile a{display:inline-flex;align-items:center}
+#qError:not(:empty){color:var(--warn);font-weight:600;margin-top:12px}
+.qOverview{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:clamp(18px,3vw,50px)}
+.qStamp{font-size:13px;color:var(--muted);margin-bottom:9px}
+#qimenView .qIntro h2{font-size:clamp(20px,2vw,25px)}
+.qIntro h2 span{font-size:.75em;font-weight:570;color:var(--muted)}
+.qHeadline{gap:22px;margin:11px 0 16px}
+.qHeadline>strong{font-size:58px;letter-spacing:-.07em;font-weight:700;line-height:1.05;color:var(--tone)}
+.qHeadline small{margin-left:4px;font-size:21px}
+.qHeadline b{display:block;color:var(--tone);font-size:21px}
+.qHeadline span{font-size:14px;font-weight:600}
+.qLevel{display:flex;gap:4px;text-align:center}
+.qLevel span{flex:1;font-size:12px;color:var(--muted);padding-top:6px;position:relative}
+.qLevel span:before{content:'';height:5px;border-radius:6px;background:var(--tone);position:absolute;inset:0 0 auto;opacity:.24}
+.qLevel .on{font-weight:740;color:var(--tone)}
+.qLevel .on:before{opacity:1;height:7px;top:-1px;box-shadow:0 1px 6px color-mix(in srgb,var(--tone) 25%,transparent)}
+.qPersonal,.qAction,.qMath,.qWarning{border-radius:14px;padding:12px 15px;background:var(--sub);font-size:14px;line-height:1.65;margin-top:12px}
+.qPersonal b,.qAction b{margin-right:6px;color:var(--blue)}
+.qWarning{color:var(--warn)}
+.qPlain>div{padding-top:14px;font-size:14px}
+.qPlain p,.qPersonal p,.qDetail p,.qDetail li,.qDetail dd{margin:5px 0;color:var(--muted);font-size:14px;line-height:1.75}
+.qPill{display:inline-block;border-radius:8px;color:var(--muted);padding:2px 8px;background:var(--well);font-weight:670;margin-right:8px;font-size:12px}
+.qPill[data-way="1"]{background:color-mix(in srgb,var(--green) 11%,transparent);color:var(--green)}
+.qPill[data-way="-1"]{background:color-mix(in srgb,var(--warn) 11%,transparent);color:var(--warn)}
+.qInspect{margin-top:16px}
+.qInspect .qLink{padding-inline:6px}
+.qLater{margin-top:10px;padding:4px 0;color:var(--blue);font-size:13px;white-space:normal;text-align:left;flex-wrap:wrap}
+.qPlain .qBalance{font-size:13px;margin:8px 0 0;color:var(--ink)}
+.qFuture{grid-column:1/-1;font-size:13px}
+#qimenView .qMain{min-height:41px;background:var(--fill);box-shadow:inset 0 1px 1px #fff8,0 3px 7px #003c852e;color:white;padding-inline:19px}
+.qMain:hover{filter:brightness(1.1)}
+.qCompass{background:linear-gradient(145deg,var(--glaze),transparent 70%),var(--sub);border-radius:24px;border:1px solid var(--line);padding:18px}
+.qCompass .qRow button{font-size:12px;min-height:30px;padding:4px 10px}
+.qCompass .qRow button[aria-pressed=true]{color:var(--green)}
+#qimenView .qCompass .qNote{text-align:center;margin:13px 0 0}
+.qDial{
+ position:relative;isolation:isolate;width:min(100%,335px);aspect-ratio:1;margin:15px auto 0;border-radius:50%;
+ background:radial-gradient(circle at 48% 41%,#407b99 1%,#1a4964 36%,#102f4f 61%,#0a203b 68%,#558095 69%,#122d46 70%,#162a3a 72%);
+ box-shadow:inset 0 2px 3px #fff8,inset 0 -4px 9px #020d1f8a,0 4px 16px #06223a40;container-type:inline-size
+}
+.qRings,.qRings:before,.qRings:after,.qHub,.qNeedle{position:absolute;border-radius:50%;pointer-events:none}
+.qRings{inset:3%;border:1px solid #e1c89796;background:repeating-conic-gradient(#e2dfc78c 0 .45deg,transparent .45deg 3deg);mask:radial-gradient(circle,transparent 65%,black 65%)}
+.qDial:before{content:'';position:absolute;inset:19%;border-radius:50%;border:1px solid #e8d5a683;background:repeating-conic-gradient(from 22.5deg,#d4e6fc59 0 .65deg,transparent .65deg 45deg);box-shadow:0 0 0 6px #ffffff06,inset 0 0 0 6px #ffffff06}
+.qNeedle{inset:21%;transform:rotate(var(--angle));background:linear-gradient(90deg,#c78936 50%,#fff0b0 50%);clip-path:polygon(50% 0,59% 50%,50% 96%,41% 50%)}
+.qNeedle:after{content:'';position:absolute;inset:50% 0 0;background:#82acc7}
+.qHub{inset:35%;display:grid;place-content:center;text-align:center;color:#dbebfa;background:linear-gradient(155deg,#315371,#142b41);border:1px solid #d9bc80;box-shadow:0 3px 8px #00172f73,inset 0 1px 3px #ffffff36;font-size:13px}
+.qHub b{font-size:clamp(16px,7cqw,24px);font-family:var(--serif);color:#ffe5af}
+.qDial button{
+ position:absolute;translate:-50% -50%;border-radius:50%;width:17.8%;aspect-ratio:1;display:grid;place-content:center;gap:0;
+ font-size:clamp(11px,4cqw,14px);line-height:1.2;color:#edf7ff;background:linear-gradient(145deg,#adcde234,#0d253380),#173a53;
+ border:1px solid #e6f9ff4f;box-shadow:0 2px 4px #0c192d54,inset 0 1px 2px #fff4;padding:0
+}
+.qDial button b{font-size:clamp(14px,5.7cqw,21px);color:#ffe9bc}
+.qDial button:is(:hover,[aria-pressed=true]){border-color:#ffedb7;background:linear-gradient(155deg,#fff9df,#edc68a);box-shadow:0 0 16px #ffe59f5c,inset 0 2px 3px #fff9;color:#4f3413}
+.qDial button:is(:hover,[aria-pressed=true]) b{color:#172d48}
+#qimenView .qMore{padding-block:5px}
+.qDetail{padding:0 2px;scroll-margin-top:10px}
+.qDetail+.qDetail{border-top:1px solid var(--line)}
+.qDetail[open]{padding-bottom:18px}
+.qDetail summary{width:100%;color:var(--blue);font-size:15px;padding:16px 0;justify-content:space-between;align-items:center;font-weight:650}
+.qDetail summary:after{content:'+';font-size:20px;line-height:1;margin-right:6px}
+.qDetail[open] summary:after{content:'−'}
+#qimenView .qDetail h3{margin:18px 0 8px}
+.qDetail dl{margin:8px 0}
+.qDetail dt{font-size:14px;font-weight:700}
+.qDetail dd{margin:3px 0 14px}
+.qDetail ol{padding-left:22px}
+.qDetail .qReasons{list-style:none;display:grid;padding:0;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}
+.qReasons li{margin:0;background:var(--sub);border:1px solid var(--line);border-radius:16px;padding:14px}
+.qReasons li>.qRow{margin-bottom:7px;color:var(--ink)}
+.qReasons strong{color:var(--ink)}
+.qReasons small{color:var(--blue);font-size:13px}
+.qMath{font-weight:600;font-variant-numeric:tabular-nums}
+.qMath strong{color:var(--blue)}
+.qBoard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:var(--well);border-radius:20px;padding:7px}
+.qBoard button,.qMiddle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;white-space:normal;line-height:1.4;border-radius:14px;padding:13px 3px;border:1px solid var(--line);background:var(--panel);text-align:center}
+.qMiddle{background:none;color:var(--muted)}
+.qBoard small{font-size:13px;color:var(--muted)}
+.qBoard strong,.qScore{color:var(--tone)}
+.qBoard .qFlags{color:var(--blue)}
+.qPillars{gap:8px 20px;margin:13px 0;font-size:14px}
+.qPillars b{font-size:17px}
+.qScroll{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+.qBars{display:grid;grid-template-columns:repeat(var(--cols),minmax(54px,1fr));gap:3px;padding:5px 2px;background:linear-gradient(transparent 49%,var(--line) 50%,transparent 51%) 0 35px/100% 44px}
+.qBars button{flex-direction:column;gap:2px;border-radius:11px;border:1px solid transparent;padding:28px 0 9px}
+.qBar{height:134px;display:flex;align-items:flex-end;width:49%;margin-bottom:5px}
+.qBar i{background:linear-gradient(color-mix(in srgb,var(--tone) 90%,white),color-mix(in srgb,var(--tone) 40%,transparent));display:block;position:relative;width:100%;border-radius:7px 7px 2px 2px;font-style:normal;min-height:1px}
+.qBar b{position:absolute;top:-25px;color:var(--tone);left:0;width:100%;font-size:15px}
+.qBars strong{font-size:13px}
+.qBars small{font-size:12px;color:var(--muted)}
+.qExtremes{margin-top:14px;gap:7px}
+.qExtremes button{flex:1;background:var(--sub);font-size:13px;border-radius:15px;padding:11px}
+.qPicks{font-size:14px;background:var(--sub);border-radius:12px;padding:11px}
+.qPicks b{color:var(--green);margin-right:6px}
+.qPicks b+b{color:var(--warn)}
+.qActivities>div{margin-top:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.qActivities button,.qHits button,.qMonth button{font-size:14px;border:1px solid var(--line);background:var(--sub);border-radius:14px;padding:12px}
+.qActivities small{color:var(--muted);margin-right:auto}
+#qimenView :is(.qBars,.qBoard,.qActivities,.qMonth,.qHits,.qExtremes) button:is(:hover,[aria-pressed=true]){
+ background:color-mix(in srgb,var(--blue) 9%,var(--panel));box-shadow:inset 0 0 0 1.5px var(--blue);color:var(--ink)
+}
+.qMonth{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin:16px 0 10px}
+.qMonth>b{font-size:13px;color:var(--muted)}
+.qMonth button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;background:color-mix(in srgb,var(--tone) 7%,var(--panel))}
+.qMonth button>span{align-self:flex-start;padding-left:8px}
+.qMonth button[aria-current] span{color:var(--blue)}
+.qMonth strong{font-size:21px;color:var(--tone)}
+.qMonth small{font-size:12px;white-space:normal;color:var(--muted)}
+.qMonth strong small{color:inherit}
+#qFind{display:grid;grid-template-columns:1.25fr 1.25fr repeat(2,1fr) .9fr auto;align-items:end;gap:11px;margin:15px 0}
+#qResults{border-top:1px solid var(--line);padding-top:15px}
+.qHits{display:grid;gap:8px;margin-top:12px}
+.qHits button{display:grid;grid-template-columns:36px 1.5fr 1.3fr 1fr 1.1fr 22px;text-align:left}
+.qHits i{font-style:normal;background:var(--well);border-radius:50%;padding:5px;text-align:center;color:var(--blue)}
+.qHits button:first-child{background:var(--tint)}
+.qBottom{text-align:center;margin:18px}
+@media(max-width:970px){
+ #qimenView .qFields{grid-template-columns:1fr 1fr auto;gap:9px}
+ .qFields .glassSwitch{grid-column:3;grid-row:1;align-self:end}
+ .qCompass{padding:12px}
+ .qOverview{grid-template-columns:1.3fr 1fr;gap:18px}
+ .qActivities>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #qFind{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ #qimenView .qTools{padding:14px}
+ .qTools>.qRow{gap:13px}
+ .qOverview{grid-template-columns:1fr}
+ .qCompass{display:grid;justify-items:center}
+ .qCompass>.qRow{width:100%}
+ .qDial{width:min(100%,300px)}
+ .qDetail .qReasons{grid-template-columns:1fr}
+ .qIntro h2{line-height:1.6}
+ .qActivities button{font-size:13px;gap:4px}
+ .qPicks{line-height:1.9}
+}
+@media(max-width:660px){
+ #qimenView .qFields{grid-template-columns:1fr 1fr;align-items:center}
+ .qFields .glassSwitch{grid-column:2;grid-row:2;justify-self:end}
+ .qSwitch{justify-content:center}
+ .qSwitch button{font-size:13px;padding:7px 11px}
+ .qTools>.qRow>.qSwitch{width:100%}
+ .qTools>.qRow>.qSwitch button{flex:1}
+ .qFields .qSwitch button{padding:6px 9px;font-size:12px}
+ .qDates{width:100%;justify-content:center}
+ .qDates button{min-width:29px;padding:4px}
+ #qimenView .qDates input{padding:0 4px;font-size:13px;height:36px}
+ .qDates .qNow{font-size:12px;margin-left:0;padding-inline:9px}
+ .qDates .qNow svg{display:none}
+ .qHeadline>strong{font-size:50px}
+ .qHeadline{gap:15px}
+ .qMonth{gap:2px}
+ .qMonth button{font-size:11px;white-space:normal;border-radius:8px;gap:1px}
+ .qMonth button>span{align-self:center;padding:0}
+ .qMonth small,.qMonth strong small{display:block;font-size:10px;line-height:1.4}
+ .qMonth strong{font-size:15px}
+ .qBoard{padding:4px;gap:3px;border-radius:14px}
+ .qBoard button,.qMiddle{font-size:12px;min-width:0;padding:10px 3px;gap:4px;border-radius:10px}
+ .qBoard small{font-size:11px}
+ #qFind{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qHits button{grid-template-columns:28px 1fr auto;gap:5px 9px;font-size:13px}
+ .qHits i{grid-row:span 2}
+ .qHits button>span:first-of-type{grid-column:2;grid-row:2}
+ .qHits button>span:last-of-type{grid-column:3;grid-row:1}
+ .qHits svg{display:none}
+}
+@media(max-width:520px){
+ .qActivities>div{grid-template-columns:1fr}
+ .qInspect{gap:4px}
+ .qInspect button,#qimenView .qInspect .qMain{font-size:12px;padding-inline:7px}
+ .qSwitch button,.qDates button{padding-inline:6px}
+ .qFields .qSwitch button{font-size:11px;padding-inline:6px}
+ #qimenView .qTools{padding:12px 9px}
+ #qimenView .qDates{display:grid;grid-template-columns:26px minmax(0,1.3fr) minmax(0,1fr) 26px 43px;gap:3px}
+ #qimenView .qDates:has(#qMonth){display:flex}
+ #qimenView .qDates button{min-width:0;padding-inline:3px}
+ #qimenView .qDates input{font-size:12px;width:100%;padding:0 1px}
+ #qimenView .qDates #qMonth{width:48%}
+ #qimenView .qDates input::-webkit-calendar-picker-indicator{padding:0;margin:0}
+ .qNote,.qStamp,.qBottom{font-size:12px}
+ .qExtremes{display:grid;grid-template-columns:1fr}
+ #qimenView .qCompass .qNote{max-width:270px}
+ #qimenView .qFields select{padding:0 6px;font-size:13px}
+ .qProfile a{font-size:13px}
+ .qPlain p,.qPersonal p,.qDetail p,.qDetail li,.qDetail dd{font-size:13px}
+}
+@media(max-width:358px){
+ .qFields .qSwitch button{padding-inline:4px}
+ .qFields .glassSwitch{font-size:12px;gap:3px;padding:0}
+ #qimenView .qDates{grid-template-columns:26px minmax(0,1.3fr) minmax(0,1fr) 26px}
+ .qDates .qNow{grid-column:1/-1}
+ #qimenView #qFind input{padding-inline:3px;font-size:12px}
+ .qHits button{font-size:12px}
+}

@@ -6,7 +6,7 @@ const out=(name,str)=>fs.writeFileSync('dist/'+name,str)
 fs.mkdirSync('dist/fonts',{recursive:true})
 const opts={entryPoints:{app:'src/main.js'},bundle:true,format:'esm',splitting:true,platform:'browser',target:'es2022',outdir:'dist',minify:true,legalComments:'none',plugins:[koreanDates]}
 for(const name of ['index.html','theme.js','style.css','favicon.ico','site.webmanifest','yunha-geumsu.webp'])fs.copyFileSync('src/'+name,'dist/'+name)
-out('style.css',read('src/style.css')+'\n'+read('src/ziwei/style.css'))
+out('style.css',read('src/style.css')+'\n'+read('src/ziwei/style.css')+'\n'+read('src/qimen/style.css'))
 fs.cpSync('src/icons','dist/icons',{recursive:true})
 const sans='node_modules/@fontsource-variable/noto-sans-kr',serif='node_modules/@fontsource/noto-serif-kr'
 let fontCSS=''
