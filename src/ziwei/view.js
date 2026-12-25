@@ -2,6 +2,7 @@ import {dateStr,kstNow,parts} from '../calendar.js'
 import {icon,lunarText,ageText} from '../chart.js'
 import {board,reading,step,hourLabel,levels,floorDay,neighbours} from './engine.js'
 import {plate,nameAt,comparison,detail} from './plate.js'
+import {scoreChart} from './score.js'
 import {birthSummary,copyText,facts,headline} from './profile.js'
 import {timeline,controls} from './timeline.js'
 
@@ -22,7 +23,7 @@ function status({b,r,level,focus,outside}){
     ${b.c.a.unknown?`<span class="tag">${hourLabel(b.hour)} 가정</span>`:''}`
 }
 export function createView(root){
-  const settings={trine:true,misc:false,han:true}
+  const settings={trine:true,misc:false,han:true,score:true}
   try{
     const previous=JSON.parse(localStorage.getItem('yunha.ziwei.display')||'{}')
     for(const k of Object.keys(settings))if(typeof previous[k]==='boolean')settings[k]=previous[k]
@@ -61,6 +62,7 @@ export function createView(root){
   }
   function reset(){
     ctx.b=board(c,assumed)
+    ctx.scores=ctx.b?scoreChart(ctx.b):null
     const today=floorDay(kstNow())
     ctx.outside=ctx.b&&(today<ctx.b.min||today>ctx.b.max)
     ctx.level=0
@@ -96,7 +98,8 @@ export function createView(root){
     const zoom=get('[data-z=zoom]')
     zoom.setAttribute('aria-pressed',String(ctx.expanded))
     zoom.innerHTML=ctx.expanded?icon('shrink')+'기본 크기':icon('expand')+'명반 확대'
-    const view={...ctx,layer:ctx.r.layers[ctx.level],rel:neighbours(ctx.focus)}
+    const view={...ctx,layer:ctx.r.layers[ctx.level],rel:neighbours(ctx.focus),
+      scoring:ctx.level===0&&settings.score,audit:get('.zAuditBox')?.open}
     get('.zStatus').innerHTML=status(view)
     get('#zBoard').innerHTML=plate(view)
     get('#zComparison').innerHTML=comparison(view)
@@ -129,11 +132,25 @@ export function createView(root){
       }
     })
   }
+  function remember(key,value){
+    settings[key]=value
+    try{localStorage.setItem('yunha.ziwei.display',JSON.stringify(settings))}catch{}
+  }
+  root.addEventListener('toggle',e=>{
+    if(!e.target.classList?.contains('zBreak'))return
+    const control=get('[data-z=unfold]')
+    if(control)control.textContent=get('.zBreak:not([open])')?'모두 펼치기':'모두 접기'
+  },true)
   root.addEventListener('change',e=>{
     const el=e.target,key=el.dataset.opt
+    if(el.id==='zScorePick'){
+      ctx.focus=Number(el.value)
+      paint()
+      get('#zScorePick').focus({preventScroll:true})
+      return
+    }
     if(key){
-      settings[key]=el.checked
-      try{localStorage.setItem('yunha.ziwei.display',JSON.stringify(settings))}catch{}
+      remember(key,el.checked)
       paint()
     }else if(el.id==='zDate'&&el.value&&el.validity.valid){
       select(el.valueAsNumber,4,true)
@@ -156,6 +173,28 @@ export function createView(root){
       return
     }
     if(z==='jump')return jump(el.dataset.to)
+    if(z==='metric'){
+      remember('score',i==='1')
+      paint()
+      if(keyboard)get('.zMetric [aria-pressed=true]').focus({preventScroll:true})
+      return
+    }
+    if(z==='audit'){
+      get('.zAuditBox').open=true
+      return jump('zEvidence')
+    }
+    if(z==='lifeRules'){
+      ctx.focus=b.soul
+      paint()
+      return jump('zEvidence')
+    }
+    if(z==='unfold'){
+      const items=[...root.querySelectorAll('.zBreak')]
+      const open=items.some(row=>!row.open)
+      items.forEach(row=>{row.open=open})
+      el.textContent=open?'모두 접기':'모두 펼치기'
+      return
+    }
     if(z==='zoom'){ctx.expanded=!ctx.expanded;paint()}
     if(z==='all'){ctx.all=!ctx.all;paint()}
     if(z==='reason'){ctx.reason=!ctx.reason;paint()}

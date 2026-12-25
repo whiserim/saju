@@ -593,3 +593,125 @@ html[data-ziwei] #zHero{display:block;color:#fff;min-height:126px;text-shadow:0 
  .zPanelHead h2{font-size:16px}
  .zPanelHead [data-z=copy] svg{display:none}
 }
+
+/* Natal-only score and the calculation behind each number. */
+#ziweiView [data-grade=gold]{--ring:#926001}
+#ziweiView [data-grade=jade]{--ring:#107646}
+#ziweiView [data-grade=aqua]{--ring:#00746f}
+#ziweiView [data-grade=slate]{--ring:#59687e}
+#ziweiView [data-grade=amber]{--ring:#aa4d08}
+#ziweiView [data-grade=rose]{--ring:#b02c42}
+#ziweiView [data-grade=plum]{--ring:#933169}
+[data-theme=dark] #ziweiView [data-grade=gold]{--ring:#ffda86}
+[data-theme=dark] #ziweiView [data-grade=jade]{--ring:#78ecab}
+[data-theme=dark] #ziweiView [data-grade=aqua]{--ring:#67e4dc}
+[data-theme=dark] #ziweiView [data-grade=slate]{--ring:#bac9dd}
+[data-theme=dark] #ziweiView [data-grade=amber]{--ring:#ffb579}
+[data-theme=dark] #ziweiView [data-grade=rose]{--ring:#ff91a2}
+[data-theme=dark] #ziweiView [data-grade=plum]{--ring:#f8a5e1}
+.zMetric{display:flex;align-items:center;margin-right:auto;background:var(--well);border-radius:22px;box-shadow:inset 0 1px 3px #04122b19;padding:3px}
+.zMetric button{padding:7px clamp(8px,1vw,16px);font-weight:620}
+.zMetric button[aria-pressed=true]{color:var(--z-blue);background:var(--panel);box-shadow:0 2px 6px #08214f20,inset 0 1px 1px var(--rim)}
+.zScoreGraph{margin:12px 0 6px}
+.zScoreGraph .zWheel svg{stroke-width:9}
+.zScoreGraph .zWheel b{font:670 clamp(28px,3.35vw,48px)/1.18 var(--ui);letter-spacing:-.04em}
+.zScoreGraph .zWheel small{font-size:14px;font-weight:650;color:var(--ring)}
+.zScoreGraph .zRanks button{grid-template-columns:auto 1fr 24px;gap:7px}
+.zScoreGraph .zRanks b{font:650 14px var(--ui);font-variant-numeric:tabular-nums;color:var(--ring)}
+.zScoreGraph .zBars>span,.zScoreGraph .zBars i{height:6px}
+.zScoreGraph .zRanks [aria-pressed=true]{background:color-mix(in srgb,var(--ring) 10%,var(--panel));color:var(--ring)}
+.zHouseFoot .zScoreBadge,.zGradeScale span{
+  font-variant-numeric:tabular-nums;font-weight:720;font-size:12px;
+  color:var(--ring);background:color-mix(in srgb,var(--ring) 11%,var(--panel));
+  padding:2px 6px;border-radius:7px
+}
+#ziweiView:not(.zFull) .zHouseFoot .zScoreBadge{margin-right:5px}
+.zFull .zHouseFoot{flex-wrap:wrap}
+.zScoreSummary{display:grid;gap:9px;margin:10px 0 14px}
+.zBalance,.zFlags,.zGradeScale{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.zBalance{font-size:13px;color:var(--muted);gap:5px 15px}
+.zBalance b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+#ziweiView .plus{color:var(--z-sea)}
+#ziweiView .minus{color:var(--z-rose)}
+#ziweiView .zero{color:var(--muted)}
+.zFlags span,.zMixed{font-size:12px;padding:3px 8px;font-weight:620;border-radius:7px;background:color-mix(in srgb,currentColor 9%,var(--panel))}
+.zMixed{color:var(--z-violet)}
+.zScoreSummary button{color:var(--z-blue);border:1px solid var(--z-line);background:linear-gradient(150deg,var(--glaze),transparent),var(--z-soft);box-shadow:inset 0 1px 1px var(--rim);padding:10px 15px;gap:7px;font-size:14px}
+.zScoreSummary button:hover{border-color:var(--z-blue);box-shadow:inset 0 1px 1px var(--rim),0 3px 10px var(--z-line)}
+.zScoreSummary p{font-size:12px;color:var(--muted);text-align:center}
+.zScoreSummary button svg{width:15px;height:15px}
+.zAuditBox{border-top:1px solid var(--line);margin-top:18px}
+.zAuditBox summary{cursor:pointer;display:flex;width:100%;align-items:center;color:var(--ink);padding:13px 2px;font-size:14px;font-weight:600;gap:8px}
+.zAuditBox summary:after{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 5px 4px auto;color:var(--muted)}
+.zAuditBox summary:hover,.zAuditBox>summary,.zAuditBox a{color:var(--z-blue)}
+.zAuditBox[open]>summary:after,.zAuditBox details[open]>summary:after{transform:rotate(225deg);margin-block:4px 0}
+.zAuditBox:not([open])>summary{padding-bottom:0}
+.zAuditBox details{margin:0;border-top:1px solid var(--line)}
+#zEvidence{scroll-margin-top:57px;line-height:1.62;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#zEvidence:focus{outline:none}
+#zEvidence p,#zEvidence small{color:var(--muted);font-weight:460;font-size:13px;line-height:1.65}
+#zEvidence .zReason{color:var(--z-copper)}
+.zAuditHead,.zRuleCard>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.zAuditHead{min-height:38px;margin-bottom:7px}
+.zAuditHead h3{font-size:19px}
+.zAuditHead h4{font-size:16px;margin:0}
+.zAuditHead button,.zAuditHead small{margin-left:auto}
+.zAuditHead button{font-size:13px;padding:6px 11px;color:var(--z-blue);background:var(--z-soft);gap:5px}
+.zAuditHead button:hover{box-shadow:0 0 0 1px var(--z-blue)}
+#zScorePick{width:auto;margin:0;padding:0 10px;height:36px;font-size:14px;background:var(--well);color:var(--ink);border:1px solid var(--edge);border-radius:13px}
+.zEquation{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;border-radius:16px;padding:17px 21px;margin:10px 0;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--ring) 11%,var(--panel)),var(--z-bg));border:1px solid color-mix(in srgb,var(--ring) 24%,transparent)}
+.zEquation strong:first-of-type{display:block;font-size:24px;color:var(--ring);letter-spacing:-.04em}
+.zEquation b{font-size:16px;word-spacing:4px}
+.zAuditColumns{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(20px,4vw,55px);margin-top:18px}
+.zBreak summary span{font-weight:630;color:inherit;margin:0 auto 0 0}
+.zBreak summary:after{margin-left:8px}
+.zAmount{font-size:15px;white-space:nowrap}
+.zLines,.zRuleCard{font-size:14px;background:var(--sub);padding:12px 15px;border-radius:13px;margin-bottom:12px}
+.zLines>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.zLines>div+div{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.zLines small{display:block}
+.zGuideLine{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.zPartial{margin-top:10px;text-align:right}
+.zSeeLife{font-size:13px;margin:0 0 12px;padding:8px 12px;gap:4px;color:var(--z-blue);background:var(--z-soft)}
+.zRuleCard{margin-top:10px}
+.zRuleCard b span{font:600 13px var(--serif);color:var(--muted)}
+.zRuleCard strong{font-size:13px;margin-left:auto}
+.zRuleCard p,.zPolicy p{margin-top:6px}
+.zRuleCard ul{list-style:none;margin:8px 0;padding:0}
+.zRuleCard li{font-size:13px;margin:3px 0}
+.zRuleCard li span{font-weight:630;margin-right:5px;color:var(--z-sea)}
+.zRuleCard li.miss span{color:var(--z-copper)}
+.zRuleCard small{display:block;margin-top:6px}
+.zNoMatch{margin:12px 0}
+.zRefs{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:1100px){
+ .zMetric button,.zCompare .zPanelHead [data-z=all]{padding-inline:7px;font-size:12px}
+ .zBalance{gap:6px 10px}
+ #ziweiView:not(.zFull) .zHouseFoot .zScoreBadge{padding:1px 4px;font-size:11px;margin-right:3px}
+}
+@media(max-width:760px){
+ .zAuditColumns{grid-template-columns:1fr}
+ .zAuditHead h3{font-size:17px}
+ #zEvidence{scroll-margin-top:49px}
+ .zEquation,.zRuleCard,.zLines{padding:12px}
+ .zScoreGraph .zWheel b{font-size:29px}
+ .zScoreGraph .zWheel small{font-size:12px}
+ .zEquation strong:first-of-type{font-size:21px}
+}
+@media(max-width:510px){
+ #ziweiView:not(.zFull) .zHouseFoot:has(.zScoreBadge){flex-direction:column;align-items:flex-start;gap:2px}
+ .zMetric button,.zCompare .zPanelHead [data-z=all]{font-size:12px;padding:6px 8px}
+ .zScoreGraph .zWheel b{font-size:27px}
+ .zAuditHead h3{width:100%}
+ #zScorePick{font-size:13px;padding:0 6px}
+ .zBalance{gap:4px 9px}
+ .zBalance b{font-size:14px}
+}
+@media(max-width:380px){
+ .zMetric button,.zCompare .zPanelHead [data-z=all]{padding-inline:5px}
+ .zScoreGraph .zRanks button{font-size:12px;gap:4px;padding-inline:4px}
+ .zScoreGraph .zWheel small{font-size:11px}
+ .zScoreGraph .zWheel b{font-size:24px}
+ .zScoreGraph .zRanks b{font-size:12px}
+}
