@@ -828,3 +828,95 @@ html[data-ziwei] #zHero{display:block;color:#fff;min-height:126px;text-shadow:0 
  .zDecTable :is(td,th){padding:7px 5px}
  .zDecTable td:first-child button{font-size:11px;padding:3px}
 }
+
+/* Each column covers its lunar decade. The score axis stays in place on mobile. */
+.zTrend{
+ --h:244px;--foot:55px;--curve:#1873c7;--today:#b45b17;
+ border:1px solid var(--line);border-radius:20px;overflow:hidden;container-type:inline-size;
+ background:linear-gradient(152deg,var(--glaze),transparent 75%),var(--z-bg);box-shadow:inset 0 1px 1px var(--rim)
+}
+[data-theme=dark] .zTrend{--curve:#7fc8ff;--today:#ffcb77}
+.zTrendTop{display:flex;align-items:center;justify-content:space-between;padding:16px 21px 14px;gap:10px;min-height:79px}
+.zTrendReadout>div:not([hidden]){display:flex;gap:3px 12px;align-items:baseline;flex-wrap:wrap}
+.zTrendReadout strong{font-size:19px;letter-spacing:-.025em;color:var(--ring)}
+.zTrendReadout b{font-size:13px;color:var(--ink);font-weight:600}
+.zTrendReadout span{width:100%;color:var(--muted);font-size:13px}
+.zTrendReadout.zPreview b:before{content:'미리보기 · ';color:var(--z-blue)}
+.zTrendTop button{gap:6px;padding:8px 13px;font-size:13px;border-radius:22px;border:1px solid var(--line);box-shadow:var(--button-shadow);background:var(--control);white-space:nowrap}
+.zTrendTop button svg{color:var(--today)}
+.zTrendTop button:hover{border-color:var(--today);color:var(--today)}
+.zTrendBody{display:grid;grid-template-columns:64px minmax(0,1fr);margin-right:15px}
+.zTrendAxis,.zTrendGrid{height:var(--h);position:relative;margin-bottom:var(--foot)}
+.zTrendGrid{min-width:884px;isolation:isolate}
+.zTrendBands,.zTrendLine,.zTrendMini svg{position:absolute;inset:0;height:100%;width:100%;pointer-events:none}
+.zTrendLine,.zTrendMini svg{color:var(--curve);overflow:visible}
+.zTrendAxis>div,.zTrendBands>div{width:100%;position:absolute;left:0}
+.zTrendBands>div{background:color-mix(in srgb,var(--ring) 5%,transparent);border-top:1px solid color-mix(in srgb,var(--ring) 15%,transparent)}
+.zTrendBands>div:first-child{border-radius:10px 10px 0 0}
+.zTrendBands>div:last-child{border-bottom:1px solid var(--line)}
+.zTrendBands :is(b,span){display:none}
+.zTrendAxis b{font-size:12px;color:var(--ring);font-weight:650;position:absolute;top:50%;right:28px;transform:translateY(-50%)}
+.zTrendAxis span{font-size:10px;color:var(--muted);position:absolute;bottom:0;right:6px;transform:translateY(50%)}
+.zTrendNow{position:absolute;top:0;bottom:0;border-inline-start:2px dashed var(--today);pointer-events:none;opacity:.85}
+.zTrendNow:before{content:'';position:absolute;top:0;left:-5px;border:4px solid transparent;border-top:7px solid var(--today)}
+.zTrendGrid button,.zTrendMini button{
+ position:absolute;top:0;height:calc(100% + var(--foot));padding:0;border-radius:8px;background:none;border:none;box-shadow:none;color:var(--ink);
+ display:block;transition:background-color .15s ease
+}
+.zTrendGrid button+button{border-left:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-top-left-radius:0}
+.zTrendGrid button:is(:hover,:focus-visible),.zTrendMini button:hover{background:color-mix(in srgb,var(--curve) 8%,transparent)}
+.zTrendGrid button[aria-pressed=true],.zTrendMini button[aria-pressed=true]{
+ background:color-mix(in srgb,var(--curve) 10%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--curve) 60%,transparent);border-radius:9px;color:var(--z-blue)
+}
+.zTrendGrid button:focus-visible,.zTrendMini button:focus-visible{outline:2px solid var(--curve);outline-offset:-3px}
+.zTrendGrid button i{
+ position:absolute;top:0;left:50%;width:0;height:var(--h);font-style:normal;pointer-events:none
+}
+.zTrendGrid button i:after{
+ content:'';position:absolute;top:var(--point);left:0;transform:translate(-50%,-50%);background:var(--curve);border:2px solid var(--panel);
+ width:9px;height:9px;border-radius:50%;box-shadow:0 1px 4px #17386342;transition:box-shadow .15s
+}
+.zTrendGrid button:is([aria-pressed=true],:hover,:focus-visible) i:after{box-shadow:0 0 0 5px color-mix(in srgb,var(--curve) 23%,transparent)}
+.zTrendGrid button b{
+ width:max-content;white-space:nowrap;
+ position:absolute;top:var(--point);left:0;transform:translate(-50%,calc(-100% - 10px));padding:2px 6px;line-height:1.25;
+ background:color-mix(in srgb,var(--panel) 87%,transparent);border-radius:8px;color:var(--ring);font-size:15px
+}
+.zTrendGrid button .zLowLabel b{transform:translate(-50%,10px)}
+.zTrendGrid button[aria-pressed=true] b{color:white;background:var(--z-fill);box-shadow:0 2px 6px #00348e26}
+.zTrendGrid button span,.zTrendAxis small{position:absolute;top:calc(100% - var(--foot) + 7px);left:0;width:100%;text-align:center;line-height:20px;font-size:12px;font-weight:620}
+.zTrendAxis small{top:calc(100% + 7px)}
+.zTrendGrid button small,.zTrendAxis small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.zTrendMini{display:none;position:relative;margin:10px 14px 0;height:46px;border-radius:10px;background:var(--well)}
+.zTrendMini button{height:100%}
+.zTrendMini svg{height:70%;top:15%}
+.zTrendMini svg path{stroke-width:1.8}
+.zTrend>p{color:var(--muted);font-size:12px;padding:11px 17px 13px;line-height:1.55}
+@container(max-width:962px){
+ .zTrendMini{display:block}
+}
+@container(max-width:560px){
+ .zTrendBody{grid-template-columns:51px minmax(0,1fr);margin-right:0;--h:212px}
+ .zTrendAxis b{font-size:11px;right:23px}
+ .zTrendAxis span{right:4px}
+ .zTrendAxis small{font-size:10px}
+ .zTrendTop{align-items:start;position:relative;padding:14px 12px 10px;min-height:90px}
+ .zTrendTop button{position:absolute;top:12px;right:10px;padding:5px 8px;font-size:11px}
+ .zTrendTop button svg{width:13px;height:13px}
+ .zTrendReadout>div:not([hidden]){gap:2px 6px}
+ .zTrendReadout strong{font-size:15px}
+ .zTrendReadout b,.zTrendReadout span{font-size:11px}
+ .zTrendReadout b{width:100%}
+ .zTrend>p{font-size:11px;padding:8px 12px 12px}
+}
+@container(max-width:335px){
+ .zTrendTop button svg{display:none}
+ .zTrendReadout strong{font-size:14px}
+ .zTrendReadout span{max-width:215px;text-wrap:balance}
+ .zTrendReadout.zPreview b{white-space:nowrap}
+ .zTrendTop{min-height:106px}
+}
+@media(max-width:400px){
+ .zDecControls .zMetric button{padding:7px 8px}
+ .zDecControls #zField{font-size:12px;padding:0 5px}
+}

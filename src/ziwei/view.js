@@ -30,7 +30,7 @@ export function createView(root){
     const previous=JSON.parse(localStorage.getItem('yunha.ziwei.display')||'{}')
     for(const k of Object.keys(settings))if(typeof previous[k]==='boolean')settings[k]=previous[k]
   }catch{}
-  const ctx={settings,expanded:false,all:false,reason:false,field:'overall',decTable:false}
+  const ctx={settings,expanded:false,all:false,reason:false,field:'overall',layout:'trend'}
   const tabs={zSheet:'명반',zDetail:'궁위 상세',zTransforms:'사화',zDecades:'대한 분석',zTimeline:'운 탐색',zFacts:'명식 상세'}
   let c,example,saved,assumed
   const get=selector=>root.querySelector(selector)
@@ -120,14 +120,42 @@ export function createView(root){
     panel.innerHTML=decadeView(ctx,kstNow())
     panel.querySelectorAll('.zLife').forEach((el,i)=>{el.open=!!open[i]})
     const scroller=panel.querySelector('.zPlotScroll,.zDecTable')
-    const bar=get('.zPlot button[aria-pressed=true]')
     if(scroller&&left)scroller.scrollLeft=left
+    revealPeriod()
+  }
+  function revealPeriod(){
+    const scroller=get('.zPlotScroll')
+    const bar=get('.zPlotScroll button[aria-pressed=true]')
     if(bar&&scroller){
       const start=bar.getBoundingClientRect().left-scroller.getBoundingClientRect().left
       if(start<0||start+bar.offsetWidth>scroller.clientWidth)
         scroller.scrollLeft+=start-(scroller.clientWidth-bar.offsetWidth)/2
     }
   }
+  window.addEventListener('resize',revealPeriod,{passive:true})
+  function previewPoint(e){
+    const button=e.target.closest('.zTrendGrid button')
+    if(!button||button.contains(e.relatedTarget))return
+    const clear=e.type==='pointerout'||e.type==='focusout'
+    const current=get('.zTrendGrid [aria-pressed=true]')?.dataset.i??'0'
+    const index=clear?current:button.dataset.i
+    const readout=get('.zTrendReadout')
+    if(readout.querySelector('[data-i="'+index+'"]')?.hidden===false)return
+    for(const row of readout.children)row.hidden=row.dataset.i!==index
+    readout.classList.toggle('zPreview',index!==current)
+  }
+  for(const type of ['focusin','focusout','pointermove','pointerout'])root.addEventListener(type,previewPoint)
+  root.addEventListener('keydown',e=>{
+    const el=e.target.closest('.zTrendGrid button')
+    if(!el||e.altKey||e.metaKey||e.ctrlKey)return
+    const dir={ArrowLeft:-1,ArrowRight:1,Home:-Infinity,End:Infinity}[e.key]
+    if(dir==null)return
+    e.preventDefault()
+    const index=Math.max(1,Math.min(ctx.cycles.length,+el.dataset.i+dir))
+    const next=get('.zTrendGrid [data-i="'+index+'"]')
+    next.focus({preventScroll:true})
+    next.scrollIntoView?.({block:'nearest',inline:'nearest'})
+  })
   function railScores(){
     get('#zRail1').querySelectorAll('button').forEach(el=>{
       el.querySelector('.zRailScore')?.remove()
@@ -212,8 +240,9 @@ export function createView(root){
     }
     if(z==='jump')return jump(el.dataset.to)
     if(z==='layout'||z==='domain'){
-      const wasTable=ctx.decTable
-      ctx.decTable=z==='layout'&&i==='1'
+      const wasTable=ctx.layout==='table'
+      if(z==='layout')ctx.layout=i
+      else if(wasTable)ctx.layout='trend'
       if(z==='domain')ctx.field=el.dataset.field
       drawDecades()
       if(z==='domain'&&wasTable)return jump('zDecades')
@@ -221,14 +250,21 @@ export function createView(root){
       return
     }
     if(z==='decade'){
-      const panel=get('#zDecades'),before=panel.getBoundingClientRect().top
+      const panel=get('.zTrend')??get('#zDecades')
+      const top=panel.getBoundingClientRect().top
+      const before=ctx.layout==='trend'?Math.max(top,get('.zDock').offsetHeight+12):top
+      const holdPosition=()=>{
+        const now=get('.zTrend')??get('#zDecades')
+        if(!now||root.hidden)return
+        const diff=now.getBoundingClientRect().top-before
+        if(Math.abs(diff)>0.9)window.scrollBy(0,diff)
+      }
       if(el.dataset.field)ctx.field=el.dataset.field
-      select(ctx.cycles[+i-1].period.start,1)
-      const diff=panel.getBoundingClientRect().top-before
-      if(diff)window.scrollBy(0,diff)
+      select(date?+date:ctx.cycles[+i-1].period.start,1)
+      holdPosition()
       const active=get('#zDecades [data-z=decade][aria-pressed=true]'+(el.dataset.field?'[data-field="'+el.dataset.field+'"]':''))
       if(keyboard)active?.focus({preventScroll:true})
-      if(ctx.decTable||get('.zDecHero').getBoundingClientRect().top>window.innerHeight-120)jump('zDecSelected')
+      if(ctx.layout==='table'||(ctx.layout==='bars'&&get('.zDecHero').getBoundingClientRect().top>window.innerHeight-120))jump('zDecSelected')
       return
     }
     if(z==='inspect'){
