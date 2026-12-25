@@ -39,7 +39,8 @@ export function patternsFor(b,i){
     const found=placed(palaces[j]).filter(s=>s.name===a||s.name===b)
     return palaceLabel(palaces[j])+' '+(found.map(starLabel).join('·')||'해당 별 없음')
   }).join(' / '))
-  const sha=own.filter(s=>s.type==='tough').map(s=>s.name)
+  const sha=[...own,...(b.flow?.stars[i]??[])].filter(s=>s.type==='tough').map(s=>s.name)
+  const scope=b.flow?'대한':'생년'
   const taboo=natal.mutagen[3]
   const all=[]
   function add(name,han,base,source,rule,checks,{keys=[],replace=[],breaks=[],note=''}={}){
@@ -52,7 +53,9 @@ export function patternsFor(b,i){
   }
   const avoid=(except=[])=>{
     const pressure=sha.filter(n=>!except.includes(n))
-    return [here(taboo)?koName(taboo)+' 화기':'',pressure.length>=2?'본궁 육살성 2개 이상 · '+pressure.map(koName).join('·'):''].filter(Boolean)
+    return [here(taboo)?scope+' '+koName(taboo)+' 화기':'',
+      b.flow&&here(b.origin.mutagen[3])?'생년 '+koName(b.origin.mutagen[3])+' 화기':'',
+      pressure.length>=2?'본궁 살성 2개 이상 · '+pressure.map(koName).join('·'):''].filter(Boolean)
   }
   // The same stem may transform a minor star. Use the actual natal assignment.
   if(isLife){
@@ -68,7 +71,7 @@ export function patternsFor(b,i){
         [local('貪狼'),local(n),strong('貪狼'),strong(n)],{keys:['貪狼',n],replace:['star:'+n],breaks:avoid([n]),
           note:'성립하면 '+koName(n)+'의 육살성 감점을 제외합니다. 파격 검토에서도 이 별을 뺍니다.'})
     }
-    add('삼기가회격','三奇加會',18,'later','명궁 삼방사정에서 생년 화록·화권·화과를 모두 봅니다.',
+    add('삼기가회격','三奇加會',18,'later','명궁 삼방사정에서 '+scope+' 화록·화권·화과를 모두 봅니다.',
       natal.mutagen.slice(0,3).map((n,k)=>check(names.has(n),transforms[k]+' · '+koName(n)+' · '+at(n))),
       {keys:['祿','權','科'],replace:['hua:0','hua:1','hua:2'],breaks:avoid(),note:'세 사화의 개별 가점 대신 조합 점수를 한 번 적용합니다.'})
     add('살파랑','殺破狼',0,'later','칠살·파군·탐랑이 명궁과 삼합 두 궁에 나뉘어 있습니다.',
@@ -92,7 +95,7 @@ export function patternsFor(b,i){
       breaks:[...avoid(),...sha.filter(n=>['擎羊','火星'].includes(n)).map(koName),
         ...p.adjectiveStars.filter(s=>['截路','空亡'].includes(s.name)).map(s=>koName(s.name))],
       note:'경양·화성·절로·공망 중 하나가 동궁해도 파격으로 봅니다. 삼합에서만 만나면 인정하지 않습니다.'})
-  add('양타협기','羊陀夾忌',-18,'three','본궁에 생년 화기가 있고 양옆 궁에 경양과 타라가 갈라져 있어야 합니다.',
+  add('양타협기','羊陀夾忌',-18,'three','본궁에 '+scope+' 화기가 있고 양옆 궁에 경양과 타라가 갈라져 있어야 합니다.',
     [check(here(taboo),koName(taboo)+' 화기 · '+at(taboo)),side('擎羊','陀羅')],
     {keys:['忌','擎羊','陀羅'],replace:['side:擎羊','hua:3'],note:'선택한 궁에도 명궁의 협기 구조를 적용합니다. 협궁 및 화기 감점은 따로 더하지 않습니다.'})
 

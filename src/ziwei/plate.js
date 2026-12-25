@@ -34,7 +34,7 @@ function tile(ctx,i){
     ${settings.misc?`<span class="zMisc">${p.adjectiveStars.map(s=>koName(s.name)).join(' ')}</span>`:''}
     ${layer!==b.natal?`<span class="zTransit">본명 ${palaceName(p.name)} ${layer.stars[i].map(s=>koName(s.name).split('(')[0]).join(' ')}</span>`:''}
     ${cycles}
-    <span class="zHouseFoot"><span>${koName(p.changsheng12)}</span>${score?scoreBadge(score):''}<span class="zAges ${inPeriod?'now':''}">${ctx.expanded?'만 ':''}${decade.ages.join('~')}${ctx.expanded?'세':''}</span><span class="zRole">${role}</span></span>
+    <span class="zHouseFoot"><span>${koName(p.changsheng12)}</span>${score?scoreBadge(score):`<span class="zAges ${inPeriod?'now':''}">${ctx.expanded?'만 ':''}${decade.ages.join('~')}${ctx.expanded?'세':''}</span>`}<span class="zRole">${role}</span></span>
   </button>`
 }
 const smallYears=(b,p)=>b.years.filter(y=>(y.year-b.birth.year)%12===p.ages[0]-1).map(y=>y.year)
@@ -112,7 +112,7 @@ export function detail(ctx){
 export function plate(ctx){
   const {level,expanded}=ctx
   return `<div class="zFrame" ${expanded?'tabindex="0" aria-label="확대 명반"':''}><div class="zPlate">${pos.map(i=>tile(ctx,i)).join('')}${center(ctx)}</div></div>
-    <div class="zKey"><span>${transforms.map((t,i)=>mark(i)+' '+t).join('　')}</span><span>생년사화${level?' · 테두리는 '+levels[level]+'사화':''}　대한은 만 나이</span></div>`
+    <div class="zKey"><span>${transforms.map((t,i)=>mark(i)+' '+t).join('　')}</span><span>${ctx.scoring?(level?'대한 '+ctx.cycle.period.stem+' · 테두리는 대한사화':'본명 궁별 지수 · 생년사화'):'생년사화'+(level?' · 테두리는 '+levels[level]+'사화':'')+'　대한은 만 나이'}</span></div>`
 }
 const coreNames=['命宮','財帛','官祿','夫妻','遷移','福德']
 const rank=s=>s.brightness?'陷不平利得旺廟'.indexOf(s.brightness)+1:0
@@ -144,14 +144,15 @@ export function comparison(ctx){
   const o=b.palaces[rel.opposite]
   const stars=current.majorStars
   const row=(label,list)=>`<div><dt>${label}</dt><dd>${list.length?list.map(s=>`<span>${symbol(s.name)} ${shine(s)}${marks(s,b,layer)}</span>`).join(''):'없음'}</dd></div>`
-  const metric=level?'<h3>궁별 주성 밝기</h3>':`<div class="zMetric" role="group" aria-label="본명반 비교 항목">
-    <button data-z="metric" data-i="1" aria-pressed="${scoring}">길흉 지수</button>
+  const scope=level?'대한':'본명'
+  const metric=level&&!ctx.cycle?'<h3>궁별 주성 밝기</h3>':`<div class="zMetric" role="group" aria-label="${scope}반 비교 항목">
+    <button data-z="metric" data-i="1" aria-pressed="${scoring}">${scope} 길흉</button>
     <button data-z="metric" data-i="0" aria-pressed="${!scoring}">주성 밝기</button></div>`
   const brightness=`
     <div class="zGraph">${wheel(current,nameAt(layer,focus))}<div class="zRanks">${rows}</div></div>
     <div class="zScale"><span>묘 · 왕 · 득 · 리 · 평 · 불 · 함</span><button data-z="reason" aria-expanded="${reason}">표시 기준 ${reason?'−':'+'}</button></div>
-    ${reason?`<p class="zReadout">원의 길이와 막대는 주성의 밝기 7단계를 나타냅니다. 묘가 가장 길고 함이 가장 짧습니다. 두 주성은 바깥 원과 안쪽 원 순서로 각각 표시합니다. 공궁은 비워 두고 대궁을 참고합니다. 길흉 지수는 본명반에서 별도로 볼 수 있습니다.</p>`:''}`
-  return `<aside class="zCompare" aria-label="${scoring?'본명 궁별 길흉 지수':'궁별 주성 밝기'}">
+    ${reason?`<p class="zReadout">원의 길이와 막대는 주성의 밝기 7단계를 나타냅니다. 묘가 가장 길고 함이 가장 짧습니다. 두 주성은 바깥 원과 안쪽 원 순서로 각각 표시합니다. 공궁은 비워 두고 대궁을 참고합니다. 본명반과 대한반에서 길흉과 변동성을 볼 수 있습니다.</p>`:''}`
+  return `<aside class="zCompare" aria-label="${scoring?scope+' 궁별 길흉 지수':'궁별 주성 밝기'}">
     <div class="zPanelHead">${metric}<button data-z="all" aria-expanded="${all}">${all?'주요 궁만':'12궁 전체'} ${icon(all?'up':'down')}</button></div>
     ${scoring?scoreGraph(ctx,shown)+scoreSummary(ctx):brightness}
     <div class="zSelection"><div class="zPanelHead"><h3>${nameAt(layer,focus)} <span>${gz(current)}</span></h3><button data-z="detail">궁위 상세 ${icon('right')}</button></div>

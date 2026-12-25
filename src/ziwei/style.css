@@ -715,3 +715,116 @@ html[data-ziwei] #zHero{display:block;color:#fff;min-height:126px;text-shadow:0 
  .zScoreGraph .zWheel b{font-size:24px}
  .zScoreGraph .zRanks b{font-size:12px}
 }
+
+/* Decade comparison. Columns remain keyboard reachable on narrow screens. */
+#ziweiView:not(.zFull) .zHouseFoot .zScoreBadge{margin:0}
+#ziweiView .zHouseFoot:has(.zScoreBadge){flex-direction:row;align-items:center}
+.zScoreBadge{white-space:nowrap}
+.zScoreSummary .zCycleLink{background:none;border:0;box-shadow:none;padding:4px 6px;font-size:13px}
+.zSignals{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.zSignals b{color:var(--ink);font-size:14px}
+#zEvidence .zReadingNotes{border:0}
+#zEvidence .zReadingNotes summary{color:var(--z-blue)}
+.zFlowNote,.zReadingNotes[open]{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--sub)}
+#zEvidence .zReadingNotes[open] summary{padding:0 0 8px}
+.zFlowNote p+p,.zReadingNotes p+p{margin-top:5px}
+.zHuaPair{margin:12px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zHuaPair>div{border-radius:12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line)}
+.zHuaPair b{color:var(--z-blue);font-size:13px}
+.zHuaPair>div>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 10px;padding-top:5px;font-size:13px}
+.zHuaPair strong{min-width:65px}
+.zHuaPair small{margin-left:auto}
+.zSubTotal{font-size:14px;padding:8px 0 12px}
+#zDecades{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#zDecades .caption{margin:9px 0 12px;line-height:1.55}
+.zDecHeader,.zDecControls,.zDecHero,.zDomainGrid button,.zLifeFields>div{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.zDecHeader,.zDecHero,.zLifeFields>div{justify-content:space-between}
+.zDecHeader h2{font-size:22px}
+.zDecControls .zMetric button{font-size:13px;padding:8px 14px;color:var(--muted)}
+.zDecControls .zMetric button[aria-pressed=true]{color:var(--z-blue)}
+#zField{height:37px;margin:0;width:auto;padding:0 12px;border-radius:14px;background:var(--well);color:var(--ink);border-color:var(--line);font-size:14px}
+#zField[hidden]{display:none}
+.zPlotScroll{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+.zPlot{display:grid;grid-template-columns:34px repeat(12,minmax(60px,1fr));gap:3px;min-width:805px;padding:4px;position:relative;isolation:isolate}
+.zPlot:before{content:"";position:absolute;left:45px;right:10px;top:35px;height:128px;z-index:-1;
+ background:linear-gradient(transparent 49.5%,var(--line) 49.5% 50.5%,transparent 50.5%);
+ border-block:1px dashed var(--line)}
+.zAxis{height:144px;margin-top:23px;color:var(--muted);font-size:11px;display:flex;flex-direction:column;text-align:center;justify-content:space-between}
+.zPlot button{display:flex;flex-direction:column;justify-content:start;padding:30px 0 10px;gap:4px;background:transparent;border:1px solid transparent;border-radius:14px;min-width:0;font-size:13px}
+.zPlot button:hover,.zPlot button[aria-pressed=true]{background:color-mix(in srgb,var(--z-blue) 7%,transparent);border-color:var(--z-line)}
+.zPlot button[aria-pressed=true]{border-color:var(--z-blue);box-shadow:inset 0 1px 2px var(--rim);color:var(--z-blue)}
+.zBarSpace{height:128px;width:47%;min-width:26px;max-width:45px;display:flex;align-items:flex-end;margin-bottom:6px}
+.zBarSpace i{display:block;width:100%;position:relative;border-radius:8px 8px 3px 3px;font-style:normal;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ring) 90%,white),color-mix(in srgb,var(--ring) 52%,transparent));box-shadow:inset 0 1px 1px #ffffff66}
+.zBarSpace b{position:absolute;top:-24px;left:0;width:100%;font-size:15px;color:var(--ring)}
+.zPlot small,.zDecHero p,.zLife p,.zLife small,.zEarly{font-size:13px;color:var(--muted);line-height:1.6}
+.zPlot small{font-size:12px}
+.zDecHero,.zEarly{border-radius:17px;padding:18px 22px;border:1px solid var(--line);background:var(--sub);margin:14px 0}
+.zDecHero{background:linear-gradient(130deg,color-mix(in srgb,var(--ring) 10%,var(--panel)),var(--z-bg));scroll-margin-top:72px}
+.zDecHero h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600;font-size:17px;margin:2px 0}
+.zDecHero h3 strong{color:var(--ring);font-size:25px;letter-spacing:-.04em}
+.zDecHero b{color:var(--ink)}
+.zDecHero .zDecExplain{margin-top:10px;background:var(--z-fill);box-shadow:inset 0 1px 1px #fff7,0 2px 6px #00348e24;color:white;border-radius:24px;font-size:14px;padding:10px 16px;gap:7px}
+.zDecExplain:hover{filter:brightness(1.09)}
+.zDomainGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
+.zDomainGrid button{border:1px solid var(--line);border-radius:14px;gap:4px;flex-direction:column;background:var(--z-bg);padding:10px 2px;font-size:13px}
+.zDomainGrid button b{font-size:19px;color:var(--ring)}
+.zDomainGrid button[aria-pressed=true],.zDomainGrid button:hover{border-color:var(--z-blue);background:var(--z-soft)}
+.zLife{border-top:1px solid var(--line);margin-top:14px}
+.zLife+.zLife{margin-top:0}
+.zLife summary{justify-content:space-between;width:100%;padding:14px 0;color:var(--z-blue);font-size:14px;cursor:pointer}
+.zLife summary:after{content:"+";font-size:17px}
+.zLife[open] summary:after{content:"−"}
+.zLife p{margin-bottom:7px}
+.zLife h4{font-size:15px;margin:14px 0 6px}
+.zLifeTerms,.zLifeFields{margin:12px 0;background:var(--sub);padding:5px 16px;border-radius:13px;font-size:14px}
+.zLifeTerms>div,.zLifeFields>div{padding:10px 0}
+.zLifeTerms>div+div,.zLifeFields>div+div{border-top:1px solid var(--line)}
+.zLifeFields strong{min-width:88px}
+.zLifeFields>div>div{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.zLifeFields button{padding:5px 8px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--z-blue);background:var(--panel)}
+.zLifeFields button svg{width:13px;height:13px}
+.zDecTable{margin-bottom:10px}
+.zDecTable table{min-width:870px}
+.zDecTable td button{color:var(--ring,var(--z-blue));font-size:14px;padding:4px}
+.zDecTable td:first-child,.zDecTable th:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.zDecTable td:first-child button{font-size:13px}
+.zDecTable button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+#zRail1 .zRailScore{font-weight:650;padding-top:3px;border-top:1px solid var(--line)}
+@media(max-width:960px){
+ .zDomainGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .zDecHero{padding:15px}
+ .zHuaPair{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .zDecControls .zMetric button,.zDecHeader .outline{font-size:12px;padding:7px 10px}
+ .zDecHeader h2{font-size:19px}
+ .zDecHero>div{width:100%}
+ .zDecHero>div+div{border-top:1px solid var(--line);padding-top:10px}
+ .zDecHero .zDecExplain{width:100%}
+ .zLifeFields>div{align-items:start;flex-direction:column;gap:6px}
+ .zLifeTerms,.zLifeFields,.zFlowNote,.zReadingNotes[open]{padding:8px 10px}
+ .zHuaPair>div{padding:9px}
+ .zDomainGrid{gap:4px}
+ .zDomainGrid button{font-size:12px}
+ .zDomainGrid button b{font-size:17px}
+ #zField{font-size:13px}
+ .zPlot{min-width:776px}
+ .zPlot button{scroll-margin-left:35px}
+ .zSignals{font-size:12px}
+}
+@media(max-width:535px){
+ .zDock{overflow-x:auto;scrollbar-width:none;gap:6px;justify-content:space-between}
+ .zDock button{font-size:clamp(11px,3.1vw,13px);flex:none}
+ .zDock [data-to] span{display:none}
+ .zDock [data-z=edit]{position:sticky;right:0;box-shadow:0 0 0 4px var(--z-panel);margin-left:auto}
+ #ziweiView:not(.zFull) .zHouseFoot .zScoreBadge{font-size:10px;line-height:1.35;margin-right:0;padding:1px 2px}
+ #ziweiView:not(.zFull) .zHouseFoot:has(.zScoreBadge){padding-bottom:13px}
+ .zDecControls{gap:6px}
+}
+.zDock [data-to]{gap:0}
+.zDock [data-to] span:not(:empty){margin-left:.25em}
+@media(max-width:400px){
+ .zDecTable :is(td,th){padding:7px 5px}
+ .zDecTable td:first-child button{font-size:11px;padding:3px}
+}

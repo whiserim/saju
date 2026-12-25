@@ -3,6 +3,8 @@ import {icon,lunarText,ageText} from '../chart.js'
 import {board,reading,step,hourLabel,levels,floorDay,neighbours} from './engine.js'
 import {plate,nameAt,comparison,detail} from './plate.js'
 import {scoreChart} from './score.js'
+import {analyzeDecades} from './decades.js'
+import {decadeView} from './decade-view.js'
 import {birthSummary,copyText,facts,headline} from './profile.js'
 import {timeline,controls} from './timeline.js'
 
@@ -28,8 +30,8 @@ export function createView(root){
     const previous=JSON.parse(localStorage.getItem('yunha.ziwei.display')||'{}')
     for(const k of Object.keys(settings))if(typeof previous[k]==='boolean')settings[k]=previous[k]
   }catch{}
-  const ctx={settings,expanded:false,all:false,reason:false}
-  const tabs={zSheet:'명반',zDetail:'궁위 상세',zTransforms:'사화',zTimeline:'대한과 유년',zFacts:'명식 상세'}
+  const ctx={settings,expanded:false,all:false,reason:false,field:'overall',decTable:false}
+  const tabs={zSheet:'명반',zDetail:'궁위 상세',zTransforms:'사화',zDecades:'대한 분석',zTimeline:'운 탐색',zFacts:'명식 상세'}
   let c,example,saved,assumed
   const get=selector=>root.querySelector(selector)
   const form=document.getElementById('birthForm')
@@ -44,8 +46,8 @@ export function createView(root){
       }
       if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3)active='zFacts'
     }
-    if(get('[aria-current=location]')?.dataset.to===active)return
-    for(const link of root.querySelectorAll('[data-to]')){
+    if(get('.zDock [aria-current=location]')?.dataset.to===active)return
+    for(const link of root.querySelectorAll('.zDock [data-to]')){
       if(link.dataset.to===active)link.setAttribute('aria-current','location')
       else link.removeAttribute('aria-current')
     }
@@ -63,11 +65,15 @@ export function createView(root){
   function reset(){
     ctx.b=board(c,assumed)
     ctx.scores=ctx.b?scoreChart(ctx.b):null
+    ctx.cycles=ctx.b?analyzeDecades(ctx.b,ctx.scores):[]
     const today=floorDay(kstNow())
     ctx.outside=ctx.b&&(today<ctx.b.min||today>ctx.b.max)
     ctx.level=0
     hero.innerHTML=headline(ctx.b)
-    const links=ctx.b?Object.entries(tabs).map(([id,text])=>`<button data-z="jump" data-to="${id}" aria-controls="${id}">${text}</button>`).join(''):'<b>자미두수 명반</b>'
+    const links=ctx.b?Object.entries(tabs).map(([id,text])=>{
+      const compact={zDetail:'궁위',zDecades:'대한',zTimeline:'운 탐색',zFacts:'명식'}[id]
+      return `<button data-z="jump" data-to="${id}" aria-label="${text}" aria-controls="${id}">${compact?compact+'<span>'+text.slice(compact.length)+'</span>':text}</button>`
+    }).join(''):'<b>자미두수 명반</b>'
     root.innerHTML=`<nav class="zDock" aria-label="자미두수 목차">${links}
       <button data-z="edit" aria-controls="birthForm">${icon('settings')}출생 정보<span>${example?' 입력':' 수정'}</span></button>
     </nav>
@@ -87,7 +93,7 @@ export function createView(root){
       </div>
       <div class="zStatus" role="status"></div>`:''}
     </section>
-    ${ctx.b?'<div id="zAnalysis"></div><section class="sheet zSheet" id="zTimeline" tabindex="-1"></section><div id="zReport"></div>':''}`
+    ${ctx.b?'<div id="zAnalysis"></div><section class="sheet zSheet" id="zDecades" tabindex="-1"></section><section class="sheet zSheet" id="zTimeline" tabindex="-1"></section><div id="zReport"></div>':''}`
     saveLabel()
     if(ctx.b)select(today,0)
   }
@@ -98,12 +104,36 @@ export function createView(root){
     const zoom=get('[data-z=zoom]')
     zoom.setAttribute('aria-pressed',String(ctx.expanded))
     zoom.innerHTML=ctx.expanded?icon('shrink')+'기본 크기':icon('expand')+'명반 확대'
+    const cycle=ctx.level===1?ctx.cycles.find(d=>d.period===ctx.r.period):null
     const view={...ctx,layer:ctx.r.layers[ctx.level],rel:neighbours(ctx.focus),
-      scoring:ctx.level===0&&settings.score,audit:get('.zAuditBox')?.open}
+      cycle,scores:cycle?.scores??ctx.scores,scoring:(ctx.level===0||!!cycle)&&settings.score,
+      audit:get('.zAuditBox')?.open}
     get('.zStatus').innerHTML=status(view)
     get('#zBoard').innerHTML=plate(view)
     get('#zComparison').innerHTML=comparison(view)
     get('#zAnalysis').innerHTML=detail(view)
+  }
+  function drawDecades(){
+    const panel=get('#zDecades')
+    const open=Array.from(panel.querySelectorAll('.zLife'),el=>el.open)
+    const left=panel.querySelector('.zPlotScroll,.zDecTable')?.scrollLeft
+    panel.innerHTML=decadeView(ctx,kstNow())
+    panel.querySelectorAll('.zLife').forEach((el,i)=>{el.open=!!open[i]})
+    const scroller=panel.querySelector('.zPlotScroll,.zDecTable')
+    const bar=get('.zPlot button[aria-pressed=true]')
+    if(scroller&&left)scroller.scrollLeft=left
+    if(bar&&scroller){
+      const start=bar.getBoundingClientRect().left-scroller.getBoundingClientRect().left
+      if(start<0||start+bar.offsetWidth>scroller.clientWidth)
+        scroller.scrollLeft+=start-(scroller.clientWidth-bar.offsetWidth)/2
+    }
+  }
+  function railScores(){
+    get('#zRail1').querySelectorAll('button').forEach(el=>{
+      el.querySelector('.zRailScore')?.remove()
+      const d=ctx.cycles.find(c=>c.period.start===Number(el.dataset.date))
+      if(d&&settings.score)el.insertAdjacentHTML('beforeend',`<small class="zRailScore">종합 ${d.overall.value} · ${d.overall.grade[1]}</small>`)
+    })
   }
   function select(t,level,keepTimeline=false){
     const {b}=ctx,prev=ctx.r
@@ -114,8 +144,10 @@ export function createView(root){
     get('#zControls').innerHTML=controls(ctx)
     paint()
     get('#zReport').innerHTML=facts(ctx)
+    drawDecades()
     const old=[...root.querySelectorAll('.zRail')].map(el=>el.scrollLeft)
     get('#zTimeline').innerHTML=timeline(ctx)
+    railScores()
     activeTab()
     if(keepTimeline){
       const shift=get('#zTimeline').getBoundingClientRect().top-railTop
@@ -143,6 +175,12 @@ export function createView(root){
   },true)
   root.addEventListener('change',e=>{
     const el=e.target,key=el.dataset.opt
+    if(el.id==='zField'){
+      ctx.field=el.value
+      drawDecades()
+      get('#zField').focus({preventScroll:true})
+      return
+    }
     if(el.id==='zScorePick'){
       ctx.focus=Number(el.value)
       paint()
@@ -173,10 +211,40 @@ export function createView(root){
       return
     }
     if(z==='jump')return jump(el.dataset.to)
-    if(z==='metric'){
-      remember('score',i==='1')
+    if(z==='layout'||z==='domain'){
+      const wasTable=ctx.decTable
+      ctx.decTable=z==='layout'&&i==='1'
+      if(z==='domain')ctx.field=el.dataset.field
+      drawDecades()
+      if(z==='domain'&&wasTable)return jump('zDecades')
+      if(keyboard)get('#zDecades [data-z="'+z+'"][aria-pressed=true]')?.focus({preventScroll:true})
+      return
+    }
+    if(z==='decade'){
+      const panel=get('#zDecades'),before=panel.getBoundingClientRect().top
+      if(el.dataset.field)ctx.field=el.dataset.field
+      select(ctx.cycles[+i-1].period.start,1)
+      const diff=panel.getBoundingClientRect().top-before
+      if(diff)window.scrollBy(0,diff)
+      const active=get('#zDecades [data-z=decade][aria-pressed=true]'+(el.dataset.field?'[data-field="'+el.dataset.field+'"]':''))
+      if(keyboard)active?.focus({preventScroll:true})
+      if(ctx.decTable||get('.zDecHero').getBoundingClientRect().top>window.innerHeight-120)jump('zDecSelected')
+      return
+    }
+    if(z==='inspect'){
+      select(r.t,1)
+      ctx.focus=+i
       paint()
-      if(keyboard)get('.zMetric [aria-pressed=true]').focus({preventScroll:true})
+      get('.zAuditBox').open=true
+      return jump('zEvidence')
+    }
+    if(z==='metric'||z==='enableScores'){
+      remember('score',z==='enableScores'||i==='1')
+      paint()
+      drawDecades()
+      railScores()
+      if(z==='enableScores')return jump('zDecades')
+      if(keyboard)get('.zMetric [aria-pressed=true]')?.focus({preventScroll:true})
       return
     }
     if(z==='audit'){
@@ -184,7 +252,7 @@ export function createView(root){
       return jump('zEvidence')
     }
     if(z==='lifeRules'){
-      ctx.focus=b.soul
+      ctx.focus=r.layers[level].index
       paint()
       return jump('zEvidence')
     }
