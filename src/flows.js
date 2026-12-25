@@ -1,6 +1,7 @@
 import {kstNow,season,dayIndex,yearIndex,monthIndex,terms,parts,timeStr,dateStr,lunar,jeol,DAY,addMonths,pad} from './calendar.js'
 import {ko,phase,god,root,names,periodNames,stems,sk,se,elements} from './rules.js'
 import {monthQi,qiOnDay} from './month-qi.js'
+import {showTrends,revealTrend} from './luck-view.js'
 import {interpret} from './na-eum.js'
 import {icon,pair,ageText,natSound,naeumVisible,lunarText} from './chart.js'
 
@@ -163,6 +164,7 @@ function draw(reason){
   const ms=monthsHTML(firstMonth(Math.max(lo,year-1)),firstMonth(Math.min(hi,year+1)+1))
   $('flows').innerHTML=`<div class="sectionHead"><div><h2>운의 흐름</h2><p><span class="naeum">운을 누르면 원국과 납음을 비교합니다. · </span>만 나이 기준 · 일간 ${ko(c.day)[0]}의 봉법</p></div>
   <button class="outline" data-action="current">${icon('today')}오늘</button></div>
+  <section id="luckTrends" aria-label="분야별 길흉 그래프"></section>
   ${row('decades','대운', (c.forward?'순행':'역행')+' · 20개 대운, 200년'+(c.a.unknown?' · 시작일 추정':'')+(dec?'':' · 첫 대운 전'),ds)}
   ${row('years','세운',`<b>${dec?ko(dec.index)+' 대운':'첫 대운 전'}</b> · ${span(from,to)}${c.a.unknown?' (추정)':''}`,ys)}
   ${row('months','월운',`<b>${year}년 ${ko(yearIndex(year))} 세운</b> · ${span(jeol(year,2),jeol(year+1,2))}`,ms)}
@@ -187,6 +189,7 @@ function draw(reason){
 }
 let lastYear
 export function revealPeriods(){
+  revealTrend()
   ensureVisible('decades',Math.max(0,decade))
   ensureVisible('years',year)
   ensureVisible('months',month)
@@ -282,6 +285,7 @@ function detail(){
   $('dayDetail').insertAdjacentHTML('beforeend',`<span class="qiDetail"><b>월지 지장간</b> ${qiDetail(active)}</span>`)
   $('dailyReading').innerHTML=soundPanel('day')
   wirePanels()
+  showTrends(c,cursor,chukDays,t=>selectAt(t,'trend'))
 }
 export function flowClick(el){
   const v=el.dataset
