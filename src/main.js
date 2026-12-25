@@ -47,6 +47,22 @@ async function syncQimen(){
     console.error(e)
   }
 }
+let qizheng
+async function syncQizheng(){
+  const view=$('qizhengView')
+  if(view.hidden)return
+  try{
+    if(!qizheng){
+      view.innerHTML='<p class="sheet" role="status">태어난 날의 하늘을 계산하고 있습니다.</p>'
+      const module=await import('./qizheng/view.js')
+      qizheng??=module.createQizheng(view)
+    }
+    if(!view.hidden)qizheng.show(chart,example,library,saved(chart.a))
+  }catch(e){
+    console.error(e)
+    view.innerHTML='<p class="sheet" role="alert">칠정사여를 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.</p>'
+  }
+}
 function selectSection(hash){
   const active=sections.find(link=>link.hash===hash)??sections[0]
   const home=active===sections[0]
@@ -67,10 +83,13 @@ function selectSection(hash){
   $('ziweiView').hidden=!purple
   const qi=active.hash==='#qimen'
   $('qimenView').hidden=!qi
-  $('birthForm').hidden=!home&&!purple
-  $('preview').hidden=home||purple||qi
-  $('submitCaption').textContent=purple?'명반 보기':'만세력 보기'
+  const sky=active.hash==='#qizheng'
+  $('qizhengView').hidden=!sky
+  $('birthForm').hidden=!home&&!purple&&!sky
+  $('preview').hidden=home||purple||qi||sky
+  $('submitCaption').textContent=sky?'하늘 보기':purple?'명반 보기':'만세력 보기'
   setState()
+  if(sky)syncQizheng()
   if(purple)syncZiwei()
   if(qi)syncQimen()
   if(home)revealPeriods()
@@ -158,6 +177,7 @@ function renderChart(){
   $('result').innerHTML=result(chart,example,saved(chart.a),selectedPeriods())
   syncNaeumTips()
   syncZiwei()
+  syncQizheng()
   syncQimen()
 }
 function show(a){
@@ -332,6 +352,7 @@ $('birthForm').onsubmit=e=>{
   try{
     natal(a);example=false;show(a);$('settings').open=false
     if(!$('ziweiView').hidden)window.scrollTo({top:0,behavior:'smooth'})
+    else if(!$('qizhengView').hidden)$('qizhengView').scrollIntoView?.({behavior:'smooth'})
     else if(innerWidth<850)$('result').scrollIntoView({behavior:'smooth'})
   }catch(e){$('error').textContent=e.message}
 }
@@ -361,7 +382,10 @@ document.addEventListener('click',async e=>{
         if(active){chart.a=next;$('nickname').value=next.name??'';renderChart()}
         list();break
       }
-      case 'guide':dialog('계산 기준',!$('qimenView').hidden?(qimen?.method??'기문국을 불러오고 있습니다.'):$('ziweiView').hidden?guide:ziweiGuide);break
+      case 'guide':
+        if(!$('qizhengView').hidden)dialog('계산 기준',qizheng?.method??'칠정사여를 불러오고 있습니다.')
+        else dialog('계산 기준',!$('qimenView').hidden?(qimen?.method??'기문국을 불러오고 있습니다.'):$('ziweiView').hidden?guide:ziweiGuide)
+        break
       case 'pairReading':{
         const slot=selectedPeriods()[+el.dataset.slot]
         dialog(slot.name+'과 원국의 관계',readingDetail(chart,slot,+el.dataset.pillar,selectedPeriods()))
@@ -370,7 +394,10 @@ document.addEventListener('click',async e=>{
       case 'top':window.scrollTo({top:0,behavior:'smooth'});break
       case 'close':$('dialog').close();break
       case 'library':list();break
-      case 'compare':case 'versus':compare(index);break
+      case 'compare':case 'versus':
+        if(!$('qizhengView').hidden&&qizheng){$('dialog').close();qizheng.compare(index)}
+        else compare(index)
+        break
       case 'load':
         if(!$('preview').hidden||!$('qimenView').hidden){
           location.hash=sections[0].hash

@@ -46,6 +46,12 @@ test('Navigation links, browser history and the logo preserve the current chart 
       assert.equal(get('#preview').hidden,true)
       continue
     }
+    if(link.hash==='#qizheng'){
+      assert.equal(get('#qizhengView').hidden,false)
+      assert.equal(get('#birthForm').hidden,false)
+      assert.equal(get('#preview').hidden,true)
+      continue
+    }
     if(link.hash==='#ziwei'){
       assert.equal(get('#ziweiView').hidden,false)
       assert.equal(get('#preview').hidden,true)
@@ -69,6 +75,36 @@ test('Navigation links, browser history and the logo preserve the current chart 
   assert.equal(get('.hero h1').textContent,'사주 만세력')
   w.close()
 })
+
+test('Every released tab mounts alone and restores its own calculation guide after a round trip',async t=>{
+  const {w,get,click}=page()
+  t.after(()=>w.close())
+  const routes={
+    manse:['#luckTrends',/날짜와 절입/],ziwei:['#zBoard',/자미두수 명반/],
+    qimen:['.qHeadline',/탁보법/],liuren:['.lrIntro',/대육임/],
+    taiyi:['.tyMeta',/태을금경식경/],qizheng:['.qzHero',/수시력/]
+  }
+  const tabs=Object.keys(routes).filter(id=>get('#'+id+'View'))
+  const input=get('#year').value
+  for(const id of [...tabs,...tabs.slice(0,-1).reverse()]){
+    if(get('nav.sections a[aria-current]').hash!=='#'+id){
+      const changed=new Promise(resolve=>w.addEventListener('hashchange',resolve,{once:true}))
+      click('nav.sections a[href="#'+id+'"]')
+      await changed
+    }
+    await new Promise(resolve=>setImmediate(resolve))
+    const view=get('#'+id+'View')
+    assert.deepEqual(tabs.filter(k=>!get('#'+k+'View').hidden),[id])
+    assert.equal(get('#preview').hidden,true)
+    assert.equal(get('#birthForm').hidden,!['manse','ziwei','qizheng'].includes(id))
+    assert.ok(view.querySelector(routes[id][0]),id+' '+view.textContent.slice(0,100))
+    click('[data-action=guide]')
+    assert.match(get('#modalBody').textContent,routes[id][1],id)
+    get('#dialog').close()
+  }
+  assert.equal(get('#year').value,input)
+})
+
 async function qiPage(records=[]){
   const p=page(w=>{
     w.history.replaceState(null,'','#qimen')
