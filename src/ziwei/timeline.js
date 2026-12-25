@@ -1,7 +1,8 @@
-import {DAY,dateStr,dayIndex} from '../calendar.js'
+import {DAY,dateStr,dayIndex,parts,addMonths} from '../calendar.js'
 import {han,branches} from '../rules.js'
 import {icon,lunarText,ageText} from '../chart.js'
-import {levels,step,koName,palaceName,transforms} from './engine.js'
+import {levels,reading,step,koName,palaceName,transforms} from './engine.js'
+import {koreanLunar} from './dates.js'
 
 const span=(from,to)=>dateStr(from)+' ~ '+dateStr(to-DAY)
 const md=t=>dateStr(t).slice(5)
@@ -23,8 +24,8 @@ function rail(i,description,buttons){
     <div class="zRail" id="zRail${i}">${buttons.join('')}</div></div>`
 }
 const choice=(i,t,pressed,a,b,c,range='')=>`<button data-z="go" data-i="${i}" data-date="${t}" aria-pressed="${pressed}" class="${range}"><span>${a}</span><b>${b}</b><small>${c}</small></button>`
-export function timeline({b,r,outside}){
-  const {t,year,period,month,days}=r
+export function timeline({b,r,outside,settings}){
+  const {t,year,period,month}=r
   const summary=(j,caption)=>{
     const layer=r.layers[j]
     const chips=layer.mutagen.map((s,k)=>{
@@ -33,8 +34,6 @@ export function timeline({b,r,outside}){
     }).join('')
     return `<div><h3>${caption} · ${layer.heavenlyStem}${layer.earthlyBranch}<span>본명 ${palaceName(b.palaces[layer.index].name)}에 위치</span></h3><div>${chips}</div></div>`
   }
-  const before=new Date(days[0].t).getUTCDay()
-  const prev=days[0].t-DAY,next=days.at(-1).t+DAY
   return `<div class="zHeading"><h2>운 탐색</h2><button class="outline" data-z="current" ${outside?'disabled':''}>${icon('today')}현재 운</button>
     <input aria-label="운 기준일 (양력)" type="date" id="zDate" min="${inputDate(b.min)}" max="${inputDate(b.max)}" value="${inputDate(t)}"></div>
     <p class="zMoment">${dateStr(t)} · ${lunarText(r.date)} · ${ageText(b.c,t)} · 소한 ${b.palaces[r.small].earthlyBranch}궁
@@ -48,12 +47,62 @@ export function timeline({b,r,outside}){
     }))}
     ${rail(3,span(Math.max(b.min,month.start),month.end),r.months.map(m=>choice(3,Math.max(b.min,m.start),m===month,m.ganji,monthText(m),md(Math.max(b.min,m.start))+'~'+md(m.end-DAY))))}
     <p class="caption">설날을 기준으로 한 해가 바뀝니다. 유년의 만 나이는 시작일 기준입니다. 윤달은 15일까지 전반, 16일부터 후반으로 나눕니다. 양력 2051년 이후는 천문 예측값입니다.</p>
-    <div class="zHeading zDayHead"><h3>유일 달력</h3><span>음력 ${year}년 ${monthText(month).split(' ')[0]} · 양력 ${span(days[0].t,next)}</span>
-    <div class="zArrows">${arrows(-1,'go',3,'음력 월',prev<b.min,prev)}${arrows(1,'go',3,'음력 월',next>b.max,next)}</div></div>
+    <div id="zCalendar" tabindex="-1">${dayCalendar({b,r,settings})}</div>`
+}
+
+export function dayCalendar({b,r,settings}){
+  const {t}=r, lunar=settings?.lunarGrid===true
+  const {year,month}=parts(t)
+  const start=lunar?r.days[0].t:Date.UTC(year,month-1,1)
+  const end=lunar?r.days.at(-1).t+DAY:Date.UTC(year,month,1)
+  const title=lunar?r.year+'년 '+monthText(r.month).split(' ')[0]:year+'년 '+month+'월'
+  const unit=lunar?'음력':'양력', other=lunar?'양력':'음력'
+  const prev=Math.max(b.min,lunar?start-DAY:addMonths(t,-1))
+  const next=Math.min(b.max,lunar?end:addMonths(t,1))
+  const before=new Date(start).getUTCDay()
+
+  // Slice the visible page at actual 유월 boundaries, including New Year and leap day 16.
+  // Each slice uses its own chart so even the unselected dates show the right daily palace.
+  const ranges=[]
+  for(let from=Math.max(b.min,start);from<end&&from<=b.max;){
+    const active=r.month.start<=from&&from<r.month.end
+    const {month,days}=active?r:reading(b,from)
+    const to=Math.min(month.end,end,b.max+DAY)
+    ranges.push({from,to,month,days,active})
+    from=to
+  }
+  const bands=ranges.map(({from,to,month,active})=>{
+    const first=(from-start)/DAY+1,last=(to-start)/DAY
+    const label=lunar?md(from)+' ~ '+md(to-DAY):first+(first===last?'':'~'+last)+'일'
+    return `<button data-z="go" data-i="3" data-date="${from}" aria-pressed="${active}">
+      <b>${label}</b> ${lunar?'':'음력 '}${monthText(month)} · ${month.ganji}</button>`
+  }).join('')
+  const cells=Array.from({length:(end-start)/DAY},(_,j)=>{
+    const time=start+j*DAY, date=koreanLunar(time)
+    const range=ranges.find(x=>x.from<=time&&time<x.to)
+    const d=range?.days[date.day-1]
+    const boundary=time===range?.month.start
+    const ganji=d?.ganji??han(dayIndex(time))
+    const palace=d?'명궁 '+branches[(d.index+2)%12]:'범위 밖'
+    const secondary=lunar?md(time):(date.isLeapMonth?'윤':'')+date.month+'.'+String(date.day).padStart(2,'0')
+    const label=`양력 ${dateStr(time)} 음력 ${monthText(date)} ${date.day}일 ${ganji} ${palace}`
+    const marker=boundary?' · '+monthText(range.month)+' 유월 시작':''
+    return `<button data-z="go" data-i="4" data-date="${time}" aria-pressed="${time===t}" ${d?'':'disabled'}
+      class="${range?.active?'zInMonth':''}${boundary?' zMonthStart':''}"
+      ${j===0?'style="grid-column:'+(before+1)+'"':''} aria-label="${label+marker}" title="${label+marker}">
+      <span>${j+1}<small>${secondary}</small></span><b>${ganji}</b><small>${palace}</small></button>`
+  }).join('')
+  return `<div class="zHeading zDayHead"><h3>유일 달력</h3>
+    <div class="zDateMode" role="group" aria-label="유일 달력 기준">
+      <button data-z="calendar" data-i="0" aria-pressed="${!lunar}">양력</button>
+      <button data-z="calendar" data-i="1" aria-pressed="${lunar}">음력</button>
+    </div>
+    <span>작은 날짜는 ${other}입니다.</span>
+    <div class="zArrows">${arrows(-1,'go',lunar?3:4,unit+' 월',start<=b.min,prev)}
+      <b aria-live="polite">${title}</b>${arrows(1,'go',lunar?3:4,unit+' 월',end>b.max,next)}</div></div>
+    <div class="zMonthBands" role="group" aria-label="유월 구간"><b>유월</b>${bands}<span>유월 시작</span></div>
     <div class="zWeek">${[...'일월화수목금토'].map(x=>'<b>'+x+'</b>').join('')}</div>
-    <div class="zDays">${days.map((d,j)=>`<button data-z="go" data-i="4" data-date="${d.t}" aria-pressed="${d.t===t}" ${d.t<b.min?'disabled':''} ${j===0?'style="grid-column:'+(before+1)+'"':''} aria-label="양력 ${dateStr(d.t)} 음력 ${j+1}일 ${d.ganji} 명궁 ${branches[(d.index+2)%12]}">
-      <span>${j+1}<small>${md(d.t)}</small></span><b>${d.ganji}</b><small>명궁 ${branches[(d.index+2)%12]}</small>
-      ${month.isLeapMonth&&j===15?'<em>후반</em>':''}</button>`).join('')}</div>
-    <div class="zMoment"><span>음력 ${r.date.day}일 · 양력 ${dateStr(t)} · ${han(dayIndex(t))}일 · 유일 명궁 ${b.palaces[r.layers[4].index].earthlyBranch}</span>
+    <div class="zDays">${cells}</div>
+    <div class="zMoment"><span>양력 ${dateStr(t)} · ${lunarText(r.date)} · ${han(dayIndex(t))}일 · 유일 명궁 ${b.palaces[r.layers[4].index].earthlyBranch}</span>
       <button data-z="dayPlate">유일반 보기 ${icon('up')}</button></div>`
 }

@@ -48,12 +48,13 @@ export function scorePalace(b,i){
   const {palaces,natal}=b,p=palaces[i]
   const rel=neighbours(i),other=palaces[rel.opposite]
   const {rules,replaced}=patternsFor(b,i)
+  const scope=b.scope??'대한'
   const groupsDef=b.flow?[...definitions,
-    ['moving','대한 유동성',12,'대한의 천괴·천월·문창·문곡·녹존은 각 +3점, 경양·타라는 각 -4점입니다. 삼합과 대궁은 40%를 반영합니다. 천마는 변동성에만 반영합니다.'],
-    ['overlap','생년·대한 사화 중첩',10,'같은 궁에서 같은 길화가 겹치면 +3점, 화기가 겹치면 -6점입니다. 삼합·대궁은 40%, 대궁의 중첩 화기는 충으로 60%입니다. 서로 다른 사화는 중첩 가감 없이 병기합니다.']
+    ['moving',scope+' 유동성',12,scope+'의 천괴·천월·문창·문곡·녹존은 각 +3점, 경양·타라는 각 -4점입니다. 삼합과 대궁은 40%를 반영합니다. 천마는 변동성에만 반영합니다.'],
+    ['overlap','생년·'+scope+' 사화 중첩',10,'같은 궁에서 같은 길화가 겹치면 +3점, 화기가 겹치면 -6점입니다. 삼합·대궁은 40%, 대궁의 중첩 화기는 충으로 60%입니다. 서로 다른 사화는 중첩 가감 없이 병기합니다.']
   ]:definitions
   const sections=Object.fromEntries(groupsDef.map(([id,title,limit,guide])=>[id,{
-    id,title:b.flow?title.replace('생년사화','대한사화'):title,limit,guide:b.flow?guide.replace('출생 연간','대한 명궁의 천간'):guide,lines:[]}]))
+    id,title:b.flow?title.replace('생년사화',scope+'사화'):title,limit,guide:b.flow?guide.replace('출생 연간',scope+'의 천간'):guide,lines:[]}]))
   function add(group,label,value,why,key){
     const blocked=replaced.get(key)
     sections[group].lines.push({label,excluded:blocked,value:blocked?0:value,why:blocked?
@@ -96,7 +97,7 @@ export function scorePalace(b,i){
       if(k<0)continue
       const clash=far&&q===other&&k===3,weight=clash ? 0.6 : factor
       add(far?'four':'hua',place+koName(s.name)+' '+transforms[k]+(clash?' 충':''),round(hua[k]*weight),
-        (b.flow?'대한 궁간 ':'생년간 ')+natal.heavenlyStem+' · '+huaReason[k]+(far?' · '+signed(hua[k])+' × '+weight*100+'%':''),'hua:'+k)
+        (b.flow?scope+' 천간 ':'생년간 ')+natal.heavenlyStem+' · '+huaReason[k]+(far?' · '+signed(hua[k])+' × '+weight*100+'%':''),'hua:'+k)
     }
   }
   influences(p,'',false)
@@ -132,13 +133,14 @@ export function transformsAt(b,layer){
 }
 function flowEffects(b,i,rel,add){
   for(const j of [i,...rel.trines,rel.opposite]){
+    const scope=b.scope??'대한'
     const near=j===i,far=j===rel.opposite
     const location=(near?'본궁 ':far?'대궁 ':'삼합 ')+palaceLabel(b.palaces[j])
     for(const s of b.flow.stars[j]){
       const v={soft:3,tough:-4,lucun:3,tianma:0}[s.type]
       if(v==null)continue
       add('moving',location+' · '+koName(s.name),round(v*(near?1:0.4)),
-        !v?'이동 신호만 표시':(v>0?'대한의 조력':'대한의 부담')+' · '+signed(v)+(near?'':' × 40%'))
+        !v?'이동 신호만 표시':scope+(v>0?'의 조력':'의 부담')+' · '+signed(v)+(near?'':' × 40%'))
     }
     for(const a of b.birthHua.filter(s=>s.index===j)){
       for(const d of b.periodHua.filter(s=>s.index===j)){
@@ -146,7 +148,7 @@ function flowEffects(b,i,rel,add){
         const points=!same?0:double?-6:3
         const weight=near?1:far&&double?0.6:0.4
         const name=double?(far?'중첩 화기 충':'화기 중첩'):same?transforms[d.k]+' 중첩':'다른 사화 동궁'
-        add('overlap',location+' · '+name,round(points*weight),'생년 '+a.label+' / 대한 '+d.label+
+        add('overlap',location+' · '+name,round(points*weight),'생년 '+a.label+' / '+scope+' '+d.label+
           (same?' · '+signed(points)+(near?'':' × '+weight*100+'%'):' · 별도 가감 없음'))
       }
     }

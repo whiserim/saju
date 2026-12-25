@@ -40,7 +40,7 @@ export function patternsFor(b,i){
     return palaceLabel(palaces[j])+' '+(found.map(starLabel).join('·')||'해당 별 없음')
   }).join(' / '))
   const sha=[...own,...(b.flow?.stars[i]??[])].filter(s=>s.type==='tough').map(s=>s.name)
-  const scope=b.flow?'대한':'생년'
+  const scope=b.flow?(b.scope??'대한'):'생년'
   const taboo=natal.mutagen[3]
   const all=[]
   function add(name,han,base,source,rule,checks,{keys=[],replace=[],breaks=[],note=''}={}){
