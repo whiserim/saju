@@ -10,6 +10,31 @@ const naeumKey='dalgyul.naeum'
 let chart, example=true, library=[], timer
 const identity=a=>JSON.stringify(normalize(a))
 const saved=a=>library.some(b=>identity(a)===identity(b))
+const siteName=document.title
+const sections=[...document.querySelectorAll('.sections a')]
+function selectSection(hash){
+  const active=sections.find(link=>link.hash===hash)??sections[0]
+  const home=active===sections[0]
+  const {seal,preview}=active.dataset
+  const title=active.textContent
+  for(const link of sections){
+    if(link===active)link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  }
+  document.title=home?siteName:title+' · '+siteName
+  document.querySelector('.hero h1').textContent=home?'사주 만세력':title
+  document.querySelector('.seal').replaceChildren(seal[0],document.createElement('br'),seal[1])
+  // Keep the form, selected periods and scroll positions mounted across sections.
+  const returning=$('preview').contains(document.activeElement)
+  $('manseView').hidden=!home
+  $('preview').hidden=home
+  if(!home){
+    $('previewTitle').textContent=title+' 준비 중'
+    $('previewText').textContent=preview
+  }
+  if(returning)active.focus({preventScroll:true})
+}
+window.addEventListener('hashchange',()=>selectSection(location.hash))
 function setTheme(dark,persist=false){
   const next=dark?'dark':'light'
   document.documentElement.dataset.theme=next
@@ -118,7 +143,7 @@ function list(){
   }).join(''):'<p class="empty">저장한 명식이 없습니다. 원국에서 ‘명식 저장’을 눌러 주세요.</p>'}`)
 }
 async function exportList(){
-  const name='윤하만세력_명식_'+dateStr(kstNow())+'.json'
+  const name='윤하역학_명식_'+dateStr(kstNow())+'.json'
   const blob=new Blob([JSON.stringify({format:'dalgyul-v1',charts:library},null,2)],{type:'application/json'})
   if(window.showSaveFilePicker){
     try{
@@ -142,7 +167,7 @@ $('file').onchange=async e=>{
   try{
     if(file.size>3000000)throw Error('3MB 이하의 명식 백업 파일을 선택해 주세요.')
     const raw=JSON.parse(await file.text())
-    if(raw.format!=='dalgyul-v1')throw Error('윤하(潤下) 만세력의 명식 백업 파일을 선택해 주세요.')
+    if(raw.format!=='dalgyul-v1')throw Error('윤하 역학(潤下易學)의 명식 백업 파일을 선택해 주세요.')
     const src=parseList(raw.charts),merged=[...new Map([...library,...src].map(a=>[identity(a),a])).values()]
     const n=merged.length-library.length
     updateLibrary(merged);list();notice('명식 '+n+'개 추가 · 중복 '+(src.length-n)+'개 제외')
@@ -273,7 +298,12 @@ document.addEventListener('click',async e=>{
       case 'close':$('dialog').close();break
       case 'library':list();break
       case 'compare':case 'versus':compare(index);break
-      case 'load':example=false;show(library[index]);$('dialog').close();window.scrollTo({top:0,behavior:'smooth'});break
+      case 'load':
+        if($('manseView').hidden){
+          location.hash=sections[0].hash
+          selectSection(location.hash)
+        }
+        example=false;show(library[index]);$('dialog').close();window.scrollTo({top:0,behavior:'smooth'});break
       case 'save':
         if(saved(chart.a)){list();break}
         updateLibrary([chart.a,...library]);toast('이 브라우저에 명식을 저장했습니다.');break
@@ -297,4 +327,5 @@ window.addEventListener('storage',e=>{
 const now=kstNow(), l=lunar(now)
 $('today').textContent='오늘  '+dateStr(now)+(l?'   /   음력 '+(l.isLeapMonth?'윤':'')+l.month+'월 '+l.day+'일':'')
 read();show(defaults)
+selectSection(location.hash)
 glassLight()

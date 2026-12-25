@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1828">
 <meta name="robots" content="noindex,nofollow">
-<title>윤하(潤下) 만세력</title>
+<title>윤하 역학(潤下易學)</title>
 <link rel="preload" href="./yunha-geumsu.webp" as="image" type="image/webp">
 <script src="./theme.js"></script>
 <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48">
@@ -21,19 +21,33 @@
 <body>
 <header>
   <div class="wrap">
-    <nav>
-      <a class="brand" href="./" aria-label="윤하(潤下) 만세력"><img class="moonMark" src="./icons/yunha-moon-96.png" width="42" height="42" alt=""><b>윤하<small>(潤下)</small></b> <span>만세력</span></a>
+    <div class="masthead">
+      <a class="brand" href="#manse" aria-label="윤하 역학(潤下易學)"><img class="moonMark" src="./icons/yunha-moon-96.png" width="42" height="42" alt=""><b>윤하 역학<small>(潤下易學)</small></b></a>
       <div class="actions">
         <button data-action="theme" id="theme" aria-label="다크 테마" aria-pressed="false" title="다크 테마"><i data-icon="moon"></i></button>
         <button data-action="guide"><i data-icon="info"></i>계산 기준</button>
         <button data-action="compare"><i data-icon="compare"></i><span>명식 </span>비교</button>
         <button data-action="library"><i data-icon="folder"></i>보관함 <b id="savedCount">0</b></button>
       </div>
+    </div>
+    <nav class="sections" aria-label="역학 메뉴">
+      <a href="#manse" data-seal="萬歲" aria-current="page">만세력</a>
+      <a href="#ziwei" data-seal="紫微" data-preview="열두 궁의 별 배치와 대운·유년에 따른 변화를 한 명반에서 비교합니다.">자미두수</a>
+      <a href="#qimen" data-seal="奇門" data-preview="선택한 시각의 구궁도에서 팔문·구성·팔신의 배치를 살펴봅니다.">기문둔갑</a>
+      <a href="#liuren" data-seal="六壬" data-preview="점시를 기준으로 천지반을 펼쳐 사과와 삼전을 함께 봅니다.">육임신과</a>
+      <a href="#taiyi" data-seal="太乙" data-preview="연·월·일·시를 바꿔 가며 태을구궁도와 주객산을 비교합니다.">태을신수</a>
+      <a href="#qizheng" data-seal="七政" data-preview="출생 시각과 장소를 기준으로 칠정과 사여의 위치를 명반에서 살펴봅니다.">칠정사여</a>
+      <a href="#zhouyi" data-seal="周易" data-preview="64괘의 괘상과 괘사·효사를 함께 읽고 본괘와 변괘를 대조합니다.">주역</a>
+      <a href="#liuyao" data-seal="六爻" data-preview="여섯 효의 음양과 동효를 입력해 세응·육친·육수를 한눈에 봅니다.">육효</a>
+      <a href="#meihua" data-seal="梅花" data-preview="시각이나 숫자로 괘를 세우고 체괘와 용괘의 관계를 살펴봅니다.">매화역수</a>
+      <a href="#taegil" data-seal="擇日" data-preview="기간과 목적을 정하고 후보 날짜별로 택일 근거를 비교합니다.">종합 택일</a>
+      <a href="#cross-calendar" data-seal="比較" data-preview="같은 날짜에 여러 역학에서 어떤 해석이 나오는지 달력에서 나란히 봅니다.">교차 비교 달력</a>
     </nav>
-    <div class="hero"><h1>사주 만세력</h1><span class="seal">萬<br>歲</span><p id="today"></p></div>
+    <div class="hero"><h1>사주 만세력</h1><span class="seal" aria-hidden="true">萬<br>歲</span><p id="today"></p></div>
   </div>
 </header>
 <main class="wrap">
+  <div id="manseView">
   <form id="birthForm" class="sheet" autocomplete="off">
     <div class="fields">
       <div class="nickname"><label for="nickname">이름 <small>선택</small></label><input type="text" autocomplete="off" placeholder="보관함용" maxlength="30" id="nickname"></div>
@@ -62,7 +76,12 @@
   <div id="result"><p class="sheet">만세력을 불러오는 중입니다. 잠시 후에도 원국이 보이지 않으면 새로고침해 주세요.</p></div>
   <div id="flows" class="sheet"></div>
   <section id="calendarPane" class="sheet"></section>
-  <footer><span><img class="moonMark" src="./icons/yunha-moon-96.png" width="24" height="24" alt="">윤하(潤下) 만세력</span><button data-action="guide">계산 기준 및 자료 출처</button><button data-action="top">맨 위로 ↑</button></footer>
+  </div>
+  <section id="preview" class="sheet" hidden>
+    <div><h2 id="previewTitle"></h2><p id="previewText"></p></div>
+    <a href="#manse"><i data-icon="left"></i>만세력으로 돌아가기</a>
+  </section>
+  <footer><span><img class="moonMark" src="./icons/yunha-moon-96.png" width="24" height="24" alt="">윤하 역학(潤下易學)</span><button data-action="guide">계산 기준 및 자료 출처</button><button data-action="top">맨 위로 ↑</button></footer>
 </main>
 <dialog id="dialog"><div class="modalHead"><h2 id="modalTitle"></h2><button aria-label="닫기" data-action="close"><i data-icon="close"></i></button></div><div id="modalBody"></div></dialog>
 <input hidden type="file" id="file" accept=".json,application/json">

@@ -19,6 +19,57 @@ function page(setup){
   const set=(s,v)=>{get(s).value=String(v);get(s).dispatchEvent(new w.Event('input',{bubbles:true}))}
   return {w,get,click,set}
 }
+test('Navigation links, browser history and the logo preserve the current chart and selections',async()=>{
+  const {w,get,click,set}=page()
+  const nav=Array.from(w.document.querySelectorAll('nav.sections a'))
+  assert.deepEqual(nav.map(link=>link.textContent),['만세력','자미두수','기문둔갑','육임신과','태을신수','칠정사여','주역','육효','매화역수','종합 택일','교차 비교 달력'])
+  assert.equal(new Set(nav.map(link=>link.hash)).size,nav.length)
+  const change=action=>new Promise(resolve=>{
+    w.addEventListener('hashchange',resolve,{once:true})
+    action()
+  })
+  set('#year',1997)
+  click('[type=submit]')
+  click('#years [data-v="2024"]')
+  const day=get('.days [aria-pressed=true]')
+  const info=get('.bio').textContent
+  set('#day',22)
+  for(const link of nav.slice(1)){
+    await change(()=>link.click())
+    assert.equal(get('.sections [aria-current]'),link)
+    assert.equal(get('.hero h1').textContent,link.textContent)
+    assert.equal(get('#manseView').hidden,true)
+    assert.equal(get('#preview').hidden,false)
+    assert.match(get('#previewTitle').textContent,/준비 중/)
+    assert.ok(get('#previewText').textContent)
+  }
+  await change(()=>w.history.back())
+  assert.equal(get('.sections [aria-current]'),nav.at(-2))
+  await change(()=>click('#preview a'))
+  assert.equal(get('#manseView').hidden,false)
+  assert.equal(get('#preview').hidden,true)
+  assert.equal(get('#day').value,'22')
+  assert.equal(get('.days [aria-pressed=true]'),day)
+  assert.equal(get('.bio').textContent,info)
+  await change(()=>nav[1].click())
+  await change(()=>click('.brand'))
+  assert.equal(get('.sections [aria-current]'),nav[0])
+  assert.equal(get('.hero h1').textContent,'사주 만세력')
+  w.close()
+})
+test('A direct menu link can open an existing chart from the library',()=>{
+  const {w,get,click}=page(win=>{
+    win.history.replaceState(null,'','#qimen')
+    win.localStorage.setItem('dalgyul.charts.v1',JSON.stringify([{...defaults,year:1996}]))
+  })
+  assert.equal(get('.hero h1').textContent,'기문둔갑')
+  click('[data-action=library]')
+  click('[data-action=load]')
+  assert.equal(get('#manseView').hidden,false)
+  assert.equal(w.location.hash,'#manse')
+  assert.match(get('.bio').textContent,/1996/)
+  w.close()
+})
 test('Glass highlights follow one control at a time and respect motion preferences',()=>{
   let frame, preference
   const {w,get}=page(win=>{
@@ -330,10 +381,13 @@ test('Browser-only save, desktop export, import, duplicate filtering, comparison
   click('[data-action=export]')
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(location,'desktop')
-  assert.equal(w.document.title,'윤하(潤下) 만세력')
+  assert.equal(w.document.title,'윤하 역학(潤下易學)')
+  const manifest=JSON.parse(readFileSync('src/site.webmanifest','utf8'))
+  assert.equal(manifest.name,w.document.title)
+  assert.equal(manifest.short_name,'윤하 역학')
   assert.equal(get('.brand').textContent,w.document.title)
   assert.equal(get('footer span').textContent,w.document.title)
-  assert.match(filename,/^윤하만세력_명식_/)
+  assert.match(filename,/^윤하역학_명식_/)
   const json=JSON.parse(backup)
   assert.equal(json.format,'dalgyul-v1')
   assert.equal(json.charts.length,2)
